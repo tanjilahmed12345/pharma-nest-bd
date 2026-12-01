@@ -30,7 +30,7 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
 ## Phase 1B: UI polish and imagery
 - P10 DONE Pack illustrations: `PackIllustration` SVG generator by dosage form (blister and carton, bottle, vial, tube, inhaler, sachet, spray), palette keyed by generic name, Rx tag, alt text, dark-mode aware; MedicineImage renders it; PDP gallery with 2-3 views; admin form picks form and colour.
 - P11 DONE Design system pass: contrast tokens (muted-foreground, secondary), global :focus-visible, button variant hovers, 44px touch targets, tabular-nums prices, 16px mobile inputs, no dark-mode flash (inline script), brand wordmark/logo, OG metadata and per-page titles.
-- P12 IN_PROGRESS Bangla: Noto Sans Bengali / Hind Siliguri via next/font under html[lang=bn]; locale cookie so SSR lang is correct; translate every remaining surface (checkout, address with nameBn, cart, product info, filters, search, auth, orders, prescription, account, home sections, status labels, validators); en/bn key-parity test.
+- P12 DONE (all page routes now dynamic: root layout reads pn_locale cookie) Bangla: Noto Sans Bengali / Hind Siliguri via next/font under html[lang=bn]; locale cookie so SSR lang is correct; translate every remaining surface (checkout, address with nameBn, cart, product info, filters, search, auth, orders, prescription, account, home sections, status labels, validators); en/bn key-parity test.
 - P13 DONE (owner to confirm delivery/returns copy and DGDA number in src/lib/constants/storefront.ts) Home and header: a search-first header combobox (generic/brand badges, keyboard navigation, Esc), hero with search + delivery promise + Rx/call/WhatsApp CTAs, category rail, offers strip, shop by condition, trust cues (DGDA licence, pharmacist, return policy).
 - P14 DONE (Phase 2: server delivery by district, stripsPerBox field) Product and cart features: strip/box pack selector with per-unit price; "same generic alternatives" block; Rx banner with an upload CTA on PDP and cart; "Deliver to" district chip with ETA and fee (bangladesh-geo); one shared computeTotals with a district fee table and real coupon application; Order on WhatsApp with cart context.
 - P15 DONE (open: first page stored twice via imageUrl+pages; real file storage in P23) Prescription upload: an accessible file input (sr-only + focus ring), drag-drop, preview, type/size validation, and the demo stores a data URL thumbnail in localStorage until Phase 2.
@@ -41,6 +41,8 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
   - adminOrderService transition test; useAdminAction pending set; quiet refresh errors become a toast; close the admin drawer at lg.
   - Shared Modal/Drawer focus trap and return; ConfirmDialog on admin prescriptions.
   - Store the prescription first page once; seed-guard hostaddr.
+
+- P19 PLANNED Bangla leftovers: payment-instructions-card + MERCHANT_INFO steps, checkout payment step Sender Number, address-card/address-selector, about/contact/faq/privacy/terms pages, page titles/metadata per locale, use-checkout step labels, bn component tests for checkout/cart, fresh bn screenshots.
 
 ## Phase 2: Real database (HELD for the owner's DB step)
 - P20 PLANNED Migration: indexes, unique transactionId, order snapshot address fields, a sequence for order numbers; catalog seed in prisma/seed.ts (env-guarded).
