@@ -59,7 +59,10 @@ export function SiteHeader() {
               <Search className="h-5 w-5" />
             </button>
 
-            <LanguageToggle />
+            {/* Language, theme, notifications and the account link move into the menu drawer on phones */}
+            <div className="max-sm:hidden">
+              <LanguageToggle />
+            </div>
 
             {/* Notifications (on small screens these live in the menu drawer) */}
             <button
@@ -90,7 +93,7 @@ export function SiteHeader() {
             {isAuthenticated ? (
               <Link
                 href={isAdmin ? '/admin/dashboard' : '/account'}
-                className="flex items-center gap-1.5 h-8 pl-1 pr-1 sm:pr-2.5 bg-primary/10 hover:bg-primary/15 rounded-full transition-colors"
+                className="max-sm:hidden flex items-center gap-1.5 h-8 pl-1 pr-1 sm:pr-2.5 bg-primary/10 hover:bg-primary/15 rounded-full transition-colors"
                 aria-label={t('header.account')}
               >
                 <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center">
@@ -105,7 +108,7 @@ export function SiteHeader() {
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 h-8 max-sm:w-8 max-sm:justify-center px-0 sm:px-3 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 rounded-full transition-colors"
+                className="max-sm:hidden flex items-center gap-1.5 h-8 px-3 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 rounded-full transition-colors"
                 aria-label={t('nav.login')}
               >
                 <User className="h-4 w-4" />

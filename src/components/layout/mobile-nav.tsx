@@ -11,6 +11,7 @@ import { useTranslation } from '@/lib/i18n/use-translation';
 import { interpolate } from '@/lib/i18n/format';
 import { STORE_CONTACT } from '@/lib/constants/storefront';
 import { ThemeToggle } from '@/components/common/theme-toggle';
+import { LanguageToggle } from '@/lib/i18n/language-toggle';
 import { useNotificationStore } from '@/store/notification.store';
 import {
   Bell, Home, ShoppingBag, Pill, FileText, Upload, Tag, User, LogIn, LogOut,
@@ -147,7 +148,10 @@ export function MobileNav() {
                 ? interpolate(t('header.unreadCount'), { count: unreadCount })
                 : t('header.notifications')}
             </button>
-            <ThemeToggle />
+            <div className="flex items-center gap-1">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
           </div>
           <a href={`tel:${STORE_CONTACT.phone}`} className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-muted-foreground">
             <Phone className="h-3.5 w-3.5" /> {STORE_CONTACT.phoneDisplay}
