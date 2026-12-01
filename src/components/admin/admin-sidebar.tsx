@@ -45,7 +45,7 @@ export function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void })
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
                 isActive
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-primary-foreground'
                   : 'text-footer-text hover:text-white hover:bg-white/10'
               )}
             >
@@ -81,7 +81,7 @@ export function AdminSidebar() {
   return (
     <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 bg-footer-bg text-white">
       <div className="flex items-center h-16 px-5 border-b border-white/10">
-        <Logo size="sm" className="[&_span]:text-white [&_svg]:text-primary-light" />
+        <Logo size="sm" variant="light" />
       </div>
       <AdminSidebarContent />
     </aside>
