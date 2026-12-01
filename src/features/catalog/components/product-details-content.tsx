@@ -28,7 +28,7 @@ import { PackageX } from 'lucide-react';
 export function ProductDetailsContent({ slug }: { slug: string }) {
   const addItem = useCartStore((s) => s.addItem);
   const addToast = useToastStore((s) => s.addToast);
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
   const { userId } = useCurrentUser();
   const [product, setProduct] = useState<Product | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
@@ -77,7 +77,7 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
     if (added < quantity) {
       // The cart already holds some of this product (e.g. strips plus a box): never exceed stock.
       const limit = Math.min(product?.stockQty ?? 0, MAX_CART_LINE_QUANTITY);
-      addToast(t('cart.stockLimited').replace('{n}', String(limit)), added > 0 ? 'info' : 'error');
+      addToast(tf('cart.stockLimited', { n: limit }), added > 0 ? 'info' : 'error');
       return;
     }
     addToast(t('toast.addedToCart'));
@@ -94,9 +94,9 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
       <div className="container-custom py-12">
         <EmptyState
           icon={<PackageX className="h-12 w-12" />}
-          title="Product not found"
-          description="The product you're looking for doesn't exist or has been removed."
-          action={<Link href="/shop"><Button>Browse Products</Button></Link>}
+          title={t('product.notFound')}
+          description={t('product.notFoundDesc')}
+          action={<Link href="/shop"><Button>{t('checkout.browseProducts')}</Button></Link>}
         />
       </div>
     );
@@ -126,8 +126,8 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
     <div className="container-custom py-6">
       <Breadcrumb
         items={[
-          { label: 'Home', href: '/' },
-          { label: 'Shop', href: '/shop' },
+          { label: t('nav.home'), href: '/' },
+          { label: t('footer.shop'), href: '/shop' },
           ...(category ? [{ label: category.name, href: `/shop?category=${category.id}` }] : []),
           { label: product.name },
         ]}
@@ -166,7 +166,7 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
       <div className="mt-8">
         <Alert variant="info">
           <p className="text-xs">
-            <strong>Disclaimer:</strong> Product information is for reference only. Always read the label and consult your healthcare professional before use. Prices and availability may vary.
+            <strong>{t('product.disclaimerLabel')}</strong> {t('product.disclaimer')}
           </p>
         </Alert>
       </div>

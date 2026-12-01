@@ -775,6 +775,16 @@ const translations = {
   'cart.removeItem': { en: 'Remove item', bn: 'পণ্যটি সরান' },
   'qty.decrease': { en: 'Decrease quantity', bn: 'পরিমাণ কমান' },
   'qty.increase': { en: 'Increase quantity', bn: 'পরিমাণ বাড়ান' },
+  // Product page
+  'product.byManufacturer': { en: 'By {name}', bn: 'প্রস্তুতকারক: {name}' },
+  'product.toggleWishlist': { en: 'Toggle wishlist', bn: 'উইশলিস্টে যোগ বা বাদ দিন' },
+  'product.notFound': { en: 'Product not found', bn: 'পণ্যটি খুঁজে পাওয়া যায়নি' },
+  'product.notFoundDesc': { en: "The product you're looking for doesn't exist or has been removed.", bn: 'আপনি যে পণ্যটি খুঁজছেন তা নেই অথবা সরিয়ে ফেলা হয়েছে।' },
+  'product.disclaimerLabel': { en: 'Disclaimer:', bn: 'দাবিত্যাগ:' },
+  'product.disclaimer': { en: 'Product information is for reference only. Always read the label and consult your healthcare professional before use. Prices and availability may vary.', bn: 'পণ্যের তথ্য শুধু জানার জন্য। ব্যবহারের আগে লেবেল ভালোভাবে পড়ুন এবং চিকিৎসকের পরামর্শ নিন। দাম ও স্টক পরিবর্তন হতে পারে।' },
+  'review.noneFor': { en: 'No reviews yet for {name}', bn: '{name}-এর জন্য এখনও কোনো রিভিউ নেই' },
+  'catalog.related': { en: 'Related Products', bn: 'সংশ্লিষ্ট পণ্য' },
+  'catalog.relatedSub': { en: 'You may also need', bn: 'আপনার আরও যা লাগতে পারে' },
   // P12 end
 } as const;
 

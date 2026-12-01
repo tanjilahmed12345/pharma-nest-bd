@@ -15,6 +15,8 @@ import { QuantityStepper } from '@/components/common/quantity-stepper';
 import { Button } from '@/components/ui/button';
 import { ShoppingCart, Heart } from 'lucide-react';
 import { useState } from 'react';
+import { useStatusLabels } from '@/lib/i18n/labels';
+import { richText } from '@/lib/i18n/rich';
 
 export interface ProductInfoProps {
   product: Product;
@@ -24,7 +26,8 @@ export interface ProductInfoProps {
 }
 
 export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }: ProductInfoProps) {
-  const { t } = useTranslation();
+  const { t, n } = useTranslation();
+  const labels = useStatusLabels();
   const [steps, setSteps] = useState(1);
   const [packId, setPackId] = useState<PackOptionId>('strip');
   const isOutOfStock = product.stockQty <= 0;
@@ -48,7 +51,7 @@ export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }
       {/* Badges */}
       <div className="flex items-center gap-2 flex-wrap">
         {product.isPrescriptionRequired && <PrescriptionBadge size="md" />}
-        <Badge variant="outline">{product.dosageForm}</Badge>
+        <Badge variant="outline">{labels.dosageForm(product.dosageForm)}</Badge>
         <Badge variant="outline">{product.packSize}</Badge>
       </div>
 
@@ -60,8 +63,9 @@ export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }
 
       {/* Manufacturer */}
       <p className="text-sm">
-        <span className="text-muted-foreground">By </span>
-        <span className="font-medium text-foreground">{product.manufacturer}</span>
+        {richText(t('product.byManufacturer'), {
+          name: <span className="font-medium text-foreground">{product.manufacturer}</span>,
+        })}
       </p>
 
       {/* Price */}
@@ -105,13 +109,13 @@ export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }
           className="flex-1"
         >
           <ShoppingCart className="h-4 w-4" />
-          {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+          {isOutOfStock ? t('product.outOfStock') : t('product.addToCart')}
         </Button>
         <Button
           variant="outline"
           size="icon"
           onClick={() => onToggleWishlist?.(product.id)}
-          aria-label="Toggle wishlist"
+          aria-label={t('product.toggleWishlist')}
         >
           <Heart className={isWished ? 'h-4 w-4 fill-danger text-danger' : 'h-4 w-4'} />
         </Button>
@@ -119,18 +123,18 @@ export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }
 
       {option.multiplier > 1 && !isOutOfStock && (
         <p className="text-xs text-muted-foreground" data-testid="cart-qty-hint">
-          {t('pack.addsQty')}: {cartQty} {t('pack.strips')}
+          {t('pack.addsQty')}: {n(cartQty)} {t('pack.strips')}
         </p>
       )}
 
       {/* Strength & Pack */}
       <div className="grid grid-cols-2 gap-3 text-sm pt-2">
         <div className="bg-muted rounded-lg p-3">
-          <span className="text-muted-foreground">Strength</span>
+          <span className="text-muted-foreground">{t('product.strength')}</span>
           <p className="font-medium">{product.strength}</p>
         </div>
         <div className="bg-muted rounded-lg p-3">
-          <span className="text-muted-foreground">Pack Size</span>
+          <span className="text-muted-foreground">{t('product.packSize')}</span>
           <p className="font-medium">{product.packSize}</p>
         </div>
       </div>

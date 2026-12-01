@@ -9,7 +9,7 @@ export interface StockBadgeProps {
 }
 
 export function StockBadge({ stockQty, className }: StockBadgeProps) {
-  const { t } = useTranslation();
+  const { t, n } = useTranslation();
 
   if (stockQty <= 0) {
     return (
@@ -22,7 +22,7 @@ export function StockBadge({ stockQty, className }: StockBadgeProps) {
   if (stockQty <= 10) {
     return (
       <span className={cn('text-xs font-medium text-warning', className)}>
-        {t('product.lowStock')} {stockQty}
+        {t('product.lowStock')} {n(stockQty)}
       </span>
     );
   }
