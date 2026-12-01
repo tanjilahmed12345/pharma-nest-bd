@@ -1,136 +1,84 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { Search, X } from 'lucide-react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useUIStore } from '@/store/ui.store';
-import { catalogService } from '@/services/catalog';
-import { Product } from '@/types';
-import { formatPrice } from '@/lib/utils';
-import { MedicineImage } from '@/components/product/medicine-image';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { SearchCombobox } from './search-combobox';
 
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Full-screen search sheet for small screens (the header search icon opens it).
+ * A modal dialog: focus moves into it, Tab stays inside, Esc closes it and focus
+ * returns to the control that opened it.
+ */
 export function SearchOverlay() {
   const isOpen = useUIStore((s) => s.isSearchOpen);
   const setOpen = useUIStore((s) => s.setSearch);
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Product[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  const close = useCallback(() => setOpen(false), [setOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
-    } else {
-      setQuery('');
-      setResults([]);
-    }
+    if (!isOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      opener?.focus?.();
+    };
   }, [isOpen]);
-
-  useEffect(() => {
-    if (query.length < 2) {
-      setResults([]);
-      return;
-    }
-
-    const timeout = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const items = await catalogService.searchProducts(query);
-        setResults(items.slice(0, 8));
-      } finally {
-        setIsSearching(false);
-      }
-    }, 300);
-
-    return () => clearTimeout(timeout);
-  }, [query]);
 
   if (!isOpen) return null;
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      close();
+      return;
+    }
+    if (event.key !== 'Tab' || !dialogRef.current) return;
+    const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/50" onClick={() => setOpen(false)}>
+    <div className="fixed inset-0 z-50 bg-black/50" onClick={close}>
       <div
-        className="bg-card w-full max-w-2xl mx-auto mt-0 md:mt-20 md:rounded-xl shadow-2xl max-h-[80vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('header.search')}
+        onKeyDown={handleKeyDown}
+        onClick={(event) => event.stopPropagation()}
+        className="mx-auto flex h-full w-full max-w-2xl flex-col bg-card p-3 shadow-2xl md:mt-20 md:h-auto md:max-h-[80vh] md:rounded-xl"
       >
-        {/* Search input */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
-          <Search className="h-5 w-5 text-muted-foreground shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search medicines, brands, symptoms..."
-            className="flex-1 text-sm bg-transparent outline-none placeholder:text-muted-foreground"
-          />
-          <button
-            onClick={() => setOpen(false)}
-            className="p-1 hover:bg-muted rounded-lg"
-            aria-label="Close search"
-          >
-            <X className="h-5 w-5 text-muted-foreground" />
-          </button>
-        </div>
-
-        {/* Results */}
-        <div className="flex-1 overflow-y-auto">
-          {query.length < 2 && (
-            <div className="p-6 text-center text-sm text-muted-foreground">
-              Type at least 2 characters to search
-            </div>
-          )}
-
-          {isSearching && (
-            <div className="p-6 text-center text-sm text-muted-foreground">
-              Searching...
-            </div>
-          )}
-
-          {!isSearching && query.length >= 2 && results.length === 0 && (
-            <div className="p-6 text-center text-sm text-muted-foreground">
-              No results found for &quot;{query}&quot;
-            </div>
-          )}
-
-          {results.length > 0 && (
-            <div className="divide-y divide-border">
-              {results.map((product) => (
-                <Link
-                  key={product.id}
-                  href={`/product/${product.slug}`}
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors"
-                >
-                  <MedicineImage
-                    name={product.name}
-                    dosageForm={product.dosageForm}
-                    strength={product.strength}
-                    manufacturer={product.manufacturer}
-                    genericName={product.genericName}
-                    image={product.image}
-                    size="xs"
-                    className="shrink-0 rounded-lg"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate">{product.name}</p>
-                    <p className="text-xs text-muted-foreground">{product.genericName} &middot; {product.manufacturer}</p>
-                  </div>
-                  <span className="text-sm font-semibold text-primary shrink-0">
-                    {formatPrice(product.discountPrice || product.price)}
-                  </span>
-                </Link>
-              ))}
-              <Link
-                href={`/search?q=${encodeURIComponent(query)}`}
-                onClick={() => setOpen(false)}
-                className="block px-4 py-3 text-center text-sm font-medium text-primary hover:bg-primary/5 transition-colors"
-              >
-                View all results for &quot;{query}&quot;
-              </Link>
-            </div>
-          )}
-        </div>
+        <SearchCombobox
+          variant="sheet"
+          autoFocus
+          onDone={close}
+          onEscape={close}
+          trailing={
+            <button
+              type="button"
+              onClick={close}
+              className="h-12 shrink-0 rounded-lg px-3 text-sm font-medium text-primary hover:bg-muted"
+            >
+              {t('common.cancel')}
+            </button>
+          }
+        />
       </div>
     </div>
   );

@@ -8,8 +8,12 @@ import { useCurrentUser } from '@/hooks';
 import { authService } from '@/services/auth';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n/use-translation';
+import { interpolate } from '@/lib/i18n/format';
+import { STORE_CONTACT } from '@/lib/constants/storefront';
+import { ThemeToggle } from '@/components/common/theme-toggle';
+import { useNotificationStore } from '@/store/notification.store';
 import {
-  Home, ShoppingBag, Pill, FileText, Upload, Tag, User, LogIn, LogOut,
+  Bell, Home, ShoppingBag, Pill, FileText, Upload, Tag, User, LogIn, LogOut,
   LayoutDashboard, Package, MapPin, Heart, Settings, Phone, Mail,
 } from 'lucide-react';
 
@@ -19,6 +23,8 @@ export function MobileNav() {
   const { isAuthenticated, isAdmin } = useCurrentUser();
   const router = useRouter();
   const { t } = useTranslation();
+  const unreadCount = useNotificationStore((s) => s.unreadCount)();
+  const setNotificationDrawer = useNotificationStore((s) => s.setDrawerOpen);
 
   const publicLinks = [
     { href: '/', label: t('nav.home'), icon: Home },
@@ -126,8 +132,25 @@ export function MobileNav() {
 
         {/* Contact info at bottom */}
         <div className="mt-auto pt-4 border-t border-border space-y-2">
-          <a href="tel:09638123456" className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-muted-foreground">
-            <Phone className="h-3.5 w-3.5" /> 09638-123456
+          {/* The header hides these two on small screens to keep room for search and cart */}
+          <div className="flex items-center justify-between px-3 sm:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setNotificationDrawer(true);
+              }}
+              className="flex items-center gap-2.5 h-10 text-sm font-medium text-foreground"
+            >
+              <Bell className="h-4.5 w-4.5 text-muted-foreground" />
+              {unreadCount > 0
+                ? interpolate(t('header.unreadCount'), { count: unreadCount })
+                : t('header.notifications')}
+            </button>
+            <ThemeToggle />
+          </div>
+          <a href={`tel:${STORE_CONTACT.phone}`} className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-muted-foreground">
+            <Phone className="h-3.5 w-3.5" /> {STORE_CONTACT.phoneDisplay}
           </a>
           <a href="mailto:care@pharmanestbd.com" className="flex items-center gap-2.5 px-3 py-1.5 text-xs text-muted-foreground">
             <Mail className="h-3.5 w-3.5" /> care@pharmanestbd.com
