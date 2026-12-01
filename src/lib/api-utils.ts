@@ -25,8 +25,11 @@ export function paginatedResponse<T>(
 }
 
 export function getPaginationParams(searchParams: URLSearchParams) {
-  const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
-  const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '12')));
+  // parseInt of garbage is NaN, which Prisma rejects (500): fall back to defaults.
+  const rawPage = parseInt(searchParams.get('page') || '1', 10);
+  const rawSize = parseInt(searchParams.get('pageSize') || '12', 10);
+  const page = Math.min(10_000, Math.max(1, Number.isFinite(rawPage) ? rawPage : 1));
+  const pageSize = Math.min(100, Math.max(1, Number.isFinite(rawSize) ? rawSize : 12));
   const skip = (page - 1) * pageSize;
   return { page, pageSize, skip };
 }
