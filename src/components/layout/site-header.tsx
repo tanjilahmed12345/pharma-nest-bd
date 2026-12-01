@@ -5,6 +5,7 @@ import { Search, ShoppingCart, User, Menu, Bell } from 'lucide-react';
 import { Logo } from '@/components/common/logo';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { SearchCombobox } from '@/components/layout/search-combobox';
+import { rememberSearchOpener } from '@/components/layout/search-opener';
 import { LanguageToggle } from '@/lib/i18n/language-toggle';
 import { interpolate } from '@/lib/i18n/format';
 import { useTranslation } from '@/lib/i18n/use-translation';
@@ -52,7 +53,10 @@ export function SiteHeader() {
             {/* Mobile search opens the full-width sheet */}
             <button
               className={`md:hidden ${ICON_BUTTON}`}
-              onClick={() => setSearch(true)}
+              onClick={(event) => {
+                rememberSearchOpener(event.currentTarget);
+                setSearch(true);
+              }}
               aria-label={t('header.search')}
               aria-haspopup="dialog"
             >

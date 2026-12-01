@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useUIStore } from '@/store/ui.store';
 import { useTranslation } from '@/lib/i18n/use-translation';
 import { SearchCombobox } from './search-combobox';
+import { takeSearchOpener } from './search-opener';
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
 
@@ -20,14 +21,17 @@ export function SearchOverlay() {
 
   const close = useCallback(() => setOpen(false), [setOpen]);
 
-  useEffect(() => {
+  // A layout effect on purpose: it runs before the child combobox's passive autoFocus
+  // effect, so `document.activeElement` is still the control that opened the sheet.
+  useLayoutEffect(() => {
     if (!isOpen) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const registered = takeSearchOpener();
+    const opener = registered ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previousOverflow;
-      opener?.focus?.();
+      if (opener && opener.isConnected && opener !== document.body) opener.focus();
     };
   }, [isOpen]);
 

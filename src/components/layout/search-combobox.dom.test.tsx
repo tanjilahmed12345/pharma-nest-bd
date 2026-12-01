@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { initializeMockDatabase } from '@/lib/mock/seed-initializer';
 import { RECENT_SEARCHES_KEY } from './search-suggestions';
@@ -244,5 +244,38 @@ describe('SearchCombobox recent searches', () => {
     await user.type(input, 'napa{Enter}');
     expect(push).toHaveBeenCalledWith('/search?q=napa');
     setItem.mockRestore();
+  });
+});
+
+describe('SearchCombobox IME and stale results', () => {
+  it('does not submit or navigate on Enter while an IME composition is open', async () => {
+    const { user, input } = setup();
+    await user.type(input, 'napa');
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 });
+    expect(push).not.toHaveBeenCalled();
+    // A normal Enter afterwards still works.
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(push).toHaveBeenCalledWith('/search?q=napa');
+  });
+
+  it('never activates an option from an earlier query while new suggestions are loading', async () => {
+    const { user, input } = setup();
+    await typeAndWait(user, 'nap');
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(1);
+
+    // Type one more character and press ArrowDown + Enter before the debounce fires.
+    await user.type(input, 'a');
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith('/search?q=napa');
+  });
+
+  it('gives the input a keyboard hint and lets a caller name the search landmark', async () => {
+    const { input } = setup({ label: 'Search medicines' });
+    const hint = document.getElementById(input.getAttribute('aria-describedby')!)!;
+    expect(hint.textContent).toMatch(/Esc/);
+    expect(screen.getByRole('search', { name: 'Search medicines' })).toBeTruthy();
   });
 });

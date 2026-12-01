@@ -32,6 +32,8 @@ export interface SearchComboboxProps {
   onDone?: () => void;
   /** Called when Escape is pressed and there is nothing left to close (the mobile sheet closes here). */
   onEscape?: () => void;
+  /** Accessible name of the search landmark; make it unique when two search forms share a page. */
+  label?: string;
   /** Rendered beside the field (the sheet puts its Cancel button here). */
   trailing?: React.ReactNode;
   className?: string;
@@ -63,11 +65,12 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
-export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, onEscape, trailing, className }: SearchComboboxProps) {
+export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, onEscape, trailing, label, className }: SearchComboboxProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
+  const hintId = `${baseId}-hint`;
   const isSheet = variant === 'sheet';
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -112,7 +115,8 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
   const options = useMemo<Option[]>(() => {
     const drafts: OptionDraft[] = [];
     if (hasQuery) {
-      if (result) {
+      // Never offer options from an earlier query: until the new result lands, only the free-text row.
+      if (result && result.query === normalized) {
         result.products.forEach((suggestion) => drafts.push({ kind: 'product', suggestion }));
         result.categories.forEach((category) => drafts.push({ kind: 'category', category }));
       }
@@ -125,7 +129,7 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
       );
     }
     return drafts.map((draft, i) => ({ ...draft, id: `${baseId}-opt-${i}` }) as Option);
-  }, [hasQuery, result, query, recent, baseId]);
+  }, [hasQuery, result, normalized, query, recent, baseId]);
 
   const isLoading = hasQuery && result?.query !== normalized;
   const noMatches = hasQuery && !isLoading && result !== null && result.products.length === 0 && result.categories.length === 0;
@@ -208,6 +212,8 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    // Enter (and the arrows) belong to the IME while a composition is open, e.g. Bangla or Japanese input.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
@@ -288,7 +294,7 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
       <div className={cn(trailing && 'flex items-center gap-2')}>
       <form
         role="search"
-        aria-label={t('header.search')}
+        aria-label={label ?? t('header.search')}
         onSubmit={(event) => {
           event.preventDefault();
           if (activeOption) activate(activeOption);
@@ -309,6 +315,7 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
           role="combobox"
           aria-label={t('search.searchMedicines')}
           aria-autocomplete="list"
+          aria-describedby={hintId}
           aria-haspopup="listbox"
           aria-expanded={showPopup}
           aria-controls={showPopup ? listboxId : undefined}
@@ -366,6 +373,10 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
       </form>
       {trailing}
       </div>
+
+      <span id={hintId} className="sr-only">
+        {t('search.hintKeys')}
+      </span>
 
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}

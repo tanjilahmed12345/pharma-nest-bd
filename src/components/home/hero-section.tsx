@@ -56,7 +56,7 @@ export function HeroSection({ showcase = [] }: HeroSectionProps) {
             <h1 className="text-balance text-3xl font-bold leading-tight md:text-5xl">{t('hero.title')}</h1>
             <p className="mt-3 max-w-xl text-base text-white/80 md:text-lg">{t('hero.subtitle')}</p>
 
-            <SearchCombobox variant="hero" className="mt-6 max-w-2xl" />
+            <SearchCombobox variant="hero" label={t('search.heroLabel')} className="mt-6 max-w-2xl" />
 
             <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
               <span className="text-white/80">{t('search.popularLabel')}</span>

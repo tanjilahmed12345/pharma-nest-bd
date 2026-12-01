@@ -281,8 +281,8 @@ const translations = {
 
   // Search combobox
   'search.submit': { en: 'Search', bn: 'খুঁজুন' },
+  'search.heroLabel': { en: 'Search medicines', bn: 'ওষুধ খুঁজুন' },
   'search.clear': { en: 'Clear search', bn: 'সার্চ মুছুন' },
-  'search.close':{ en: 'Close search', bn: 'সার্চ বন্ধ করুন' },
   'search.recent': { en: 'Recent searches', bn: 'সাম্প্রতিক সার্চ' },
   'search.popular': { en: 'Popular searches', bn: 'জনপ্রিয় সার্চ' },
   'search.clearRecent': { en: 'Clear recent searches', bn: 'সাম্প্রতিক সার্চ মুছুন' },
@@ -318,7 +318,6 @@ const translations = {
   'home.offers.copyFailed': { en: 'Could not copy. Type the code at checkout.', bn: 'কপি করা যায়নি। চেকআউটে কোডটি লিখুন।' },
   'home.offers.freeDelivery': { en: 'Free delivery', bn: 'ফ্রি ডেলিভারি' },
   'home.offers.saleTitle': { en: 'Sale items', bn: 'ছাড়ের পণ্য' },
-  'home.offers.saleDesc': { en: 'Discounted medicines and health products', bn: 'ছাড়ে ওষুধ ও স্বাস্থ্য পণ্য' },
 
   // Home: concerns
   'home.concern.title': { en: 'Shop by health concern', bn: 'স্বাস্থ্য সমস্যা অনুযায়ী কিনুন' },
