@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { Cart, CartItem } from '@/types';
+import { Cart, CartItem, Product } from '@/types';
+import { MAX_CART_LINE_QUANTITY } from '@/lib/constants';
 import { storage } from '@/lib/storage/local-storage';
 import { STORAGE_KEYS } from '@/lib/storage/storage-keys';
 import { nowISO } from '@/lib/utils';
@@ -7,7 +8,8 @@ import { nowISO } from '@/lib/utils';
 interface CartState {
   cart: Cart;
   loadCart: () => void;
-  addItem: (productId: string, quantity?: number) => void;
+  /** Returns how many units were actually added (clamped to stock and the line cap). */
+  addItem: (productId: string, quantity?: number) => number;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -16,6 +18,19 @@ interface CartState {
 }
 
 const emptyCart: Cart = { items: [], updatedAt: nowISO() };
+
+/**
+ * Most units of a product one cart line may hold: min(stockQty, 100). Stock is read from
+ * the same localStorage catalogue the repositories use. An unknown product is held to the
+ * line cap only (the server re-checks stock when the order is placed).
+ */
+export function getLineLimit(productId: string): number {
+  const products = storage.get<Product[]>(STORAGE_KEYS.PRODUCTS);
+  const product = products?.find((p) => p.id === productId);
+  if (!product) return MAX_CART_LINE_QUANTITY;
+  const stock = Number.isFinite(product.stockQty) ? Math.floor(product.stockQty) : 0;
+  return Math.max(0, Math.min(stock, MAX_CART_LINE_QUANTITY));
+}
 
 function persistCart(cart: Cart) {
   storage.set(STORAGE_KEYS.CART, cart);
@@ -32,19 +47,20 @@ export const useCartStore = create<CartState>((set, get) => ({
   addItem: (productId, quantity = 1) => {
     const { cart } = get();
     const existing = cart.items.find((i) => i.productId === productId);
-    let newItems: CartItem[];
+    const current = existing?.quantity ?? 0;
+    const limit = getLineLimit(productId);
+    const next = Math.min(current + Math.max(0, Math.floor(quantity)), limit);
 
-    if (existing) {
-      newItems = cart.items.map((i) =>
-        i.productId === productId ? { ...i, quantity: i.quantity + quantity } : i
-      );
-    } else {
-      newItems = [...cart.items, { productId, quantity, addedAt: nowISO() }];
-    }
+    if (next <= 0 || next === current) return 0;
+
+    const newItems: CartItem[] = existing
+      ? cart.items.map((i) => (i.productId === productId ? { ...i, quantity: next } : i))
+      : [...cart.items, { productId, quantity: next, addedAt: nowISO() }];
 
     const newCart: Cart = { ...cart, items: newItems, updatedAt: nowISO() };
     persistCart(newCart);
     set({ cart: newCart });
+    return next - current;
   },
 
   removeItem: (productId) => {
@@ -63,11 +79,17 @@ export const useCartStore = create<CartState>((set, get) => ({
       get().removeItem(productId);
       return;
     }
+    const limit = getLineLimit(productId);
+    if (limit <= 0) {
+      get().removeItem(productId);
+      return;
+    }
+    const clamped = Math.min(Math.floor(quantity), limit);
     const { cart } = get();
     const newCart: Cart = {
       ...cart,
       items: cart.items.map((i) =>
-        i.productId === productId ? { ...i, quantity } : i
+        i.productId === productId ? { ...i, quantity: clamped } : i
       ),
       updatedAt: nowISO(),
     };

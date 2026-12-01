@@ -11,7 +11,7 @@
  * The free-delivery threshold is NOT part of this table; it stays configurable
  * (StoreSetting / FREE_DELIVERY_THRESHOLD) and is applied by `computeTotals`.
  */
-import { districts as GEO_DISTRICTS, divisions as GEO_DIVISIONS } from '@/lib/mock/seeds/bangladesh-geo';
+import { districts as GEO_DISTRICTS, divisions as GEO_DIVISIONS } from '@/lib/geo/districts';
 import type { District } from '@/types';
 
 export type DeliveryZone = 'dhaka_city' | 'dhaka_outskirts' | 'other_divisions';

@@ -21,10 +21,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/loading-skeleton';
-import { CheckCircle2, MessageCircle, Tag, X } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Tag, X, XCircle } from 'lucide-react';
 
 export function CartPageContent() {
-  const { cart, cartItems, itemCount, subtotal, hasPrescriptionItems, isLoading, removeItem, updateQuantity, setCoupon } = useCart();
+  const { cart, cartItems, itemCount, hasPrescriptionItems, isLoading, removeItem, updateQuantity, setCoupon } = useCart();
   const { isAuthenticated } = useCurrentUser();
   const { district } = useDeliveryDistrict();
   const { t } = useTranslation();
@@ -49,7 +49,7 @@ export function CartPageContent() {
 
   const handleApplyCoupon = () => {
     if (!couponInput.trim()) return;
-    const result = checkoutService.validateCoupon(couponInput.trim(), subtotal);
+    const result = checkoutService.validateCoupon(couponInput.trim(), totals.subtotal);
     if (result.valid) {
       setCoupon(normalizeCouponCode(couponInput));
       setCouponInput('');
@@ -151,10 +151,23 @@ export function CartPageContent() {
               </h3>
               {cart.couponCode ? (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/10 px-3 py-2">
-                    <span className="flex items-center gap-2 text-sm font-semibold text-success">
-                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <div
+                    className={`flex items-center justify-between rounded-lg border px-3 py-2 ${
+                      totals.coupon?.valid ? 'border-success/30 bg-success/10' : 'border-danger/30 bg-danger/10'
+                    }`}
+                  >
+                    <span
+                      className={`flex items-center gap-2 text-sm font-semibold ${
+                        totals.coupon?.valid ? 'text-success' : 'text-danger'
+                      }`}
+                    >
+                      {totals.coupon?.valid ? (
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <XCircle className="h-4 w-4" aria-hidden="true" />
+                      )}
                       {cart.couponCode}
+                      {!totals.coupon?.valid && <span className="text-xs font-medium">({t('cart.couponNotApplied')})</span>}
                     </span>
                     <button
                       type="button"

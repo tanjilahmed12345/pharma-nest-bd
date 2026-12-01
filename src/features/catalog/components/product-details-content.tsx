@@ -9,6 +9,7 @@ import { useToastStore } from '@/store/toast.store';
 import { wishlistService } from '@/services/wishlist';
 import { useCurrentUser } from '@/hooks';
 import { useTranslation } from '@/lib/i18n/use-translation';
+import { MAX_CART_LINE_QUANTITY } from '@/lib/constants';
 
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { ProductGallery } from '@/components/product/product-gallery';
@@ -72,7 +73,13 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
   }, [slug, userId]);
 
   const handleAddToCart = (productId: string, quantity: number) => {
-    addItem(productId, quantity);
+    const added = addItem(productId, quantity);
+    if (added < quantity) {
+      // The cart already holds some of this product (e.g. strips plus a box): never exceed stock.
+      const limit = Math.min(product?.stockQty ?? 0, MAX_CART_LINE_QUANTITY);
+      addToast(t('cart.stockLimited').replace('{n}', String(limit)), added > 0 ? 'info' : 'error');
+      return;
+    }
     addToast(t('toast.addedToCart'));
   };
 

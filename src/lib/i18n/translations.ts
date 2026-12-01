@@ -394,6 +394,8 @@ const translations = {
   'cart.youSave': { en: 'You save', bn: 'আপনার সাশ্রয়' },
   'cart.couponDiscount': { en: 'Coupon', bn: 'কুপন' },
   'cart.whatsapp': { en: 'Order on WhatsApp', bn: 'হোয়াটসঅ্যাপে অর্ডার করুন' },
+  'cart.couponNotApplied': { en: 'not applied', bn: 'প্রয়োগ হয়নি' },
+  'cart.stockLimited': { en: 'Only {n} available, quantity adjusted', bn: 'মাত্র {n}টি আছে, পরিমাণ সমন্বয় করা হয়েছে' },
 } as const;
 
 export type TranslationKey = keyof typeof translations;

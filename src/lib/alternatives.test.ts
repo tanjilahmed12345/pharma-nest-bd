@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { selectGenericAlternatives } from '@/lib/alternatives';
-import type { Product } from '@/types';
+import { dosageFamily, selectGenericAlternatives } from '@/lib/alternatives';
+import { DosageForm, type Product } from '@/types';
 
 function product(overrides: Partial<Product>): Product {
   return {
@@ -8,6 +8,7 @@ function product(overrides: Partial<Product>): Product {
     name: 'P',
     genericName: 'Paracetamol',
     price: 100,
+    dosageForm: DosageForm.TABLET,
     isActive: true,
     stockQty: 10,
     ...overrides,
@@ -27,6 +28,27 @@ describe('selectGenericAlternatives', () => {
       product({ id: 'e', name: 'E', price: 50, isActive: false }),
     ];
     expect(selectGenericAlternatives(current, catalog).map((a) => a.product.id)).toEqual(['a', 'b']);
+  });
+
+  it('keeps tablets and capsules together but excludes other dosage-form families', () => {
+    const catalog = [
+      product({ id: 'cap', name: 'Cap', dosageForm: DosageForm.CAPSULE, price: 70 }),
+      product({ id: 'syr', name: 'Syrup', dosageForm: DosageForm.SYRUP, price: 40 }),
+      product({ id: 'inj', name: 'Inj', dosageForm: DosageForm.INJECTION, price: 30 }),
+      product({ id: 'tab', name: 'Tab', dosageForm: DosageForm.TABLET, price: 80 }),
+    ];
+    expect(selectGenericAlternatives(current, catalog).map((a) => a.product.id)).toEqual(['cap', 'tab']);
+    const syrup = product({ id: 'cur2', dosageForm: DosageForm.SYRUP });
+    const liquids = [product({ id: 's2', dosageForm: DosageForm.SUSPENSION }), product({ id: 's3', dosageForm: DosageForm.TABLET })];
+    expect(selectGenericAlternatives(syrup, liquids).map((a) => a.product.id)).toEqual(['s2']);
+  });
+
+  it('dosageFamily groups by pack shape; unknown forms only match themselves', () => {
+    expect(dosageFamily('Tablet')).toBe(dosageFamily('capsule'));
+    expect(dosageFamily('syrup')).toBe(dosageFamily('solution'));
+    expect(dosageFamily('syrup')).not.toBe(dosageFamily('drops'));
+    expect(dosageFamily('suppository')).not.toBe(dosageFamily('other'));
+    expect(dosageFamily(undefined)).toBe('generic:');
   });
 
   it('sorts by the price actually paid, cheapest first, with a stable name tiebreak', () => {

@@ -11,6 +11,9 @@ export const ADMIN_PAGE_SIZE = 20;
 export const DELIVERY_CHARGE = 60; // BDT
 export const FREE_DELIVERY_THRESHOLD = 500; // BDT
 
+/** Max quantity of one product per order line. Mirrors MAX_ITEM_QUANTITY in the server order schema. */
+export const MAX_CART_LINE_QUANTITY = 100;
+
 export const SEED_VERSION = '2.1.0';
 
 export const MERCHANT_INFO = {

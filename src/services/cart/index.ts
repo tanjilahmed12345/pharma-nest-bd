@@ -11,8 +11,9 @@ export interface CartItemWithProduct {
 }
 
 export const cartService = {
-  addItem(productId: string, quantity = 1): void {
-    useCartStore.getState().addItem(productId, quantity);
+  /** Returns the quantity actually added (clamped to min(stock, 100)). */
+  addItem(productId: string, quantity = 1): number {
+    return useCartStore.getState().addItem(productId, quantity);
   },
 
   removeItem(productId: string): void {
