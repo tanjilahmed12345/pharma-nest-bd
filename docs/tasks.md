@@ -23,7 +23,7 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
   - addresses, cart, payments and admin routes: strict zod allow-lists; transactionId unique check in code; payment amount checked against the order total; order and prescription status transition tables.
 - P04 DONE Auth hardening: rate limits (in-memory per instance plus a DB-free fallback; note the limits), constant-time login, normalised email, server-side zod on register, tracking requires orderNumber + phone with no internal id, security headers in next.config.ts, a proxy.ts cookie gate for /admin, /account and /checkout.
 
-- P05 IN_PROGRESS Review follow-ups:
+- P05 DONE (open Low: seed-guard should require authority host AND ?host= local, ignore hostaddr) Review follow-ups:
   - Auth: an email-only rate-limit counter; trust x-forwarded-for only on Vercel; the seed refuses a non-local DATABASE_URL without a flag; raise the per-IP limits for shared carrier IPs.
   - P10: a slim SVG at minimal detail, an admin form edit test, https-only photos, the gallery keyed by product, and an alt helper.
 
