@@ -38,7 +38,12 @@ export function isLocalDatabaseUrl(databaseUrl: string | undefined | null): bool
   if (!authorityHost && hostParams.length === 0) return false;
   if (authorityHost && !isLocalHostValue(authorityHost)) return false;
 
-  return hostParams.every((value) => value.startsWith('/') || isLocalHostValue(value));
+  // A host parameter may itself be a comma-separated failover list (e.g. "/tmp,db.example.com"):
+  // every entry must be a unix socket directory or a local host.
+  return hostParams.every((value) => {
+    const entries = value.split(',');
+    return entries.length > 0 && entries.every((entry) => entry.startsWith('/') || isLocalHostValue(entry));
+  });
 }
 
 export interface SeedGuardInput {

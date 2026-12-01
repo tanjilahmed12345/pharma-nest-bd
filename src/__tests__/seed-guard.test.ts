@@ -81,3 +81,16 @@ describe('getSeedRefusal', () => {
     expect(getSeedRefusal({ ...base, databaseUrl: remote, allowProductionSeed: true, seedDemo: true })).toMatch(/SEED_DEMO/);
   });
 });
+
+describe('isLocalDatabaseUrl with socket failover lists', () => {
+  it('refuses a socket directory followed by a remote host', () => {
+    expect(isLocalDatabaseUrl('postgresql://u:p@localhost/db?host=/tmp,evil.example.com')).toBe(false);
+    expect(isLocalDatabaseUrl('postgresql:///db?host=/tmp,evil.example.com')).toBe(false);
+  });
+  it('accepts a list of only sockets and local hosts', () => {
+    expect(isLocalDatabaseUrl('postgresql:///db?host=/tmp,localhost')).toBe(true);
+  });
+  it('refuses an empty entry in a host list', () => {
+    expect(isLocalDatabaseUrl('postgresql:///db?host=/tmp,')).toBe(false);
+  });
+});

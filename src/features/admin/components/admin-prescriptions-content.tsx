@@ -154,7 +154,7 @@ export function AdminPrescriptionsContent() {
         </>
       )}
 
-      <Modal isOpen={!!reviewTarget} onClose={closeReview} title="Review Prescription" size="lg">
+      <Modal isOpen={!!reviewTarget} onClose={isPending ? () => {} : closeReview} title="Review Prescription" size="lg">
         {reviewTarget && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 text-sm">
