@@ -2,24 +2,23 @@
 
 import { Sun, Moon } from 'lucide-react';
 import { useUIStore } from '@/store/ui.store';
+import { cn } from '@/lib/utils';
 
-export function ThemeToggle() {
-  const theme = useUIStore((s) => s.theme);
+export function ThemeToggle({ className }: { className?: string }) {
+  const isDark = useUIStore((s) => s.isDark);
   const setTheme = useUIStore((s) => s.setTheme);
-
-  const isDark = theme === 'dark';
 
   return (
     <button
+      type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      className="p-2 rounded-lg hover:bg-muted transition-colors"
+      className={cn(
+        'inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer',
+        className
+      )}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {isDark ? (
-        <Sun className="h-5 w-5 text-warning" />
-      ) : (
-        <Moon className="h-5 w-5 text-muted-foreground" />
-      )}
+      {isDark ? <Sun className="h-5 w-5 text-warning" /> : <Moon className="h-5 w-5" />}
     </button>
   );
 }

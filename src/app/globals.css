@@ -1,82 +1,161 @@
 @import "tailwindcss";
 
-/* ========================================
-   LIGHT MODE — dark-teal palette
-   ======================================== */
-:root {
-  --background: #f5f7f7;
-  --foreground: #0a2c2d;
-  --primary: #004D4F;
-  --primary-light: #2a9d8f;
-  --primary-dark: #003536;
-  --secondary: #e76f51;
-  --secondary-light: #f4a261;
-  --accent: #264653;
-  --accent-light: #4a7c8a;
-  --warning: #e9c46a;
-  --danger: #e63946;
-  --muted: #eef1f1;
-  --muted-foreground: #5f7a7b;
-  --border: #d0dada;
-  --card: #ffffff;
-  --card-foreground: #0a2c2d;
-  --radius: 0.5rem;
-  --header-bg: #ffffff;
-  --footer-bg: #002829;
-  --footer-text: #8aabac;
-  --input-bg: #ffffff;
-}
+/*
+ * Dark mode is class-based: the app (and the inline script in layout.tsx) toggles
+ * `.dark` on <html>, so `dark:` utilities must follow that class, not the OS media query.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ========================================
-   DARK MODE — dark-teal palette
+   DESIGN TOKENS
+   Medical teal / emerald brand. Every text token below was checked against
+   WCAG AA (4.5:1 normal text) on background, card and muted surfaces;
+   --border-strong (inputs, outline buttons) is >= 3:1 on card.
+   Light surfaces use deep colours with white text; dark surfaces use bright
+   colours with dark text, so each filled colour has a matching *-foreground.
    ======================================== */
+:root {
+  color-scheme: light;
+
+  --background: #f4f8f7;
+  --foreground: #0b2a2b;
+  --card: #ffffff;
+  --card-foreground: #0b2a2b;
+  --muted: #e8f0ef;
+  --muted-foreground: #496362;
+  --border: #cddbd9;
+  --border-strong: #6b8a89;
+  --ring: #0d6b64;
+
+  --primary: #0d6b64;
+  --primary-dark: #0a524d;
+  --primary-light: #14b8a6;
+  --primary-foreground: #ffffff;
+
+  --secondary: #a83a0c;
+  --secondary-light: #c2511f;
+  --secondary-foreground: #ffffff;
+
+  --accent: #0c6a82;
+  --accent-light: #0e8aa6;
+  --accent-foreground: #ffffff;
+
+  --success: #046345;
+  --success-foreground: #ffffff;
+  --warning: #8f4306;
+  --warning-foreground: #ffffff;
+  --danger: #b01a1a;
+  --danger-foreground: #ffffff;
+
+  --header-bg: #ffffff;
+  --footer-bg: #04282a;
+  --footer-text: #b6cecd;
+  --input-bg: #ffffff;
+
+  /*
+   * Elevation scale (one hue, three steps) exposed as shadow-card / shadow-raised /
+   * shadow-overlay. Radius scale uses Tailwind's defaults on purpose:
+   * rounded-lg controls (inputs, buttons), rounded-xl cards, rounded-2xl panels/hero.
+   */
+  --elev-card: 0 1px 2px rgb(11 42 43 / 0.06), 0 1px 3px rgb(11 42 43 / 0.08);
+  --elev-raised: 0 4px 12px -2px rgb(11 42 43 / 0.12), 0 2px 4px -2px rgb(11 42 43 / 0.08);
+  --elev-overlay: 0 20px 40px -12px rgb(11 42 43 / 0.28);
+}
+
 .dark {
-  --background: #0b1616;
-  --foreground: #d4e4e4;
-  --primary: #1a8a7e;
-  --primary-light: #2aab9e;
-  --primary-dark: #13665d;
-  --secondary: #c45e3a;
-  --secondary-light: #d4845e;
-  --accent: #1e4f5a;
-  --accent-light: #3a7a88;
-  --warning: #b89a4a;
-  --danger: #d94452;
-  --muted: #111f1f;
-  --muted-foreground: #7fa3a3;
-  --border: #1c3232;
-  --card: #111f1f;
-  --card-foreground: #d4e4e4;
-  --header-bg: #0d1a1a;
-  --footer-bg: #060e0e;
-  --footer-text: #5e8585;
-  --input-bg: #111f1f;
+  color-scheme: dark;
+
+  --background: #071211;
+  --foreground: #e2efee;
+  --card: #0e1c1b;
+  --card-foreground: #e2efee;
+  --muted: #142524;
+  --muted-foreground: #9bb8b6;
+  --border: #223e3c;
+  --border-strong: #587a78;
+  --ring: #5eead4;
+
+  --primary: #2dd4bf;
+  --primary-dark: #14b8a6;
+  --primary-light: #5eead4;
+  --primary-foreground: #04201e;
+
+  --secondary: #fb923c;
+  --secondary-light: #fdba74;
+  --secondary-foreground: #2a1002;
+
+  --accent: #22d3ee;
+  --accent-light: #67e8f9;
+  --accent-foreground: #04201e;
+
+  --success: #4ade80;
+  --success-foreground: #04180a;
+  --warning: #fbbf24;
+  --warning-foreground: #1c1002;
+  --danger: #f87171;
+  --danger-foreground: #2a0707;
+
+  --header-bg: #0b1918;
+  --footer-bg: #031a1b;
+  --footer-text: #b6cecd;
+  --input-bg: #0e1c1b;
+
+  --elev-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  --elev-raised: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+  --elev-overlay: 0 20px 40px -12px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-light: var(--primary-light);
-  --color-primary-dark: var(--primary-dark);
-  --color-secondary: var(--secondary);
-  --color-secondary-light: var(--secondary-light);
-  --color-accent: var(--accent);
-  --color-accent-light: var(--accent-light);
-  --color-warning: var(--warning);
-  --color-danger: var(--danger);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-header-bg: var(--header-bg);
   --color-footer-bg: var(--footer-bg);
   --color-footer-text: var(--footer-text);
   --color-input-bg: var(--input-bg);
+
+  --shadow-card: var(--elev-card);
+  --shadow-raised: var(--elev-raised);
+  --shadow-overlay: var(--elev-overlay);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
+
+/*
+ * Safety net: surfaces that still pair `bg-<colour> text-white` (written before the
+ * *-foreground tokens existed) keep a readable label in dark mode, where the
+ * fills are bright and white text would fail contrast.
+ */
+.dark :is(.bg-primary, .bg-secondary, .bg-danger, .bg-success, .bg-accent, .bg-warning).text-white {
+  color: var(--primary-foreground);
+}
+.dark .bg-secondary.text-white { color: var(--secondary-foreground); }
+.dark .bg-danger.text-white { color: var(--danger-foreground); }
+.dark .bg-success.text-white { color: var(--success-foreground); }
+.dark .bg-warning.text-white { color: var(--warning-foreground); }
 
 body {
   background: var(--background);
@@ -84,9 +163,34 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+/*
+ * Global keyboard focus ring. Intentionally un-layered so it beats the
+ * `focus:outline-none` utilities scattered through older components.
+ */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Opt-out for controls that draw their own focus indicator on a parent. */
+.focus-ring-none:focus-visible {
+  outline: none;
+}
+
+/* Brand-tinted text selection */
+::selection {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+/* Tabular figures for anything that shows money or counts. */
+.tabular-nums,
+.price {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -94,8 +198,8 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--muted-foreground);
-  border-radius: 3px;
+  background: var(--border-strong);
+  border-radius: 4px;
 }
 
 /* Hide scrollbar for horizontal scroll tabs */
@@ -105,6 +209,17 @@ body {
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Container */
