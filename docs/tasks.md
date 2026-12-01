@@ -37,7 +37,7 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
 - P16 DONE (open: signed-in 390px header check not run in browser; align tracking order-number normaliser with API) Account and orders: Reorder button, order timeline polish, refill reminders (notification store), loading/empty/error states everywhere, checkout address-reset bug, TrxID guidance.
 - P17 DONE Admin polish: empty states, confirm dialogs, mobile card tables, loading states.
 
-- P18 PLANNED Review follow-ups:
+- P18 DONE Review follow-ups:
   - adminOrderService transition test; useAdminAction pending set; quiet refresh errors become a toast; close the admin drawer at lg.
   - Shared Modal/Drawer focus trap and return; ConfirmDialog on admin prescriptions.
   - Store the prescription first page once; seed-guard hostaddr.
