@@ -5,6 +5,8 @@ import { checkoutService } from '@/services/checkout';
 import { Button } from '@/components/ui/button';
 import { Tag, X, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { useErrorMessage } from '@/lib/i18n/errors';
 
 export interface CouponInputProps {
   subtotal: number;
@@ -14,6 +16,8 @@ export interface CouponInputProps {
 }
 
 export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: CouponInputProps) {
+  const { t, tf } = useTranslation();
+  const te = useErrorMessage();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [isValidating, setIsValidating] = useState(false);
@@ -28,7 +32,7 @@ export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: Coup
       onApply(code.trim().toUpperCase());
       setCode('');
     } else {
-      setError(result.message);
+      setError(te(result.message, 'error.couponInvalid'));
     }
     setIsValidating(false);
   };
@@ -40,10 +44,10 @@ export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: Coup
           <CheckCircle2 className="h-4 w-4 text-success" />
           <div>
             <span className="text-xs font-bold text-success">{appliedCoupon.code}</span>
-            <span className="text-xs text-muted-foreground ml-1.5">-৳{appliedCoupon.discount} off</span>
+            <span className="text-xs text-muted-foreground ml-1.5">{tf('checkout.couponOff', { amount: appliedCoupon.discount })}</span>
           </div>
         </div>
-        <button onClick={onRemove} aria-label="Remove coupon" className="p-1 hover:bg-success/10 rounded transition-colors">
+        <button onClick={onRemove} aria-label={t('checkout.removeCoupon')} className="p-1 hover:bg-success/10 rounded transition-colors">
           <X className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </div>
@@ -60,7 +64,8 @@ export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: Coup
             value={code}
             onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(''); }}
             onKeyDown={(e) => e.key === 'Enter' && handleApply()}
-            placeholder="Enter coupon code"
+            placeholder={t('checkout.couponPlaceholder')}
+            aria-label={t('checkout.couponPlaceholder')}
             className={cn(
               'w-full h-9 pl-8 pr-3 text-xs bg-input-bg border rounded-lg outline-none transition-colors',
               error ? 'border-danger' : 'border-border focus:border-primary'
@@ -68,11 +73,11 @@ export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: Coup
           />
         </div>
         <Button size="sm" variant="outline" onClick={handleApply} isLoading={isValidating} className="text-xs px-3">
-          Apply
+          {t('checkout.apply')}
         </Button>
       </div>
       {error && <p className="text-[11px] text-danger mt-1">{error}</p>}
-      <p className="text-[10px] text-muted-foreground mt-1">Try: PHARMA10, WELCOME50, HEALTH20</p>
+      <p className="text-[10px] text-muted-foreground mt-1">{t('checkout.couponTry')}</p>
     </div>
   );
 }

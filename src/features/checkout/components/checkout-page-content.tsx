@@ -15,8 +15,10 @@ import { CheckoutAddressStep } from './checkout-address-step';
 import { CheckoutPrescriptionStep } from './checkout-prescription-step';
 import { CheckoutPaymentStep } from './checkout-payment-step';
 import { CheckoutReviewStep } from './checkout-review-step';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 export function CheckoutPageContent() {
+  const { t } = useTranslation();
   const checkout = useCheckout();
 
   // Loading state
@@ -44,16 +46,16 @@ export function CheckoutPageContent() {
           <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
             <Lock className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h2 className="text-xl font-bold mb-2">Login Required</h2>
+          <h2 className="text-xl font-bold mb-2">{t('auth.loginRequired')}</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            Please log in to complete your purchase. Your cart items are saved.
+            {t('checkout.loginDesc')}
           </p>
           <div className="flex flex-col gap-2">
             <Link href="/login">
-              <Button fullWidth>Log In</Button>
+              <Button fullWidth>{t('nav.login')}</Button>
             </Link>
             <Link href="/shop">
-              <Button fullWidth variant="outline">Continue Shopping</Button>
+              <Button fullWidth variant="outline">{t('cart.continueShopping')}</Button>
             </Link>
           </div>
         </Card>
@@ -67,9 +69,9 @@ export function CheckoutPageContent() {
       <div className="container-custom py-12">
         <EmptyState
           icon={<ShoppingCart className="h-12 w-12" />}
-          title="Your cart is empty"
-          description="Add some products to your cart before checking out."
-          action={<Link href="/shop"><Button>Browse Products</Button></Link>}
+          title={t('cart.empty')}
+          description={t('checkout.emptyDesc')}
+          action={<Link href="/shop"><Button>{t('checkout.browseProducts')}</Button></Link>}
         />
       </div>
     );
@@ -77,9 +79,9 @@ export function CheckoutPageContent() {
 
   return (
     <div className="container-custom py-6">
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} className="mb-4" />
+      <Breadcrumb items={[{ label: t('nav.home'), href: '/' }, { label: t('header.cart'), href: '/cart' }, { label: t('checkout.title') }]} className="mb-4" />
 
-      <h1 className="text-2xl font-bold mb-6">Checkout</h1>
+      <h1 className="text-2xl font-bold mb-6">{t('checkout.title')}</h1>
 
       {/* Steps indicator */}
       <CheckoutSteps

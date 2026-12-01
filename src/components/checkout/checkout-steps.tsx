@@ -1,9 +1,23 @@
+'use client';
+
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 export interface CheckoutStep {
   id: string;
   label: string;
+}
+
+const STEP_KEYS = {
+  address: 'checkout.step.address',
+  prescription: 'checkout.step.prescription',
+  payment: 'checkout.step.payment',
+  review: 'checkout.step.review',
+} as const;
+
+function stepLabel(step: CheckoutStep, t: (key: (typeof STEP_KEYS)[keyof typeof STEP_KEYS]) => string): string {
+  return step.id in STEP_KEYS ? t(STEP_KEYS[step.id as keyof typeof STEP_KEYS]) : step.label;
 }
 
 export interface CheckoutStepsProps {
@@ -13,6 +27,7 @@ export interface CheckoutStepsProps {
 }
 
 export function CheckoutSteps({ steps, currentStep, className }: CheckoutStepsProps) {
+  const { t, n } = useTranslation();
   const currentIdx = steps.findIndex((s) => s.id === currentStep);
 
   return (
@@ -32,7 +47,7 @@ export function CheckoutSteps({ steps, currentStep, className }: CheckoutStepsPr
                   !isCompleted && !isCurrent && 'border-border text-muted-foreground'
                 )}
               >
-                {isCompleted ? <Check className="h-4 w-4" /> : idx + 1}
+                {isCompleted ? <Check className="h-4 w-4" /> : n(idx + 1)}
               </div>
               <span
                 className={cn(
@@ -40,7 +55,7 @@ export function CheckoutSteps({ steps, currentStep, className }: CheckoutStepsPr
                   isCurrent ? 'text-primary' : 'text-muted-foreground'
                 )}
               >
-                {step.label}
+                {stepLabel(step, t)}
               </span>
             </div>
             {idx < steps.length - 1 && (

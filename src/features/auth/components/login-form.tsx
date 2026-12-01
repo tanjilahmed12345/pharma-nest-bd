@@ -13,6 +13,9 @@ import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { ShieldCheck, LogIn } from 'lucide-react';
 import { safeNextPath } from '@/lib/safe-redirect';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { useValidationMessage } from '@/lib/i18n/validation';
+import { useErrorMessage } from '@/lib/i18n/errors';
 
 interface DemoLoginAccount {
   label: string;
@@ -44,6 +47,9 @@ const demoAccounts = readDemoAccounts();
 
 export function LoginForm() {
   const router = useRouter();
+  const { t } = useTranslation();
+  const tv = useValidationMessage();
+  const te = useErrorMessage();
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -60,7 +66,7 @@ export function LoginForm() {
       const next = new URLSearchParams(window.location.search).get('next');
       router.push(safeNextPath(next, fallback));
     } catch (err: unknown) {
-      setError(err instanceof Error && err.message ? err.message : 'Login failed');
+      setError(te(err, 'error.loginFailed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -77,8 +83,8 @@ export function LoginForm() {
         <div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
           <LogIn className="h-6 w-6 text-primary" />
         </div>
-        <h1 className="text-2xl font-bold">Welcome Back</h1>
-        <p className="text-sm text-muted-foreground mt-1">Sign in to your PharmaNest account</p>
+        <h1 className="text-2xl font-bold">{t('auth.welcomeBack')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('auth.signInDesc')}</p>
       </div>
 
       <Card padding="lg">
@@ -88,31 +94,31 @@ export function LoginForm() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
-            label="Email"
+            label={t('auth.email')}
             type="email"
             placeholder="you@example.com"
-            error={errors.email?.message}
+            error={tv(errors.email?.message)}
             {...register('email')}
           />
           <Input
-            label="Password"
+            label={t('auth.password')}
             type="password"
-            placeholder="Enter password"
-            error={errors.password?.message}
+            placeholder={t('auth.passwordPlaceholder')}
+            error={tv(errors.password?.message)}
             {...register('password')}
           />
           <Button type="submit" fullWidth isLoading={isSubmitting} size="lg">
-            Sign In
+            {t('auth.signIn')}
           </Button>
         </form>
 
         <div className="mt-4 text-center text-sm">
-          <Link href="/forgot-password" className="text-primary hover:underline">Forgot password?</Link>
+          <Link href="/forgot-password" className="text-primary hover:underline">{t('auth.forgotPassword')}</Link>
         </div>
 
         <div className="mt-4 text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{' '}
-          <Link href="/register" className="text-primary font-medium hover:underline">Create Account</Link>
+          {t('auth.noAccount')}{' '}
+          <Link href="/register" className="text-primary font-medium hover:underline">{t('auth.createAccount')}</Link>
         </div>
       </Card>
 
@@ -121,7 +127,7 @@ export function LoginForm() {
         <Card padding="md" className="mt-4">
           <div className="flex items-center gap-2 mb-3">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Demo Accounts</span>
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t('auth.demoAccounts')}</span>
           </div>
           <div className="space-y-2">
             {demoAccounts.map((acc) => (

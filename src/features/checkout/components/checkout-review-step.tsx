@@ -11,6 +11,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { ShoppingCart, ShieldCheck } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { useErrorMessage } from '@/lib/i18n/errors';
+import { useStatusLabels } from '@/lib/i18n/labels';
 
 interface CheckoutReviewStepProps {
   preview: OrderPreview;
@@ -27,13 +30,6 @@ interface CheckoutReviewStepProps {
   orderError: string | null;
 }
 
-const methodLabels: Record<string, string> = {
-  bkash: 'bKash',
-  nagad: 'Nagad',
-  rocket: 'Rocket',
-  cod: 'Cash on Delivery',
-};
-
 export function CheckoutReviewStep({
   preview,
   selectedAddress,
@@ -49,6 +45,9 @@ export function CheckoutReviewStep({
   orderError,
 }: CheckoutReviewStepProps) {
   const router = useRouter();
+  const { t, tf } = useTranslation();
+  const te = useErrorMessage();
+  const labels = useStatusLabels();
 
   const handlePlace = async () => {
     const order = await onPlaceOrder();
@@ -60,26 +59,26 @@ export function CheckoutReviewStep({
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold mb-1">Review Your Order</h2>
-        <p className="text-sm text-muted-foreground">Please review the details before placing your order</p>
+        <h2 className="text-lg font-semibold mb-1">{t('checkout.reviewTitle')}</h2>
+        <p className="text-sm text-muted-foreground">{t('checkout.reviewDesc')}</p>
       </div>
 
       {/* Items */}
       <Card>
-        <h3 className="text-sm font-semibold mb-2">Order Items ({preview.itemCount})</h3>
+        <h3 className="text-sm font-semibold mb-2">{tf('checkout.orderItems', { count: preview.itemCount })}</h3>
         <OrderItemList items={preview.items} />
       </Card>
 
       {/* Address */}
       <Card>
-        <h3 className="text-sm font-semibold mb-2">Delivery Address</h3>
+        <h3 className="text-sm font-semibold mb-2">{t('checkout.deliveryAddress')}</h3>
         <AddressCard address={selectedAddress} />
       </Card>
 
       {/* Payment */}
       <Card>
-        <h3 className="text-sm font-semibold mb-2">Payment Method</h3>
-        <Badge variant="primary" size="md">{methodLabels[paymentMethod] || paymentMethod}</Badge>
+        <h3 className="text-sm font-semibold mb-2">{t('checkout.paymentMethod')}</h3>
+        <Badge variant="primary" size="md">{labels.method(paymentMethod)}</Badge>
       </Card>
 
       {/* Prescription */}
@@ -87,15 +86,15 @@ export function CheckoutReviewStep({
         <Card>
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-success" />
-            <span className="text-sm font-medium">Prescription uploaded — pending pharmacist review</span>
+            <span className="text-sm font-medium">{t('checkout.rxPending')}</span>
           </div>
         </Card>
       )}
 
       {/* Note */}
       <Textarea
-        label="Order Note (optional)"
-        placeholder="Any special instructions..."
+        label={t('checkout.noteLabel')}
+        placeholder={t('checkout.notePlaceholder')}
         value={note}
         onChange={(e) => onNoteChange(e.target.value)}
         rows={2}
@@ -107,22 +106,22 @@ export function CheckoutReviewStep({
       {/* Disclaimers */}
       <Alert variant="info">
         <p className="text-xs">
-          By placing this order, you agree to our terms and conditions. Medicine images may vary from actual products. Delivery timelines are estimates.
-          {preview.hasPrescriptionItems && ' Prescription medicines are subject to pharmacist approval.'}
+          {t('checkout.disclaimer')}
+          {preview.hasPrescriptionItems && ` ${t('checkout.disclaimerRx')}`}
         </p>
       </Alert>
 
       {orderError && (
-        <Alert variant="danger" title="Order Failed">
-          {orderError}
+        <Alert variant="danger" title={t('checkout.orderFailed')}>
+          {te(orderError, 'error.orderFailed')}
         </Alert>
       )}
 
       <div className="flex justify-between pt-2">
-        <Button variant="outline" onClick={onBack}>Back</Button>
+        <Button variant="outline" onClick={onBack}>{t('common.back')}</Button>
         <Button onClick={handlePlace} isLoading={isPlacingOrder} size="lg">
           <ShoppingCart className="h-4 w-4" />
-          Place Order
+          {t('checkout.placeOrder')}
         </Button>
       </div>
     </div>

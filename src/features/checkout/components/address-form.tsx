@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { useValidationMessage } from '@/lib/i18n/validation';
 
 interface AddressFormProps {
   onSubmit: (data: AddressFormData) => void;
@@ -18,6 +20,8 @@ interface AddressFormProps {
 }
 
 export function AddressForm({ onSubmit, onCancel, isLoading, defaultValues }: AddressFormProps) {
+  const { t } = useTranslation();
+  const tv = useValidationMessage();
   const { divisionOptions, getDistrictsForDivision, getUpazilasForDistrict } = useAddressForm();
 
   const {
@@ -65,47 +69,47 @@ export function AddressForm({ onSubmit, onCancel, isLoading, defaultValues }: Ad
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="Full Name"
-          placeholder="Enter full name"
-          error={errors.fullName?.message}
+          label={t('address.fullName')}
+          placeholder={t('address.fullNamePh')}
+          error={tv(errors.fullName?.message)}
           {...register('fullName')}
         />
         <Input
-          label="Phone Number"
+          label={t('address.phone')}
           placeholder="01XXXXXXXXX"
-          error={errors.phone?.message}
+          error={tv(errors.phone?.message)}
           {...register('phone')}
         />
       </div>
 
       <Input
-        label="Alternate Phone (optional)"
+        label={t('address.altPhone')}
         placeholder="01XXXXXXXXX"
-        error={errors.alternatePhone?.message}
+        error={tv(errors.alternatePhone?.message)}
         {...register('alternatePhone')}
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Select
-          label="Division"
+          label={t('address.division')}
           options={divisionOptions}
-          placeholder="Select Division"
-          error={errors.division?.message}
+          placeholder={t('address.selectDivision')}
+          error={tv(errors.division?.message)}
           {...divisionField}
         />
         <Select
-          label="District"
+          label={t('address.district')}
           options={districtOptions}
-          placeholder="Select District"
-          error={errors.district?.message}
+          placeholder={t('address.selectDistrict')}
+          error={tv(errors.district?.message)}
           disabled={!selectedDivision}
           {...districtField}
         />
         <Select
-          label="Upazila / Thana"
+          label={t('address.upazila')}
           options={upazilaOptions}
-          placeholder="Select Upazila"
-          error={errors.upazila?.message}
+          placeholder={t('address.selectUpazila')}
+          error={tv(errors.upazila?.message)}
           disabled={!selectedDistrict}
           {...register('upazila')}
         />
@@ -113,42 +117,42 @@ export function AddressForm({ onSubmit, onCancel, isLoading, defaultValues }: Ad
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
-          label="Postcode"
-          placeholder="e.g. 1205"
-          error={errors.postcode?.message}
+          label={t('address.postcode')}
+          placeholder={t('address.postcodePh')}
+          error={tv(errors.postcode?.message)}
           {...register('postcode')}
         />
         <Input
-          label="Area"
-          placeholder="e.g. Dhanmondi"
-          error={errors.area?.message}
+          label={t('address.area')}
+          placeholder={t('address.areaPh')}
+          error={tv(errors.area?.message)}
           {...register('area')}
         />
       </div>
 
       <Input
-        label="Address Line"
-        placeholder="Road / Street name"
-        error={errors.addressLine?.message}
+        label={t('address.addressLine')}
+        placeholder={t('address.addressLinePh')}
+        error={tv(errors.addressLine?.message)}
         {...register('addressLine')}
       />
 
       <Input
-        label="House / Flat"
-        placeholder="House no, Flat no"
-        error={errors.houseFlat?.message}
+        label={t('address.houseFlat')}
+        placeholder={t('address.houseFlatPh')}
+        error={tv(errors.houseFlat?.message)}
         {...register('houseFlat')}
       />
 
       <Input
-        label="Landmark (optional)"
-        placeholder="Near any landmark"
+        label={t('address.landmark')}
+        placeholder={t('address.landmarkPh')}
         {...register('landmark')}
       />
 
       <Textarea
-        label="Delivery Note (optional)"
-        placeholder="Any special instructions for delivery"
+        label={t('address.note')}
+        placeholder={t('address.notePh')}
         rows={2}
         {...register('deliveryNote')}
       />
@@ -156,10 +160,10 @@ export function AddressForm({ onSubmit, onCancel, isLoading, defaultValues }: Ad
       <div className="flex items-center justify-between pt-2">
         <div className="flex gap-3">
           <Button type="submit" isLoading={isLoading}>
-            Save Address
+            {t('address.save')}
           </Button>
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+            {t('common.cancel')}
           </Button>
         </div>
       </div>

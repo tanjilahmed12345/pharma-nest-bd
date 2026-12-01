@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { useTranslation } from '@/lib/i18n/use-translation';
 import { useEtaLabel } from '@/components/delivery/eta-label';
 import { CouponInput } from './coupon-input';
+import { useErrorMessage } from '@/lib/i18n/errors';
 
 export interface CheckoutSummaryProps {
   /** Totals already computed through the shared computeTotals (coupon and district aware). */
@@ -17,7 +18,8 @@ export interface CheckoutSummaryProps {
 }
 
 export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCouponInput = false }: CheckoutSummaryProps) {
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
+  const te = useErrorMessage();
   const etaLabel = useEtaLabel();
 
   const coupon = preview.coupon;
@@ -26,10 +28,10 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
 
   return (
     <Card>
-      <h3 className="text-base font-semibold mb-3">Order Summary</h3>
+      <h3 className="text-base font-semibold mb-3">{t('checkout.orderSummary')}</h3>
       <div className="space-y-2 text-sm">
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Items ({preview.itemCount})</span>
+          <span className="text-muted-foreground">{tf('checkout.items', { count: preview.itemCount })}</span>
           <span><Money amount={preview.subtotal} /></span>
         </div>
         {preview.discount > 0 && (
@@ -39,9 +41,9 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
           </div>
         )}
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Delivery</span>
+          <span className="text-muted-foreground">{t('checkout.delivery')}</span>
           {preview.deliveryCharge === 0 ? (
-            <span className="text-success font-medium">Free</span>
+            <span className="text-success font-medium">{t('checkout.free')}</span>
           ) : (
             <span><Money amount={preview.deliveryCharge} /></span>
           )}
@@ -54,7 +56,7 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
 
         {rejectedCoupon && (
           <p className="text-xs text-danger" role="status">
-            {rejectedCoupon.code}: {rejectedCoupon.message}
+            {rejectedCoupon.code}: {te(rejectedCoupon.message, 'error.couponInvalid')}
           </p>
         )}
 
@@ -70,7 +72,7 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
         )}
 
         <div className="flex justify-between pt-2 border-t border-border text-base font-bold">
-          <span>Total</span>
+          <span>{t('cart.total')}</span>
           <span className="text-primary"><Money amount={preview.total} /></span>
         </div>
         {preview.productSavings > 0 && (

@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { AddressForm } from './address-form';
 import { AddressFormData } from '@/lib/validators';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 interface CheckoutAddressStepProps {
   userId: string;
@@ -28,6 +29,7 @@ export function CheckoutAddressStep({
   onContinue,
   canProceed,
 }: CheckoutAddressStepProps) {
+  const { t } = useTranslation();
   const [showForm, setShowForm] = useState(addresses.length === 0);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -52,8 +54,8 @@ export function CheckoutAddressStep({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold mb-1">Delivery Address</h2>
-        <p className="text-sm text-muted-foreground">Select or add a delivery address</p>
+        <h2 className="text-lg font-semibold mb-1">{t('checkout.deliveryAddress')}</h2>
+        <p className="text-sm text-muted-foreground">{t('checkout.addressDesc')}</p>
       </div>
 
       <AddressSelector
@@ -63,7 +65,7 @@ export function CheckoutAddressStep({
         onAddNew={() => setShowForm(true)}
       />
 
-      <Modal isOpen={showForm && addresses.length > 0} onClose={() => setShowForm(false)} title="Add New Address" size="lg">
+      <Modal isOpen={showForm && addresses.length > 0} onClose={() => setShowForm(false)} title={t('checkout.addAddress')} size="lg">
         <AddressForm
           onSubmit={handleSaveAddress}
           onCancel={() => setShowForm(false)}
@@ -74,7 +76,7 @@ export function CheckoutAddressStep({
       {/* Inline form when no addresses exist */}
       {addresses.length === 0 && showForm && (
         <div className="border border-border rounded-xl p-4 bg-card">
-          <h3 className="text-sm font-semibold mb-3">Add Your First Address</h3>
+          <h3 className="text-sm font-semibold mb-3">{t('checkout.addFirstAddress')}</h3>
           <AddressForm
             onSubmit={handleSaveAddress}
             onCancel={() => {}}
@@ -85,7 +87,7 @@ export function CheckoutAddressStep({
 
       <div className="flex justify-end pt-2">
         <Button onClick={onContinue} disabled={!canProceed}>
-          Continue to {addresses.length > 0 ? 'Next Step' : 'Add Address First'}
+          {addresses.length > 0 ? t('checkout.continueNext') : t('checkout.continueAddAddress')}
         </Button>
       </div>
     </div>

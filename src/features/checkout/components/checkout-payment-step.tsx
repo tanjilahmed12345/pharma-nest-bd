@@ -6,6 +6,7 @@ import { PaymentInstructionsCard } from '@/components/checkout/payment-instructi
 import { Input } from '@/components/ui/input';
 import { TrxIdField } from '@/components/checkout/trxid-field';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 interface CheckoutPaymentStepProps {
   paymentMethod: PaymentMethod | null;
@@ -30,13 +31,14 @@ export function CheckoutPaymentStep({
   onBack,
   canProceed,
 }: CheckoutPaymentStepProps) {
+  const { t } = useTranslation();
   const isWallet = paymentMethod && paymentMethod !== PaymentMethod.COD;
 
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold mb-1">Payment Method</h2>
-        <p className="text-sm text-muted-foreground">Choose how you want to pay</p>
+        <h2 className="text-lg font-semibold mb-1">{t('checkout.paymentMethod')}</h2>
+        <p className="text-sm text-muted-foreground">{t('checkout.paymentDesc')}</p>
       </div>
 
       <PaymentMethodSelector selected={paymentMethod} onSelect={onSelectMethod} />
@@ -60,9 +62,9 @@ export function CheckoutPaymentStep({
       )}
 
       <div className="flex justify-between pt-2">
-        <Button variant="outline" onClick={onBack}>Back</Button>
+        <Button variant="outline" onClick={onBack}>{t('common.back')}</Button>
         <Button onClick={onContinue} disabled={!canProceed}>
-          Review Order
+          {t('checkout.reviewOrder')}
         </Button>
       </div>
     </div>

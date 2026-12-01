@@ -62,22 +62,22 @@ export function CheckoutPrescriptionStep({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold mb-1">Prescription Upload</h2>
+        <h2 className="text-lg font-semibold mb-1">{t('checkout.rxTitle')}</h2>
         <p className="text-sm text-muted-foreground">
-          Your order contains prescription medicines. Please upload a valid prescription.
+          {t('checkout.rxDesc')}
         </p>
       </div>
 
       <Alert variant="warning">
-        A licensed pharmacist will review your prescription before processing the order. Please ensure the prescription is clear and legible.
+        {t('checkout.rxReviewNote')}
       </Alert>
 
       {prescriptionId ? (
         <div className="flex items-center gap-3 p-4 bg-success/10 rounded-xl border border-success/20">
           <CheckCircle2 className="h-6 w-6 text-success shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-foreground">Prescription Uploaded</p>
-            <p className="text-xs text-muted-foreground">Your prescription has been submitted for review.</p>
+            <p className="text-sm font-semibold text-foreground">{t('checkout.rxUploaded')}</p>
+            <p className="text-xs text-muted-foreground">{t('checkout.rxSubmitted')}</p>
           </div>
         </div>
       ) : (
@@ -89,9 +89,9 @@ export function CheckoutPrescriptionStep({
       )}
 
       <div className="flex justify-between pt-2">
-        <Button variant="outline" onClick={onBack}>Back</Button>
+        <Button variant="outline" onClick={onBack}>{t('common.back')}</Button>
         <Button onClick={onContinue} disabled={!canProceed}>
-          Continue to Payment
+          {t('checkout.continuePayment')}
         </Button>
       </div>
     </div>
