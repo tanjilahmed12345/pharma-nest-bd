@@ -1,7 +1,7 @@
 import { CartPageContent } from '@/features/cart/components/cart-page-content';
 
 export const metadata = {
-  title: 'Cart | PharmaNest BD',
+  title: 'Cart',
 };
 
 export default function CartPage() {

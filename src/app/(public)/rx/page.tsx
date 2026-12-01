@@ -1,5 +1,10 @@
 import { FilteredCatalogContent } from '@/features/catalog/components/filtered-catalog-content';
 
+export const metadata = {
+  title: 'Prescription Medicines',
+  description: 'Prescription medicines, dispensed after pharmacist verification of your prescription.',
+};
+
 export default function RxPage() {
   return (
     <FilteredCatalogContent

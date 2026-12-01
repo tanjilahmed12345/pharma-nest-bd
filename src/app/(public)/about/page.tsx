@@ -2,7 +2,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Card } from '@/components/ui/card';
 import { ShieldCheck, Stethoscope, Truck, Award, FileCheck, BadgeCheck } from 'lucide-react';
 
-export const metadata = { title: 'About Us | PharmaNest BD' };
+export const metadata = { title: 'About Us' };
 
 const values = [
   { icon: ShieldCheck, title: 'Genuine Medicines', desc: 'We source all products directly from licensed manufacturers and distributors.' },

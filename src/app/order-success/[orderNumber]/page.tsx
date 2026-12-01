@@ -1,7 +1,7 @@
 import { OrderSuccessContent } from '@/features/orders/components/order-success-content';
 
 export const metadata = {
-  title: 'Order Placed | PharmaNest BD',
+  title: 'Order Placed',
 };
 
 export default async function OrderSuccessPage({ params }: { params: Promise<{ orderNumber: string }> }) {

@@ -1,6 +1,6 @@
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 
-export const metadata = { title: 'Terms & Conditions | PharmaNest BD' };
+export const metadata = { title: 'Terms & Conditions' };
 
 export default function TermsPage() {
   return (

@@ -2,7 +2,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Card } from '@/components/ui/card';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 
-export const metadata = { title: 'Contact Us | PharmaNest BD' };
+export const metadata = { title: 'Contact Us' };
 
 const contacts = [
   { icon: Phone, title: 'Phone', value: '09638-123456', desc: 'Sat - Thu, 9AM - 10PM' },
