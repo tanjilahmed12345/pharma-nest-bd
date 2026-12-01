@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { DosageForm, type Product } from '@/types';
 import { PackIllustration } from './pack-illustration';
 import { MedicineImage } from './medicine-image';
 import { ProductGallery } from './product-gallery';
-import { getPackShape } from './pack-model';
+import { PACK_VIEWS, getPackShape } from './pack-model';
 
 const FORMS = Object.values(DosageForm);
 
@@ -90,6 +91,72 @@ describe('PackIllustration', () => {
   });
 });
 
+describe('PackIllustration minimal detail (markup size)', () => {
+  // Measured with renderToString: the previous minimal markup was 90-100% of the
+  // full markup (92% over all forms and views). The reduced drawing must stay at
+  // or below 40% of full.
+  const MAX_RATIO = 0.4;
+  const markup = (form: string, view: (typeof PACK_VIEWS)[number], detail: 'minimal' | 'full') =>
+    renderToString(
+      <PackIllustration
+        name="Napa Extra"
+        genericName="Paracetamol"
+        strength="500mg"
+        dosageForm={form}
+        manufacturer="Example Pharma Ltd"
+        isPrescriptionRequired
+        view={view}
+        detail={detail}
+      />,
+    ).length;
+
+  it.each(FORMS)('is at most 40%% of the full markup for %s in every view', (form) => {
+    for (const view of PACK_VIEWS) {
+      const minimal = markup(form, view, 'minimal');
+      const full = markup(form, view, 'full');
+      expect(minimal / full, `${form}/${view}: ${minimal} vs ${full} chars`).toBeLessThanOrEqual(MAX_RATIO);
+    }
+  });
+
+  it('is at most 40% of the full markup over all forms and views, and absolutely small', () => {
+    let minimal = 0;
+    let full = 0;
+    for (const form of FORMS) {
+      for (const view of PACK_VIEWS) {
+        minimal += markup(form, view, 'minimal');
+        full += markup(form, view, 'full');
+      }
+    }
+    expect(minimal / full).toBeLessThanOrEqual(MAX_RATIO);
+    expect(minimal / (FORMS.length * PACK_VIEWS.length)).toBeLessThan(3500);
+  });
+
+  it('drops defs, gradients, filters and glow, and renders no text', () => {
+    for (const form of FORMS) {
+      for (const view of PACK_VIEWS) {
+        const html = minimalMarkup(form, view);
+        expect(html).not.toMatch(/<defs|Gradient|<filter|clipPath|<text|--pn-glow/);
+      }
+    }
+  });
+
+  it('keeps the recognisable parts, the palette and the accessible name', () => {
+    const { container } = render(
+      <PackIllustration name="Napa" genericName="Paracetamol" strength="500mg" dosageForm="syrup" isPrescriptionRequired detail="minimal" />,
+    );
+    expect(container.querySelector('[data-pack-part="carton"]')).not.toBeNull();
+    expect(container.querySelector('[data-pack-part="bottle"]')).not.toBeNull();
+    expect(container.querySelector('[data-pack-part="rx"]')).not.toBeNull();
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Napa 500mg syrup pack (illustration)');
+  });
+});
+
+function minimalMarkup(form: string, view: (typeof PACK_VIEWS)[number]): string {
+  return renderToString(
+    <PackIllustration name="Napa" strength="500mg" dosageForm={form} manufacturer="Example" isPrescriptionRequired view={view} detail="minimal" />,
+  );
+}
+
 describe('MedicineImage', () => {
   it('keeps its API and renders the illustration for every size', () => {
     for (const size of ['xs', 'sm', 'md', 'lg'] as const) {
@@ -123,7 +190,7 @@ describe('MedicineImage', () => {
     expect(screen.getByRole('img').tagName.toLowerCase()).toBe('svg');
   });
 
-  it('renders a real http(s) image URL through next/image', () => {
+  it('renders a real https image URL through next/image', () => {
     const { container } = render(
       <MedicineImage name="Napa" dosageForm="tablet" strength="500mg" manufacturer="Example" image="https://cdn.example.com/napa.jpg" />,
     );
@@ -131,6 +198,14 @@ describe('MedicineImage', () => {
     expect(img).not.toBeNull();
     expect(img?.getAttribute('alt')).toBe('Napa 500mg tablet photo');
     expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('does not load plain http photographs (mixed content): keeps the illustration', () => {
+    const { container } = render(
+      <MedicineImage name="Napa" dosageForm="tablet" strength="500mg" manufacturer="Example" image="http://cdn.example.com/napa.jpg" />,
+    );
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img').tagName.toLowerCase()).toBe('svg');
   });
 
   it('falls back to the illustration when the photo fails to load', () => {
@@ -202,6 +277,25 @@ describe('ProductGallery', () => {
 
     fireEvent.keyDown(side, { key: 'ArrowRight' });
     expect(front.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('resets the selected view when the product changes', () => {
+    const { rerender } = render(<ProductGallery product={product} />);
+    fireEvent.click(screen.getAllByRole('button')[2]);
+    expect(screen.getAllByRole('button')[2].getAttribute('aria-pressed')).toBe('true');
+
+    rerender(<ProductGallery product={{ ...product, id: 'p2', name: 'Ace 500mg' }} />);
+    const thumbs = screen.getAllByRole('button');
+    expect(thumbs[0].getAttribute('aria-pressed')).toBe('true');
+    expect(thumbs[2].getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Ace 500mg tablet pack (illustration)');
+  });
+
+  it('keeps the selected view when the same product re-renders', () => {
+    const { rerender } = render(<ProductGallery product={product} />);
+    fireEvent.click(screen.getAllByRole('button')[1]);
+    rerender(<ProductGallery product={{ ...product, price: 20 }} />);
+    expect(screen.getAllByRole('button')[1].getAttribute('aria-pressed')).toBe('true');
   });
 
   it('announces the current image politely', () => {

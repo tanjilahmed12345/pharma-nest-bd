@@ -41,7 +41,15 @@ function buildSlides(product: Product): Slide[] {
   return PACK_VIEWS.map((view) => ({ key: view, label: getViewLabel(shape, view), view }));
 }
 
+/**
+ * Keyed by product id so the selected slide resets when the page moves to
+ * another product (client navigation can reuse this component instance).
+ */
 export function ProductGallery({ product, className }: ProductGalleryProps) {
+  return <GalleryView key={product.id} product={product} className={className} />;
+}
+
+function GalleryView({ product, className }: ProductGalleryProps) {
   const slides = useMemo(() => buildSlides(product), [product]);
   const [activeIndex, setActiveIndex] = useState(0);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);

@@ -1,9 +1,12 @@
 import { useId, type ReactElement } from 'react';
 import {
+  FRONT_ITEMS,
+  OPEN_ITEMS,
   getPackAriaLabel,
   getPackPalette,
   getPackShape,
   getWordmark,
+  type ItemShape,
   type PackDetail,
   type PackPaletteName,
   type PackShape,
@@ -20,6 +23,7 @@ import {
   Tablet,
   type PackCtx,
 } from './pack-parts';
+import { MinimalPack } from './pack-minimal';
 import {
   BottleItem,
   DeviceItem,
@@ -39,6 +43,8 @@ import {
  * - Colour comes from a controlled palette keyed by a hash of the generic name.
  * - `detail` controls how much text is drawn; at thumbnail size labels collapse
  *   to neutral placeholder bars so no text is ever rendered below a legible size.
+ * - `minimal` (thumbnails) uses a separate, much smaller drawing (see pack-minimal.tsx):
+ *   flat fills, no <defs>, glow, blur, highlights or back-label detail.
  */
 
 export interface PackIllustrationProps {
@@ -61,39 +67,7 @@ export interface PackIllustrationProps {
   className?: string;
 }
 
-interface Placement {
-  /** x of the item origin (ground centre) */
-  x: number;
-  s: number;
-  /** Local x of the item's visual centre (used to centre close-ups) */
-  cx?: number;
-}
-
-const FRONT_ITEMS: Record<Exclude<PackShape, 'tablet' | 'capsule'>, Placement> = {
-  bottle: { x: 292, s: 0.95 },
-  dropper: { x: 292, s: 1.02 },
-  injection: { x: 296, s: 0.92 },
-  tube: { x: 290, s: 0.7 },
-  inhaler: { x: 259, s: 0.92 },
-  sachet: { x: 292, s: 0.95 },
-  spray: { x: 285, s: 0.95 },
-  device: { x: 292, s: 0.95 },
-  generic: { x: 292, s: 1.1 },
-};
-
-const OPEN_ITEMS: Record<Exclude<PackShape, 'tablet' | 'capsule'>, Placement> = {
-  bottle: { x: 200, s: 1.3, cx: 37 },
-  dropper: { x: 200, s: 1.4, cx: 12 },
-  injection: { x: 200, s: 1.55, cx: -8 },
-  tube: { x: 200, s: 1.15, cx: 20 },
-  inhaler: { x: 200, s: 1.35, cx: 36 },
-  sachet: { x: 200, s: 1.65, cx: 0 },
-  spray: { x: 200, s: 1.4, cx: 15 },
-  device: { x: 200, s: 1.45, cx: 0 },
-  generic: { x: 200, s: 1.9, cx: 0 },
-};
-
-function renderItem(shape: Exclude<PackShape, 'tablet' | 'capsule'>, props: ItemProps): ReactElement {
+function renderItem(shape: ItemShape, props: ItemProps): ReactElement {
   switch (shape) {
     case 'bottle':
       return <BottleItem {...props} />;
@@ -195,6 +169,7 @@ export function PackIllustration({
   const uid = `pn${useId().replace(/[^a-zA-Z0-9]/g, '')}-${view}`;
   const shape = getPackShape(dosageForm);
   const form = (dosageForm ?? '').trim();
+  const minimal = detail === 'minimal';
   const ctx: PackCtx = {
     uid,
     p: getPackPalette(genericName || name, palette),
@@ -219,12 +194,18 @@ export function PackIllustration({
       data-pack-shape={shape}
       data-pack-palette={ctx.p.name}
       data-pack-detail={detail}
-      style={{ fontFamily: FONT_STACK }}
+      style={minimal ? undefined : { fontFamily: FONT_STACK }}
     >
-      <PackDefs c={ctx} />
-      {view === 'open' ? <OpenView c={ctx} shape={shape} /> : null}
-      {view === 'side' ? <SideView c={ctx} /> : null}
-      {view === 'front' ? <FrontView c={ctx} shape={shape} /> : null}
+      {minimal ? (
+        <MinimalPack shape={shape} view={view} p={ctx.p} rx={ctx.rx} hasStrength={ctx.strength !== ''} />
+      ) : (
+        <>
+          <PackDefs c={ctx} />
+          {view === 'open' ? <OpenView c={ctx} shape={shape} /> : null}
+          {view === 'side' ? <SideView c={ctx} /> : null}
+          {view === 'front' ? <FrontView c={ctx} shape={shape} /> : null}
+        </>
+      )}
     </svg>
   );
 }

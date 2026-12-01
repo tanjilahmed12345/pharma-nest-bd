@@ -6,6 +6,7 @@ import {
   getBarcodeBars,
   getDetailForSize,
   getPackAriaLabel,
+  getPackPhotoAlt,
   getPackPalette,
   getPackShape,
   getWordmark,
@@ -131,6 +132,13 @@ describe('labels and helpers', () => {
     );
   });
 
+  it('builds photo alt text without the illustration marker', () => {
+    expect(getPackPhotoAlt({ name: 'Napa 500mg', strength: '500mg', dosageForm: 'tablet' })).toBe('Napa 500mg tablet photo');
+    expect(getPackPhotoAlt({ name: 'Bexitol', strength: '400IU', dosageForm: 'capsule' })).toBe('Bexitol 400IU capsule photo');
+    expect(getPackPhotoAlt({ name: '  Zinc ', dosageForm: 'other' })).toBe('Zinc medicine photo');
+    expect(getPackPhotoAlt({ name: 'Napa', dosageForm: 'tablet' })).not.toContain('illustration');
+  });
+
   it('adds the view for non-front views', () => {
     expect(getPackAriaLabel({ name: 'Napa', strength: '500mg', dosageForm: 'tablet' }, 'side')).toContain('back view');
     expect(getPackAriaLabel({ name: 'Napa', strength: '500mg', dosageForm: 'tablet' }, 'open')).toContain('blister view');
@@ -149,9 +157,12 @@ describe('labels and helpers', () => {
     expect(getBarcodeBars('x', 20)).not.toEqual(getBarcodeBars('y', 20));
   });
 
-  it('only treats absolute http(s) URLs as real photographs', () => {
+  it('only treats absolute https URLs as real photographs', () => {
     expect(isRealImageUrl('https://cdn.example.com/a.jpg')).toBe(true);
-    expect(isRealImageUrl('http://cdn.example.com/a.jpg')).toBe(true);
+    expect(isRealImageUrl('http://cdn.example.com/a.jpg')).toBe(false);
+    expect(isRealImageUrl('  HTTPS://cdn.example.com/a.jpg ')).toBe(true);
+    expect(isRealImageUrl('//cdn.example.com/a.jpg')).toBe(false);
+    expect(isRealImageUrl('data:image/png;base64,AAAA')).toBe(false);
     expect(isRealImageUrl('/images/products/napa-500.jpg')).toBe(false);
     expect(isRealImageUrl('javascript:alert(1)')).toBe(false);
     expect(isRealImageUrl('')).toBe(false);

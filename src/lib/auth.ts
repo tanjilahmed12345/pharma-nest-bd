@@ -25,15 +25,22 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 
 /**
  * Case-insensitive user lookup by an already-normalised (trimmed, lowercased)
- * email. Uses Prisma's parameterised `mode: 'insensitive'`, so legacy rows that
- * were stored with mixed case are still found. The oldest row wins if legacy
- * mixed-case duplicates exist.
+ * email, so legacy rows stored with mixed case are still found. The oldest row
+ * wins if legacy mixed-case duplicates exist.
+ *
+ * This is a parameterised `lower(email) = lower($1)` query rather than Prisma's
+ * `equals` + `mode: 'insensitive'`: on Postgres the latter compiles to ILIKE, so
+ * `%` and `_` typed into the login form would act as wildcards (an email of `%`
+ * would match any account). `=` compares the value literally.
  */
 export async function findUserByEmail(normalizedEmail: string) {
-  return prisma.user.findFirst({
-    where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
-    orderBy: { createdAt: 'asc' },
-  });
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT "id" FROM "users"
+    WHERE lower("email") = lower(${normalizedEmail})
+    ORDER BY "createdAt" ASC
+    LIMIT 1`;
+  const id = rows[0]?.id;
+  return id ? prisma.user.findUnique({ where: { id } }) : null;
 }
 
 /** Sets the httpOnly session cookie, the only carrier of the session token. */

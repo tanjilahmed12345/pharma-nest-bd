@@ -7,7 +7,7 @@ import { DosageForm } from '@/types';
 import { PackIllustration } from './pack-illustration';
 import {
   getDetailForSize,
-  getPackAriaLabel,
+  getPackPhotoAlt,
   isRealImageUrl,
   type PackPaletteName,
   type PackView,
@@ -24,7 +24,7 @@ export interface MedicineImageProps {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   className?: string;
   /**
-   * A real photograph. Only absolute http(s) URLs are used; anything else
+   * A real photograph. Only absolute https URLs are used; anything else
    * (including the legacy "/images/products/*.jpg" placeholders) keeps the
    * generated illustration.
    */
@@ -127,7 +127,7 @@ export function MedicineImage({
         <RemotePhoto
           key={image}
           src={image.trim()}
-          alt={getPackAriaLabel({ name, strength, dosageForm }).replace(' pack (illustration)', ' photo')}
+          alt={getPackPhotoAlt({ name, strength, dosageForm })}
           sizes={PHOTO_SIZES[size]}
           decorative={decorative}
           fallback={illustration}

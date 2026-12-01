@@ -1,6 +1,7 @@
 /**
  * Database seed. Safe by default:
- *  - refuses to run when NODE_ENV=production unless ALLOW_PRODUCTION_SEED=true
+ *  - refuses to run when NODE_ENV=production, or when DATABASE_URL does not
+ *    point at localhost / 127.0.0.1 / ::1, unless ALLOW_PRODUCTION_SEED=true
  *  - the admin account comes from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD (no
  *    credentials live in source) and is skipped when they are not set
  *  - an existing admin keeps its password unless SEED_ADMIN_ROTATE=true
@@ -12,11 +13,11 @@ import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcryptjs from 'bcryptjs';
 import { DEMO_ACCOUNTS } from '../src/features/auth/demo-accounts';
+import { getSeedRefusal } from '../src/lib/seed-guard';
 
 const MIN_ADMIN_PASSWORD_LENGTH = 12;
 const BCRYPT_ROUNDS = 12;
 
-const isProduction = process.env.NODE_ENV === 'production';
 const seedDemo = process.env.SEED_DEMO === 'true';
 const rotateAdmin = process.env.SEED_ADMIN_ROTATE === 'true';
 
@@ -25,15 +26,13 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-if (isProduction && process.env.ALLOW_PRODUCTION_SEED !== 'true') {
-  fail('NODE_ENV=production. Set ALLOW_PRODUCTION_SEED=true to seed a production database on purpose.');
-}
-if (isProduction && seedDemo) {
-  fail('SEED_DEMO=true is not allowed when NODE_ENV=production.');
-}
-if (!process.env.DATABASE_URL) {
-  fail('DATABASE_URL is not set.');
-}
+const refusal = getSeedRefusal({
+  nodeEnv: process.env.NODE_ENV,
+  databaseUrl: process.env.DATABASE_URL,
+  allowProductionSeed: process.env.ALLOW_PRODUCTION_SEED === 'true',
+  seedDemo,
+});
+if (refusal) fail(refusal);
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });

@@ -17,14 +17,27 @@ export function checkIpLimit(request: Request, bucket: Bucket): NextResponse | n
   return result.allowed ? null : tooManyRequests(result.retryAfterSeconds);
 }
 
-/** Per IP+email check, run once the (normalised) email is known and before any bcrypt work. */
+/**
+ * Per IP+email and email-only checks, run once the (normalised) email is known
+ * and before any bcrypt work. The email-only counter ignores the IP entirely, so
+ * rotating spoofed IPs cannot give unlimited guesses against one account.
+ * Trade-off: someone who knows an email can also exhaust its email-only budget
+ * (a temporary lockout of guesses, not of the account's existing session).
+ * Successful logins do not reset the email-only counter.
+ */
 export function checkIpEmailLimit(request: Request, bucket: Bucket, email: string): NextResponse | null {
-  const result = rateLimit(ipEmailKey(request, bucket, email), AUTH_LIMITS[bucket].perIpEmail);
-  return result.allowed ? null : tooManyRequests(result.retryAfterSeconds);
+  const byIpEmail = rateLimit(ipEmailKey(request, bucket, email), AUTH_LIMITS[bucket].perIpEmail);
+  if (!byIpEmail.allowed) return tooManyRequests(byIpEmail.retryAfterSeconds);
+  const byEmail = rateLimit(emailKey(bucket, email), AUTH_LIMITS[bucket].perEmail);
+  return byEmail.allowed ? null : tooManyRequests(byEmail.retryAfterSeconds);
 }
 
 export function clearIpEmailLimit(request: Request, bucket: Bucket, email: string): void {
   resetRateLimit(ipEmailKey(request, bucket, email));
+}
+
+function emailKey(bucket: Bucket, email: string): string {
+  return `${bucket}:email:${email}`;
 }
 
 function ipEmailKey(request: Request, bucket: Bucket, email: string): string {

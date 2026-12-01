@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { clearAllRateLimits, getClientIp, rateLimit, resetRateLimit } from '@/lib/rate-limit';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AUTH_LIMITS, clearAllRateLimits, getClientIp, rateLimit, resetRateLimit } from '@/lib/rate-limit';
 
 const opts = { limit: 3, windowMs: 1000 };
 
@@ -42,9 +42,31 @@ describe('rateLimit (sliding window)', () => {
 });
 
 describe('getClientIp', () => {
-  it('prefers x-real-ip, then the first x-forwarded-for entry, then unknown', () => {
-    expect(getClientIp(new Request('http://x', { headers: { 'x-real-ip': '9.9.9.9', 'x-forwarded-for': '1.1.1.1' } }))).toBe('9.9.9.9');
-    expect(getClientIp(new Request('http://x', { headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' } }))).toBe('1.1.1.1');
-    expect(getClientIp(new Request('http://x'))).toBe('unknown');
+  afterEach(() => vi.unstubAllEnvs());
+  const req = (headers: Record<string, string>) => new Request('http://x', { headers });
+
+  it('on Vercel prefers x-real-ip, then the first x-forwarded-for entry, then unknown', () => {
+    vi.stubEnv('VERCEL', '1');
+    expect(getClientIp(req({ 'x-real-ip': '9.9.9.9', 'x-forwarded-for': '1.1.1.1' }))).toBe('9.9.9.9');
+    expect(getClientIp(req({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }))).toBe('1.1.1.1');
+    expect(getClientIp(req({}))).toBe('unknown');
+  });
+
+  it('off Vercel ignores client-supplied headers and uses one shared unknown bucket', () => {
+    vi.stubEnv('VERCEL', '');
+    expect(getClientIp(req({ 'x-real-ip': '9.9.9.9' }))).toBe('unknown');
+    expect(getClientIp(req({ 'x-forwarded-for': '1.1.1.1' }))).toBe('unknown');
+  });
+});
+
+describe('AUTH_LIMITS', () => {
+  it('keeps per-IP generous for shared carrier IPs, per-IP+email strict, and adds an email-only cap', () => {
+    expect(AUTH_LIMITS.login.perIp).toEqual({ limit: 100, windowMs: 15 * 60_000 });
+    expect(AUTH_LIMITS.register.perIp).toEqual({ limit: 30, windowMs: 60 * 60_000 });
+    expect(AUTH_LIMITS.login.perEmail).toEqual({ limit: 20, windowMs: 15 * 60_000 });
+    expect(AUTH_LIMITS.register.perEmail).toEqual({ limit: 10, windowMs: 60 * 60_000 });
+    expect(AUTH_LIMITS.forgotPassword.perEmail).toEqual({ limit: 10, windowMs: 60 * 60_000 });
+    expect(AUTH_LIMITS.login.perIpEmail.limit).toBe(5);
+    for (const bucket of Object.values(AUTH_LIMITS)) expect(bucket.perEmail.limit).toBeGreaterThan(bucket.perIpEmail.limit);
   });
 });

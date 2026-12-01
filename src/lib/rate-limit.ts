@@ -76,14 +76,18 @@ export function clearAllRateLimits(): void {
 }
 
 /**
- * Best-effort client IP. On Vercel `x-forwarded-for` is set by the platform, so
- * the first entry is the real client. Behind other proxies it can be spoofed,
- * which only lets a caller pick its own bucket; the per-IP+email key still
- * limits attempts against one account from one apparent source.
+ * Client IP for rate limiting. `x-forwarded-for` / `x-real-ip` are
+ * client-controlled on any host that does not overwrite them, so they are only
+ * trusted when `process.env.VERCEL` is set: Vercel's edge replaces both headers
+ * with the real client address before the request reaches the function.
+ * Everywhere else (self-hosted, `next start`, local dev) all requests share one
+ * `unknown` bucket, so a spoofed header can never buy a fresh bucket. The
+ * email-only counters in AUTH_LIMITS do not depend on this value at all.
  */
 export function getClientIp(request: Request): string {
-  const real = request.headers.get('x-real-ip');
-  if (real) return real.trim().slice(0, 64);
+  if (!process.env.VERCEL) return 'unknown';
+  const real = request.headers.get('x-real-ip')?.trim();
+  if (real) return real.slice(0, 64);
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
@@ -92,8 +96,25 @@ export function getClientIp(request: Request): string {
   return 'unknown';
 }
 
+/**
+ * `perEmail` ignores the IP (spoof-proof) and caps total guesses against one
+ * account. `perIp` is generous for login/register because many Bangladeshi
+ * mobile subscribers share one carrier-grade NAT address. `perIpEmail` stays strict.
+ */
 export const AUTH_LIMITS = {
-  login: { perIpEmail: { limit: 5, windowMs: 15 * 60_000 }, perIp: { limit: 30, windowMs: 15 * 60_000 } },
-  register: { perIpEmail: { limit: 3, windowMs: 60 * 60_000 }, perIp: { limit: 10, windowMs: 60 * 60_000 } },
-  forgotPassword: { perIpEmail: { limit: 3, windowMs: 60 * 60_000 }, perIp: { limit: 10, windowMs: 60 * 60_000 } },
+  login: {
+    perIpEmail: { limit: 5, windowMs: 15 * 60_000 },
+    perIp: { limit: 100, windowMs: 15 * 60_000 },
+    perEmail: { limit: 20, windowMs: 15 * 60_000 },
+  },
+  register: {
+    perIpEmail: { limit: 3, windowMs: 60 * 60_000 },
+    perIp: { limit: 30, windowMs: 60 * 60_000 },
+    perEmail: { limit: 10, windowMs: 60 * 60_000 },
+  },
+  forgotPassword: {
+    perIpEmail: { limit: 3, windowMs: 60 * 60_000 },
+    perIp: { limit: 10, windowMs: 60 * 60_000 },
+    perEmail: { limit: 10, windowMs: 60 * 60_000 },
+  },
 } as const;

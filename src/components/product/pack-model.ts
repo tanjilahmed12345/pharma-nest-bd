@@ -248,19 +248,32 @@ const FORM_LABELS: Record<string, string> = {
   other: 'medicine',
 };
 
-/** "<name> <strength> <form> pack (illustration)" (strength omitted if the name already has it). */
-export function getPackAriaLabel(
-  fields: { name: string; strength?: string; dosageForm?: string },
-  view: PackView = 'front',
-): string {
+interface PackDescriptionFields {
+  name: string;
+  strength?: string;
+  dosageForm?: string;
+}
+
+/** "<name> <strength> <form>" (strength omitted if the name already has it). */
+function describeProduct(fields: PackDescriptionFields): string {
   const name = fields.name.trim();
   const strength = (fields.strength ?? '').trim();
   const form = (fields.dosageForm ?? '').trim().toLowerCase();
   const parts = [name];
   if (strength && !name.toLowerCase().includes(strength.toLowerCase())) parts.push(strength);
   if (form) parts.push(FORM_LABELS[form] ?? form);
-  const base = `${parts.join(' ')} pack (illustration)`;
-  return view === 'front' ? base : `${base}, ${getViewLabel(getPackShape(form), view)}`;
+  return parts.join(' ');
+}
+
+/** "<name> <strength> <form> pack (illustration)" (strength omitted if the name already has it). */
+export function getPackAriaLabel(fields: PackDescriptionFields, view: PackView = 'front'): string {
+  const base = `${describeProduct(fields)} pack (illustration)`;
+  return view === 'front' ? base : `${base}, ${getViewLabel(getPackShape(fields.dosageForm), view)}`;
+}
+
+/** Alt text for a real photograph of the product, e.g. "Napa 500mg tablet photo". */
+export function getPackPhotoAlt(fields: PackDescriptionFields): string {
+  return `${describeProduct(fields)} photo`;
 }
 
 /** Human label of a gallery view. */
@@ -303,10 +316,47 @@ export function getBarcodeBars(seed: string, count = 30): { x: number; w: number
 }
 
 /**
- * Only absolute http(s) URLs count as real photographs. Relative values such as
- * "/images/products/placeholder.jpg" are legacy placeholders without files behind
- * them, so they keep rendering the illustration.
+ * Only absolute https URLs count as real photographs. Plain http would be mixed
+ * content on an https page, and relative values such as
+ * "/images/products/placeholder.jpg" are legacy placeholders without files
+ * behind them, so both keep rendering the illustration.
  */
 export function isRealImageUrl(src: string | undefined | null): src is string {
-  return typeof src === 'string' && /^https?:\/\//i.test(src.trim());
+  return typeof src === 'string' && /^https:\/\//i.test(src.trim());
 }
+
+// --- Layout (shared by the full and the minimal renderer) ---------------------------
+
+export type ItemShape = Exclude<PackShape, 'tablet' | 'capsule'>;
+
+export interface Placement {
+  /** x of the item origin (ground centre) */
+  x: number;
+  s: number;
+  /** Local x of the item's visual centre (used to centre close-ups) */
+  cx?: number;
+}
+
+export const FRONT_ITEMS: Record<ItemShape, Placement> = {
+  bottle: { x: 292, s: 0.95 },
+  dropper: { x: 292, s: 1.02 },
+  injection: { x: 296, s: 0.92 },
+  tube: { x: 290, s: 0.7 },
+  inhaler: { x: 259, s: 0.92 },
+  sachet: { x: 292, s: 0.95 },
+  spray: { x: 285, s: 0.95 },
+  device: { x: 292, s: 0.95 },
+  generic: { x: 292, s: 1.1 },
+};
+
+export const OPEN_ITEMS: Record<ItemShape, Placement> = {
+  bottle: { x: 200, s: 1.3, cx: 37 },
+  dropper: { x: 200, s: 1.4, cx: 12 },
+  injection: { x: 200, s: 1.55, cx: -8 },
+  tube: { x: 200, s: 1.15, cx: 20 },
+  inhaler: { x: 200, s: 1.35, cx: 36 },
+  sachet: { x: 200, s: 1.65, cx: 0 },
+  spray: { x: 200, s: 1.4, cx: 15 },
+  device: { x: 200, s: 1.45, cx: 0 },
+  generic: { x: 200, s: 1.9, cx: 0 },
+};

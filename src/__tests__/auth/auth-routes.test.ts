@@ -1,12 +1,19 @@
 import bcryptjs from 'bcryptjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const findFirst = vi.fn();
+// Resolves the user the email lookup finds (or null); drives the $queryRaw + findUnique pair in findUserByEmail.
+const lookupUser = vi.fn();
+let found: { id: string } | null = null;
+const queryRaw = vi.fn(async (..._args: unknown[]) => {
+  found = await lookupUser();
+  return found ? [{ id: found.id }] : [];
+});
+const findUnique = vi.fn(async () => found);
 const create = vi.fn();
 const cookieSet = vi.fn();
 const cookieDelete = vi.fn();
 
-vi.mock('@/lib/db', () => ({ prisma: { user: { findFirst, create, findUnique: vi.fn() } } }));
+vi.mock('@/lib/db', () => ({ prisma: { $queryRaw: queryRaw, user: { create, findUnique } } }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({ set: cookieSet, delete: cookieDelete, get: vi.fn() }),
 }));
@@ -41,8 +48,11 @@ function post(path: string, body: unknown, ip = `10.0.0.${++ipCounter}`, raw?: s
 
 beforeEach(() => {
   vi.stubEnv('JWT_SECRET', 'k'.repeat(40));
+  vi.stubEnv('VERCEL', '1'); // forwarded-IP headers are trusted only on Vercel
   clearAllRateLimits();
-  findFirst.mockReset();
+  lookupUser.mockReset();
+  queryRaw.mockClear();
+  found = null;
   create.mockReset();
   cookieSet.mockReset();
   cookieDelete.mockReset();
@@ -57,12 +67,12 @@ describe('POST /api/auth/login', () => {
   it('returns the same status and body for unknown user and wrong password, running bcrypt both times', async () => {
     const compare = vi.spyOn(bcryptjs, 'compare');
 
-    findFirst.mockResolvedValueOnce(null);
+    lookupUser.mockResolvedValueOnce(null);
     const unknown = await login(post('login', { email: 'ghost@example.com', password: 'Whatever#1' }));
     const unknownBody = await unknown.json();
     expect(compare).toHaveBeenCalledTimes(1);
 
-    findFirst.mockResolvedValueOnce(user);
+    lookupUser.mockResolvedValueOnce(user);
     const wrong = await login(post('login', { email: user.email, password: 'Wrong#Password1' }));
     const wrongBody = await wrong.json();
     expect(compare).toHaveBeenCalledTimes(2);
@@ -75,31 +85,35 @@ describe('POST /api/auth/login', () => {
 
   it('compares against a real bcrypt hash even when the user does not exist', async () => {
     const compare = vi.spyOn(bcryptjs, 'compare');
-    findFirst.mockResolvedValueOnce(null);
+    lookupUser.mockResolvedValueOnce(null);
     await login(post('login', { email: 'ghost@example.com', password: 'x' }));
     const hashArg = compare.mock.calls[0][1] as string;
     expect(hashArg).toMatch(/^\$2[aby]\$12\$/);
   });
 
   it('checks deactivation only after the password: wrong password on a disabled account is a plain 401', async () => {
-    findFirst.mockResolvedValueOnce({ ...user, isActive: false });
+    lookupUser.mockResolvedValueOnce({ ...user, isActive: false });
     const wrong = await login(post('login', { email: user.email, password: 'Wrong#Password1' }));
     expect(wrong.status).toBe(401);
 
-    findFirst.mockResolvedValueOnce({ ...user, isActive: false });
+    lookupUser.mockResolvedValueOnce({ ...user, isActive: false });
     const right = await login(post('login', { email: user.email, password: PASSWORD }));
     expect(right.status).toBe(403);
     expect(cookieSet).not.toHaveBeenCalled();
   });
 
   it('normalises the email before lookup', async () => {
-    findFirst.mockResolvedValueOnce(user);
+    lookupUser.mockResolvedValueOnce(user);
     await login(post('login', { email: '  Rahim@EXAMPLE.com ', password: PASSWORD }));
-    expect(findFirst.mock.calls[0][0].where.email).toEqual({ equals: 'rahim@example.com', mode: 'insensitive' });
+    // parameterised raw query: the normalised email is a bound value, never part of the SQL text
+    const [strings, ...values] = queryRaw.mock.calls[0] as [TemplateStringsArray, ...unknown[]];
+    expect(values).toEqual(['rahim@example.com']);
+    expect(strings.join('?')).toMatch(/lower\("email"\) = lower\(\?\)/);
+    expect(strings.join('')).not.toMatch(/ilike/i);
   });
 
   it('on success sets an httpOnly cookie and never returns the token or password in the body', async () => {
-    findFirst.mockResolvedValueOnce(user);
+    lookupUser.mockResolvedValueOnce(user);
     const res = await login(post('login', { email: user.email, password: PASSWORD }));
     expect(res.status).toBe(200);
     const json = await res.json();
@@ -108,15 +122,51 @@ describe('POST /api/auth/login', () => {
     expect(cookieSet).toHaveBeenCalledWith('token', expect.any(String), expect.objectContaining({ httpOnly: true, sameSite: 'lax' }));
   });
 
+  it('treats % and _ in the email as literal characters, never as wildcards', async () => {
+    for (const email of ['%', '_', '%@%', 'a\\%']) {
+      queryRaw.mockClear();
+      lookupUser.mockResolvedValueOnce(null);
+      const res = await login(post('login', { email, password: 'x' }));
+      expect(res.status).toBe(401);
+      const [strings, ...values] = queryRaw.mock.calls[0] as [TemplateStringsArray, ...unknown[]];
+      expect(values).toEqual([email]);
+      expect(strings.join('')).not.toContain(email);
+    }
+  });
+
+  it('caps guesses per email across rotating IPs (email-only counter), then 429 before bcrypt', async () => {
+    const compare = vi.spyOn(bcryptjs, 'compare');
+    lookupUser.mockResolvedValue(null);
+    for (let i = 0; i < 20; i++) {
+      const res = await login(post('login', { email: 'victim@example.com', password: 'x' }, `198.51.100.${i + 1}`));
+      expect(res.status).toBe(401);
+    }
+    const blocked = await login(post('login', { email: 'victim@example.com', password: 'x' }, '198.51.100.99'));
+    expect(blocked.status).toBe(429);
+    expect(compare).toHaveBeenCalledTimes(20);
+    // other accounts are unaffected
+    expect((await login(post('login', { email: 'someone@example.com', password: 'x' }, '198.51.100.99'))).status).toBe(401);
+    // 21 real cost-12 bcrypt compares: allow more than the default 5s
+  }, 30_000);
+
+  it('cannot be bypassed with spoofed forwarding headers off Vercel: every client shares one bucket', async () => {
+    vi.stubEnv('VERCEL', '');
+    lookupUser.mockResolvedValue(null);
+    for (let i = 0; i < 5; i++) {
+      expect((await login(post('login', { email: 'victim@example.com', password: 'x' }, `203.0.113.${i + 1}`))).status).toBe(401);
+    }
+    expect((await login(post('login', { email: 'victim@example.com', password: 'x' }, '203.0.113.200'))).status).toBe(429);
+  });
+
   it('rejects non-string and missing fields with 400 before touching the database', async () => {
     const res = await login(post('login', { email: { $ne: 1 }, password: 'x' }));
     expect(res.status).toBe(400);
-    expect(findFirst).not.toHaveBeenCalled();
+    expect(lookupUser).not.toHaveBeenCalled();
   });
 
   it('fails closed with 500 and a server log when JWT_SECRET is missing', async () => {
     vi.stubEnv('JWT_SECRET', '');
-    findFirst.mockResolvedValueOnce(user);
+    lookupUser.mockResolvedValueOnce(user);
     const res = await login(post('login', { email: user.email, password: PASSWORD }));
     expect(res.status).toBe(500);
     expect(cookieSet).not.toHaveBeenCalled();
@@ -125,7 +175,7 @@ describe('POST /api/auth/login', () => {
 
   it('rate limits per IP+email with 429 and Retry-After, before running bcrypt', async () => {
     const compare = vi.spyOn(bcryptjs, 'compare');
-    findFirst.mockResolvedValue(null);
+    lookupUser.mockResolvedValue(null);
     const ip = '203.0.113.7';
     for (let i = 0; i < 5; i++) {
       const ok = await login(post('login', { email: 'victim@example.com', password: 'x' }, ip));
@@ -163,7 +213,7 @@ describe('POST /api/auth/register', () => {
   });
 
   it('creates the user with a normalised email, hashed password, customer role, and sets the cookie only', async () => {
-    findFirst.mockResolvedValueOnce(null);
+    lookupUser.mockResolvedValueOnce(null);
     create.mockResolvedValueOnce({ id: 'n1', email: 'new@example.com', name: body.name, phone: body.phone, role: 'customer', avatar: null, isActive: true, createdAt: new Date(), updatedAt: new Date() });
     const res = await register(post('register', { ...body, role: 'admin' }));
     expect(res.status).toBe(201);
@@ -176,16 +226,24 @@ describe('POST /api/auth/register', () => {
   });
 
   it('returns 409 for an existing email in any case, and on a unique-violation race', async () => {
-    findFirst.mockResolvedValueOnce(user);
+    lookupUser.mockResolvedValueOnce(user);
     expect((await register(post('register', { ...body, email: 'RAHIM@example.com' }))).status).toBe(409);
 
-    findFirst.mockResolvedValueOnce(null);
+    lookupUser.mockResolvedValueOnce(null);
     create.mockRejectedValueOnce(Object.assign(new Error('dup'), { code: 'P2002' }));
     expect((await register(post('register', body))).status).toBe(409);
   });
 
+  it('caps registrations per email across rotating IPs', async () => {
+    lookupUser.mockResolvedValue(user);
+    for (let i = 0; i < 10; i++) {
+      expect((await register(post('register', body, `198.51.100.${i + 1}`))).status).toBe(409);
+    }
+    expect((await register(post('register', body, '198.51.100.99'))).status).toBe(429);
+  });
+
   it('rate limits registration per IP+email', async () => {
-    findFirst.mockResolvedValue(user);
+    lookupUser.mockResolvedValue(user);
     const ip = '198.51.100.9';
     for (let i = 0; i < 3; i++) expect((await register(post('register', body, ip))).status).toBe(409);
     expect((await register(post('register', body, ip))).status).toBe(429);
@@ -194,17 +252,25 @@ describe('POST /api/auth/register', () => {
 
 describe('POST /api/auth/forgot-password', () => {
   it('answers identically for known and unknown emails and validates input', async () => {
-    findFirst.mockResolvedValueOnce(user);
+    lookupUser.mockResolvedValueOnce(user);
     const known = await forgot(post('forgot-password', { email: user.email }));
-    findFirst.mockResolvedValueOnce(null);
+    lookupUser.mockResolvedValueOnce(null);
     const unknown = await forgot(post('forgot-password', { email: 'ghost@example.com' }));
     expect(known.status).toBe(200);
     expect(await known.json()).toEqual(await unknown.json());
     expect((await forgot(post('forgot-password', { email: 'bad' }))).status).toBe(400);
   });
 
+  it('caps requests per email across rotating IPs', async () => {
+    lookupUser.mockResolvedValue(null);
+    for (let i = 0; i < 10; i++) {
+      expect((await forgot(post('forgot-password', { email: 'a@b.co' }, `192.0.2.${i + 1}`))).status).toBe(200);
+    }
+    expect((await forgot(post('forgot-password', { email: 'a@b.co' }, '192.0.2.99'))).status).toBe(429);
+  });
+
   it('rate limits per IP+email', async () => {
-    findFirst.mockResolvedValue(null);
+    lookupUser.mockResolvedValue(null);
     const ip = '192.0.2.50';
     for (let i = 0; i < 3; i++) expect((await forgot(post('forgot-password', { email: 'a@b.co' }, ip))).status).toBe(200);
     expect((await forgot(post('forgot-password', { email: 'a@b.co' }, ip))).status).toBe(429);
