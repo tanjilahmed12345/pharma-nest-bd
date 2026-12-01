@@ -765,6 +765,17 @@ const translations = {
   'address.note': { en: 'Delivery Note (optional)', bn: 'ডেলিভারি নোট (ঐচ্ছিক)' },
   'address.notePh': { en: 'Any special instructions for delivery', bn: 'ডেলিভারির জন্য কোনো বিশেষ নির্দেশনা' },
   'address.save': { en: 'Save Address', bn: 'ঠিকানা সংরক্ষণ করুন' },
+  // Cart
+  'cart.titleCount': { en: 'Shopping Cart ({count} items)', bn: 'শপিং কার্ট ({count}টি পণ্য)' },
+  'cart.subtotalCount': { en: 'Subtotal ({count} items)', bn: 'উপমোট ({count}টি পণ্য)' },
+  'cart.addMoreFree': { en: 'Add {amount} more for free delivery', bn: 'ফ্রি ডেলিভারির জন্য আরও {amount} যোগ করুন' },
+  'cart.couponCode': { en: 'Coupon Code', bn: 'কুপন কোড' },
+  'cart.couponPlaceholder': { en: 'Enter coupon', bn: 'কুপন কোড লিখুন' },
+  'cart.loginHint': { en: 'Please log in to proceed to checkout.', bn: 'চেকআউটে যেতে লগইন করুন।' },
+  'cart.loginToCheckout': { en: 'Log In to Checkout', bn: 'লগইন করে চেকআউট করুন' },
+  'cart.removeItem': { en: 'Remove item', bn: 'পণ্যটি সরান' },
+  'qty.decrease': { en: 'Decrease quantity', bn: 'পরিমাণ কমান' },
+  'qty.increase': { en: 'Increase quantity', bn: 'পরিমাণ বাড়ান' },
   // P12 end
 } as const;
 

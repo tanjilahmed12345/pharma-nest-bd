@@ -6,6 +6,7 @@ import { FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
 import type { ComputedTotals } from '@/lib/pricing';
 import { ShoppingCart } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
+import { richText } from '@/lib/i18n/rich';
 
 export interface CartSummaryProps {
   /** Result of the shared computeTotals (coupon and district aware). */
@@ -16,14 +17,14 @@ export interface CartSummaryProps {
 }
 
 export function CartSummary({ totals, itemCount, onCheckout, isLoading }: CartSummaryProps) {
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
   const { subtotal, discount, deliveryCharge, total, productSavings, coupon } = totals;
 
   return (
     <div className="space-y-3">
       <div className="space-y-2 text-sm">
         <div className="flex justify-between">
-          <span className="text-muted-foreground">{t('cart.subtotal')} ({itemCount} items)</span>
+          <span className="text-muted-foreground">{tf('cart.subtotalCount', { count: itemCount })}</span>
           <span className="font-medium"><Money amount={subtotal} /></span>
         </div>
         {discount > 0 && (
@@ -42,7 +43,7 @@ export function CartSummary({ totals, itemCount, onCheckout, isLoading }: CartSu
         </div>
         {subtotal > 0 && subtotal < FREE_DELIVERY_THRESHOLD && (
           <p className="text-xs text-muted-foreground">
-            Add <Money amount={FREE_DELIVERY_THRESHOLD - subtotal} /> more for free delivery
+            {richText(t('cart.addMoreFree'), { amount: <Money amount={FREE_DELIVERY_THRESHOLD - subtotal} /> })}
           </p>
         )}
         <div className="flex justify-between pt-2 border-t border-border text-base font-bold">

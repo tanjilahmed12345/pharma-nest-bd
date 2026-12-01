@@ -15,7 +15,7 @@ export function CartDrawer() {
   const setOpen = useUIStore((s) => s.setCartDrawer);
   const { cartItems, itemCount, subtotal, removeItem, updateQuantity } = useCart();
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, n } = useTranslation();
 
   const navigateTo = (path: string) => {
     setOpen(false);
@@ -23,7 +23,7 @@ export function CartDrawer() {
   };
 
   return (
-    <Drawer isOpen={isOpen} onClose={() => setOpen(false)} title={`${t('cart.title')} (${itemCount})`}>
+    <Drawer isOpen={isOpen} onClose={() => setOpen(false)} title={`${t('cart.title')} (${n(itemCount)})`}>
       {cartItems.length === 0 ? (
         <div className="p-4">
           <CartEmpty />

@@ -22,12 +22,14 @@ import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/loading-skeleton';
 import { CheckCircle2, MessageCircle, Tag, X, XCircle } from 'lucide-react';
+import { useErrorMessage } from '@/lib/i18n/errors';
 
 export function CartPageContent() {
   const { cart, cartItems, itemCount, hasPrescriptionItems, isLoading, removeItem, updateQuantity, setCoupon } = useCart();
   const { isAuthenticated } = useCurrentUser();
   const { district } = useDeliveryDistrict();
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
+  const te = useErrorMessage();
   const [couponInput, setCouponInput] = useState('');
   const [couponError, setCouponError] = useState<string | null>(null);
 
@@ -55,7 +57,7 @@ export function CartPageContent() {
       setCouponInput('');
       setCouponError(null);
     } else {
-      setCouponError(result.message);
+      setCouponError(te(result.message, 'error.couponInvalid'));
     }
   };
 
@@ -101,7 +103,7 @@ export function CartPageContent() {
   if (cartItems.length === 0) {
     return (
       <div className="container-custom py-6">
-        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Cart' }]} className="mb-4" />
+        <Breadcrumb items={[{ label: t('nav.home'), href: '/' }, { label: t('header.cart') }]} className="mb-4" />
         <CartEmpty />
       </div>
     );
@@ -109,9 +111,9 @@ export function CartPageContent() {
 
   return (
     <div className="container-custom py-6">
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Cart' }]} className="mb-4" />
+      <Breadcrumb items={[{ label: t('nav.home'), href: '/' }, { label: t('header.cart') }]} className="mb-4" />
 
-      <h1 className="text-2xl font-bold mb-6">Shopping Cart ({itemCount} items)</h1>
+      <h1 className="text-2xl font-bold mb-6">{tf('cart.titleCount', { count: itemCount })}</h1>
 
       {hasPrescriptionItems && <RxBanner context="cart" className="mb-4" />}
 
@@ -136,7 +138,7 @@ export function CartPageContent() {
           </Card>
 
           <Link href="/shop" className="inline-block mt-4 text-sm text-primary font-medium hover:underline">
-            &larr; Continue Shopping
+            &larr; {t('cart.continueShopping')}
           </Link>
         </div>
 
@@ -147,7 +149,7 @@ export function CartPageContent() {
             <Card>
               <h3 className="text-sm font-semibold mb-2 flex items-center gap-1.5">
                 <Tag className="h-4 w-4 text-primary" />
-                Coupon Code
+                {t('cart.couponCode')}
               </h3>
               {cart.couponCode ? (
                 <div className="space-y-2">
@@ -173,13 +175,13 @@ export function CartPageContent() {
                       type="button"
                       onClick={handleRemoveCoupon}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted"
-                      aria-label="Remove coupon"
+                      aria-label={t('checkout.removeCoupon')}
                     >
                       <X className="h-4 w-4" />
                     </button>
                   </div>
                   <p className={`text-xs ${totals.coupon?.valid ? 'text-success' : 'text-danger'}`}>
-                    {totals.coupon?.message}
+                    {totals.coupon?.message ? te(totals.coupon.message, 'error.couponInvalid') : null}
                   </p>
                 </div>
               ) : (
@@ -189,12 +191,12 @@ export function CartPageContent() {
                       value={couponInput}
                       onChange={(e) => { setCouponInput(e.target.value); setCouponError(null); }}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCoupon(); }}
-                      placeholder="Enter coupon"
-                      aria-label="Coupon code"
+                      placeholder={t('cart.couponPlaceholder')}
+                      aria-label={t('cart.couponCode')}
                       className="flex-1"
                     />
                     <Button variant="outline" size="md" onClick={handleApplyCoupon}>
-                      Apply
+                      {t('checkout.apply')}
                     </Button>
                   </div>
                   {couponError && <p className="text-xs mt-2 text-danger">{couponError}</p>}
@@ -209,15 +211,15 @@ export function CartPageContent() {
               <div className="mt-4">
                 {isAuthenticated ? (
                   <Link href="/checkout">
-                    <Button fullWidth size="lg">Proceed to Checkout</Button>
+                    <Button fullWidth size="lg">{t('cart.checkout')}</Button>
                   </Link>
                 ) : (
                   <div className="space-y-2">
                     <Alert variant="info">
-                      Please log in to proceed to checkout.
+                      {t('cart.loginHint')}
                     </Alert>
                     <Link href="/login">
-                      <Button fullWidth>Log In to Checkout</Button>
+                      <Button fullWidth>{t('cart.loginToCheckout')}</Button>
                     </Link>
                   </div>
                 )}

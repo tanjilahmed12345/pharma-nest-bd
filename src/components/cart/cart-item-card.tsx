@@ -7,6 +7,7 @@ import { MedicineImage } from '@/components/product/medicine-image';
 import { PrescriptionBadge } from '@/components/product/prescription-badge';
 import { QuantityStepper } from '@/components/common/quantity-stepper';
 import { Money } from '@/components/ui/price';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 export interface CartItemCardProps {
   product: Product;
@@ -16,6 +17,7 @@ export interface CartItemCardProps {
 }
 
 export function CartItemCard({ product, quantity, onUpdateQuantity, onRemove }: CartItemCardProps) {
+  const { t } = useTranslation();
   const effectivePrice = product.discountPrice || product.price;
   const lineTotal = effectivePrice * quantity;
 
@@ -51,7 +53,7 @@ export function CartItemCard({ product, quantity, onUpdateQuantity, onRemove }: 
             <button
               onClick={onRemove}
               className="p-1 text-muted-foreground hover:text-danger transition-colors"
-              aria-label="Remove item"
+              aria-label={t('cart.removeItem')}
             >
               <Trash2 className="h-4 w-4" />
             </button>
