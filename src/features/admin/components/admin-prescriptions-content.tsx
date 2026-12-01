@@ -113,7 +113,7 @@ export function AdminPrescriptionsContent() {
             )}
             <Textarea label="Pharmacist Note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Add a note..." />
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => handleAction('approve')} isLoading={isActioning} className="bg-secondary hover:bg-secondary/90">
+              <Button onClick={() => handleAction('approve')} isLoading={isActioning} variant="success">
                 <Check className="h-4 w-4" /> Approve
               </Button>
               <Button variant="danger" onClick={() => handleAction('reject')} isLoading={isActioning}>

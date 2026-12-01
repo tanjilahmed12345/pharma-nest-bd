@@ -28,7 +28,7 @@ export function StockBadge({ stockQty, className }: StockBadgeProps) {
   }
 
   return (
-    <span className={cn('text-xs font-medium text-secondary', className)}>
+    <span className={cn('text-xs font-medium text-success', className)}>
       {t('product.inStock')}
     </span>
   );

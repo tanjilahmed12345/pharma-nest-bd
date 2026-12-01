@@ -79,8 +79,8 @@ export function CheckoutPrescriptionStep({
       </Alert>
 
       {prescriptionId ? (
-        <div className="flex items-center gap-3 p-4 bg-secondary/10 rounded-xl border border-secondary/20">
-          <CheckCircle2 className="h-6 w-6 text-secondary shrink-0" />
+        <div className="flex items-center gap-3 p-4 bg-success/10 rounded-xl border border-success/20">
+          <CheckCircle2 className="h-6 w-6 text-success shrink-0" />
           <div>
             <p className="text-sm font-semibold text-foreground">Prescription Uploaded</p>
             <p className="text-xs text-muted-foreground">Your prescription has been submitted for review.</p>

@@ -93,7 +93,7 @@ export function AccountOrderDetailsContent({ orderId }: { orderId: string }) {
       <Card>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatPrice(order.subtotal)}</span></div>
-          {order.discount > 0 && <div className="flex justify-between text-secondary"><span>Discount</span><span>-{formatPrice(order.discount)}</span></div>}
+          {order.discount > 0 && <div className="flex justify-between text-success"><span>Discount</span><span>-{formatPrice(order.discount)}</span></div>}
           <div className="flex justify-between"><span className="text-muted-foreground">Delivery</span><span>{order.deliveryCharge === 0 ? 'Free' : formatPrice(order.deliveryCharge)}</span></div>
           <div className="flex justify-between pt-2 border-t border-border font-bold text-base"><span>Total</span><span className="text-primary">{formatPrice(order.total)}</span></div>
         </div>

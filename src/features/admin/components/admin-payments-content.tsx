@@ -121,7 +121,7 @@ export function AdminPaymentsContent() {
             </div>
             <Textarea label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             <div className="flex gap-2">
-              <Button onClick={handleVerify} isLoading={isActioning} className="bg-secondary hover:bg-secondary/90">
+              <Button onClick={handleVerify} isLoading={isActioning} variant="success">
                 <Check className="h-4 w-4" /> Verify
               </Button>
               <Button variant="danger" onClick={handleReject} isLoading={isActioning}>

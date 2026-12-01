@@ -38,13 +38,13 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
           <span>{formatPrice(preview.subtotal)}</span>
         </div>
         {preview.discount > 0 && (
-          <div className="flex justify-between text-secondary">
+          <div className="flex justify-between text-success">
             <span>Product Savings</span>
             <span>-{formatPrice(preview.discount)}</span>
           </div>
         )}
         {couponDiscount > 0 && (
-          <div className="flex justify-between text-secondary">
+          <div className="flex justify-between text-success">
             <span>Coupon ({appliedCoupon?.code})</span>
             <span>-{formatPrice(couponDiscount)}</span>
           </div>
@@ -52,7 +52,7 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
         <div className="flex justify-between">
           <span className="text-muted-foreground">Delivery</span>
           {preview.deliveryCharge === 0 ? (
-            <span className="text-secondary font-medium">Free</span>
+            <span className="text-success font-medium">Free</span>
           ) : (
             <span>{formatPrice(preview.deliveryCharge)}</span>
           )}

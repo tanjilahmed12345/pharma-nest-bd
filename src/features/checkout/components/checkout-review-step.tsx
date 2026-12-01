@@ -82,7 +82,7 @@ export function CheckoutReviewStep({
       {prescriptionId && (
         <Card>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-secondary" />
+            <ShieldCheck className="h-4 w-4 text-success" />
             <span className="text-sm font-medium">Prescription uploaded — pending pharmacist review</span>
           </div>
         </Card>

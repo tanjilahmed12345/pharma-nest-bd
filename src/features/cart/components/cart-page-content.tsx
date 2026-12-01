@@ -111,7 +111,7 @@ export function CartPageContent() {
                 </Button>
               </div>
               {couponMessage && (
-                <p className={`text-xs mt-2 ${couponMessage.valid ? 'text-secondary' : 'text-danger'}`}>
+                <p className={`text-xs mt-2 ${couponMessage.valid ? 'text-success' : 'text-danger'}`}>
                   {couponMessage.message}
                 </p>
               )}

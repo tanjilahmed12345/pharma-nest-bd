@@ -35,15 +35,15 @@ export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: Coup
 
   if (appliedCoupon) {
     return (
-      <div className="flex items-center justify-between bg-secondary/10 border border-secondary/20 rounded-lg px-3 py-2">
+      <div className="flex items-center justify-between bg-success/10 border border-success/20 rounded-lg px-3 py-2">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-secondary" />
+          <CheckCircle2 className="h-4 w-4 text-success" />
           <div>
-            <span className="text-xs font-bold text-secondary">{appliedCoupon.code}</span>
+            <span className="text-xs font-bold text-success">{appliedCoupon.code}</span>
             <span className="text-xs text-muted-foreground ml-1.5">-৳{appliedCoupon.discount} off</span>
           </div>
         </div>
-        <button onClick={onRemove} className="p-1 hover:bg-secondary/10 rounded transition-colors">
+        <button onClick={onRemove} className="p-1 hover:bg-success/10 rounded transition-colors">
           <X className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </div>

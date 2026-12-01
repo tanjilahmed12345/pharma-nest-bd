@@ -8,22 +8,22 @@ export interface StatusPillProps {
 
 const statusColors: Record<string, string> = {
   // Order
-  pending: 'bg-warning/15 text-warning',
-  prescription_review_pending: 'bg-secondary/15 text-secondary',
-  approved: 'bg-primary/15 text-primary',
-  processing: 'bg-primary/15 text-primary',
-  packed: 'bg-accent/15 text-accent',
-  shipped: 'bg-primary-light/15 text-primary-light',
-  out_for_delivery: 'bg-primary-light/15 text-primary-light',
-  delivered: 'bg-secondary/15 text-secondary',
+  pending: 'bg-warning/10 text-warning',
+  prescription_review_pending: 'bg-secondary/10 text-secondary',
+  approved: 'bg-primary/10 text-primary',
+  processing: 'bg-primary/10 text-primary',
+  packed: 'bg-accent/10 text-accent',
+  shipped: 'bg-accent/10 text-accent',
+  out_for_delivery: 'bg-accent/10 text-accent',
+  delivered: 'bg-success/10 text-success',
   cancelled: 'bg-muted text-muted-foreground',
-  rejected: 'bg-danger/15 text-danger',
+  rejected: 'bg-danger/10 text-danger',
   // Payment
-  cod_pending: 'bg-warning/15 text-warning',
-  submitted: 'bg-primary/15 text-primary',
-  verified: 'bg-secondary/15 text-secondary',
+  cod_pending: 'bg-warning/10 text-warning',
+  submitted: 'bg-primary/10 text-primary',
+  verified: 'bg-success/10 text-success',
   // Prescription
-  needs_clarification: 'bg-warning/15 text-warning',
+  needs_clarification: 'bg-warning/10 text-warning',
 };
 
 export function StatusPill({ status, label, className }: StatusPillProps) {

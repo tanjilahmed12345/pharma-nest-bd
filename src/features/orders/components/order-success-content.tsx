@@ -71,8 +71,8 @@ export function OrderSuccessContent({ orderNumber }: OrderSuccessContentProps) {
     <div className="container-custom py-8 max-w-2xl mx-auto">
       {/* Success header */}
       <div className="text-center mb-8">
-        <div className="h-16 w-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle2 className="h-8 w-8 text-secondary" />
+        <div className="h-16 w-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle2 className="h-8 w-8 text-success" />
         </div>
         <h1 className="text-2xl font-bold text-foreground mb-1">Order Placed Successfully!</h1>
         <p className="text-muted-foreground">Thank you for your order</p>
@@ -125,7 +125,7 @@ export function OrderSuccessContent({ orderNumber }: OrderSuccessContentProps) {
               <span>{formatPrice(order.subtotal)}</span>
             </div>
             {order.discount > 0 && (
-              <div className="flex justify-between text-secondary">
+              <div className="flex justify-between text-success">
                 <span>Discount</span>
                 <span>-{formatPrice(order.discount)}</span>
               </div>

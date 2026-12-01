@@ -80,7 +80,7 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
             'mt-2.5 w-full h-8 flex items-center justify-center gap-1.5 text-xs font-medium rounded-lg transition-colors',
             isOutOfStock
               ? 'bg-muted text-muted-foreground cursor-not-allowed'
-              : 'bg-primary text-white hover:bg-primary-dark'
+              : 'bg-primary text-primary-foreground hover:bg-primary-dark'
           )}
         >
           <ShoppingCart className="h-3.5 w-3.5" />

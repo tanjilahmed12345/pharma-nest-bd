@@ -36,7 +36,7 @@ export function CartSummary({ subtotal, itemCount, hasPrescriptionItems, onCheck
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('checkout.delivery')}</span>
           {deliveryCharge === 0 ? (
-            <span className="text-secondary font-medium">{t('checkout.free')}</span>
+            <span className="text-success font-medium">{t('checkout.free')}</span>
           ) : (
             <span className="font-medium">{formatPrice(deliveryCharge)}</span>
           )}

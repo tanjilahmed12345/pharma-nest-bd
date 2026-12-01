@@ -17,7 +17,7 @@ export function DashboardStatCard({ title, value, icon, trend, trendUp, classNam
           <p className="text-sm text-muted-foreground">{title}</p>
           <p className="text-2xl font-bold text-foreground mt-1">{value}</p>
           {trend && (
-            <p className={cn('text-xs font-medium mt-1', trendUp ? 'text-secondary' : 'text-danger')}>
+            <p className={cn('text-xs font-medium mt-1', trendUp ? 'text-success' : 'text-danger')}>
               {trend}
             </p>
           )}

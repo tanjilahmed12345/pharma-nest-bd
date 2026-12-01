@@ -79,7 +79,7 @@ export function UploadPrescriptionContent() {
           </Card>
         ) : uploaded ? (
           <Card className="text-center" padding="lg">
-            <CheckCircle2 className="h-12 w-12 text-secondary mx-auto mb-3" />
+            <CheckCircle2 className="h-12 w-12 text-success mx-auto mb-3" />
             <h2 className="text-lg font-bold mb-2">Prescription Uploaded!</h2>
             <p className="text-sm text-muted-foreground mb-4">Our pharmacist will review it shortly.</p>
             <div className="flex gap-3 justify-center">

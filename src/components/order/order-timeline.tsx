@@ -22,7 +22,7 @@ export function OrderTimeline({ timeline, className }: OrderTimelineProps) {
               <div
                 className={cn(
                   'h-6 w-6 rounded-full flex items-center justify-center shrink-0',
-                  isLast ? 'bg-primary text-white' : 'bg-primary/10 text-primary'
+                  isLast ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
                 )}
               >
                 <Check className="h-3.5 w-3.5" />

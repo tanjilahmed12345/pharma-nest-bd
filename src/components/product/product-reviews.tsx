@@ -54,7 +54,7 @@ function ReviewCard({ review }: { review: Review }) {
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-foreground">{review.userName}</span>
             {review.isVerifiedPurchase && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-secondary">
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-success">
                 <BadgeCheck className="h-3 w-3" /> Verified Purchase
               </span>
             )}

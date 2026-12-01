@@ -27,7 +27,7 @@ export function CheckoutSteps({ steps, currentStep, className }: CheckoutStepsPr
               <div
                 className={cn(
                   'h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors',
-                  isCompleted && 'bg-primary border-primary text-white',
+                  isCompleted && 'bg-primary border-primary text-primary-foreground',
                   isCurrent && 'border-primary text-primary bg-primary/5',
                   !isCompleted && !isCurrent && 'border-border text-muted-foreground'
                 )}
