@@ -39,7 +39,7 @@ async function loadCustomers(): Promise<CustomerRow[]> {
 
 export function AdminCustomersContent() {
   const { data, status, refresh, retry } = useAdminData(loadCustomers);
-  const { run, pendingKey } = useAdminAction();
+  const { run, isPendingKey } = useAdminAction();
   const [search, setSearch] = useState('');
   const [deactivateTarget, setDeactivateTarget] = useState<PublicUser | null>(null);
 
@@ -101,10 +101,10 @@ export function AdminCustomersContent() {
             variant="outline"
             size="sm"
             onClick={() => setActive(c.user, true)}
-            isLoading={pendingKey === `activate:${c.user.id}`}
+            isLoading={isPendingKey(`activate:${c.user.id}`)}
             aria-label={`Reactivate ${c.user.name}`}
           >
-            {pendingKey === `activate:${c.user.id}` ? null : <UserCheck className="h-4 w-4" aria-hidden="true" />} Reactivate
+            {isPendingKey(`activate:${c.user.id}`) ? null : <UserCheck className="h-4 w-4" aria-hidden="true" />} Reactivate
           </Button>
         ),
     },
@@ -160,7 +160,7 @@ export function AdminCustomersContent() {
           </>
         }
         confirmLabel="Deactivate"
-        isLoading={deactivateTarget !== null && pendingKey === `deactivate:${deactivateTarget.id}`}
+        isLoading={deactivateTarget !== null && isPendingKey(`deactivate:${deactivateTarget.id}`)}
         onConfirm={() => deactivateTarget && setActive(deactivateTarget, false)}
         onCancel={() => setDeactivateTarget(null)}
         fallbackFocusSelector="#admin-main"

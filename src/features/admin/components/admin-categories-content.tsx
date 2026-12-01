@@ -30,7 +30,7 @@ async function loadCategories() {
 
 export function AdminCategoriesContent() {
   const { data, status, refresh, retry } = useAdminData(loadCategories);
-  const { run, pendingKey } = useAdminAction();
+  const { run, isPendingKey } = useAdminAction();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formName, setFormName] = useState('');
@@ -196,7 +196,7 @@ export function AdminCategoriesContent() {
             <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>
               Cancel
             </Button>
-            <Button type="submit" isLoading={pendingKey === 'save'}>
+            <Button type="submit" isLoading={isPendingKey('save')}>
               Save
             </Button>
           </div>
@@ -219,7 +219,7 @@ export function AdminCategoriesContent() {
           </>
         }
         confirmLabel="Delete category"
-        isLoading={deleteTarget !== null && pendingKey === `delete:${deleteTarget.id}`}
+        isLoading={deleteTarget !== null && isPendingKey(`delete:${deleteTarget.id}`)}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
         fallbackFocusSelector="#admin-main"

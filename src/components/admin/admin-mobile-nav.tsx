@@ -19,6 +19,10 @@ export interface AdminMobileNavProps {
 export function AdminMobileNav({ isOpen, onClose }: AdminMobileNavProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
   const { onKeyDown } = useDialogFocus(isOpen, panelRef, { onEscape: onClose, initialFocusRef: closeRef });
 
   useEffect(() => {
@@ -28,6 +32,22 @@ export function AdminMobileNav({ isOpen, onClose }: AdminMobileNavProps) {
     return () => {
       document.body.style.overflow = previous;
     };
+  }, [isOpen]);
+
+  // The drawer is lg:hidden. If the viewport grows to lg while it is open (rotating a
+  // tablet, resizing a window), close it so the body scroll lock and focus trap go away.
+  useEffect(() => {
+    if (!isOpen || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(min-width: 64rem)');
+    if (query.matches) {
+      onCloseRef.current();
+      return;
+    }
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (e.matches) onCloseRef.current();
+    };
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
   }, [isOpen]);
 
   if (!isOpen) return null;

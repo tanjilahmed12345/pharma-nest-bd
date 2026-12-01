@@ -5,6 +5,13 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 export interface AdminColumn<T> {
   id: string;
   header: string;
+  /**
+   * Renders the cell content. Both layouts (table and stacked cards) are in the
+   * DOM at once and one is hidden with CSS, so `cell` runs twice per row: it must
+   * not set `id` attributes (they would be duplicated), and any `htmlFor`/`aria-*`
+   * reference to another element must not rely on ids either. Use `aria-label`
+   * on the control itself.
+   */
   cell: (row: T) => ReactNode;
   /**
    * How the column appears in the stacked card below md.

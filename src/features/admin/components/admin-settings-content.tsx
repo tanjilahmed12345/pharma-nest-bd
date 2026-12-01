@@ -48,7 +48,7 @@ function validate(d: Draft): Errors {
 }
 
 function SettingsForm({ initial }: { initial: StoreSettings }) {
-  const { run, pendingKey } = useAdminAction();
+  const { run, isPendingKey } = useAdminAction();
   const [draft, setDraft] = useState<Draft>(() => toDraft(initial));
   const [errors, setErrors] = useState<Errors>({});
 
@@ -125,7 +125,7 @@ function SettingsForm({ initial }: { initial: StoreSettings }) {
         </Card>
       </div>
 
-      <Button type="submit" isLoading={pendingKey === 'save'} size="lg" className="w-full sm:w-auto">
+      <Button type="submit" isLoading={isPendingKey('save')} size="lg" className="w-full sm:w-auto">
         <Save className="h-4 w-4" aria-hidden="true" /> Save Settings
       </Button>
     </form>

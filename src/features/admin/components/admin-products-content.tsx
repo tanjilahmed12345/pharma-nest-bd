@@ -44,7 +44,7 @@ async function loadProducts() {
 
 export function AdminProductsContent() {
   const { data, status, refresh, retry } = useAdminData(loadProducts);
-  const { run, pendingKey } = useAdminAction();
+  const { run, isPendingKey } = useAdminAction();
   const [query, setQuery] = useState<ProductListQuery>(DEFAULT_PRODUCT_QUERY);
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
@@ -180,20 +180,20 @@ export function AdminProductsContent() {
             variant="ghost"
             size="icon"
             onClick={() => toggleActive(p)}
-            isLoading={pendingKey === `active:${p.id}`}
+            isLoading={isPendingKey(`active:${p.id}`)}
             aria-label={p.isActive ? `Hide ${p.name} from the store` : `Show ${p.name} in the store`}
           >
-            {pendingKey === `active:${p.id}` ? null : p.isActive ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+            {isPendingKey(`active:${p.id}`) ? null : p.isActive ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
           </Button>
           <Button
             variant="ghost"
             size="icon"
             onClick={() => toggleFeatured(p)}
-            isLoading={pendingKey === `featured:${p.id}`}
+            isLoading={isPendingKey(`featured:${p.id}`)}
             aria-pressed={p.isFeatured}
             aria-label={`Featured: ${p.name}`}
           >
-            {pendingKey === `featured:${p.id}` ? null : <Star className={`h-4 w-4 ${p.isFeatured ? 'fill-warning text-warning' : ''}`} aria-hidden="true" />}
+            {isPendingKey(`featured:${p.id}`) ? null : <Star className={`h-4 w-4 ${p.isFeatured ? 'fill-warning text-warning' : ''}`} aria-hidden="true" />}
           </Button>
           <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(p)} aria-label={`Delete ${p.name}`}>
             <Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />
@@ -303,7 +303,7 @@ export function AdminProductsContent() {
           </>
         }
         confirmLabel="Delete product"
-        isLoading={deleteTarget !== null && pendingKey === `delete:${deleteTarget.id}`}
+        isLoading={deleteTarget !== null && isPendingKey(`delete:${deleteTarget.id}`)}
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
         fallbackFocusSelector="#admin-main"

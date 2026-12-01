@@ -38,7 +38,7 @@ const isReviewable = (p: PaymentSubmission) => p.status === PaymentStatus.PENDIN
 
 export function AdminPaymentsContent() {
   const { data, status, refresh, retry } = useAdminData(loadPayments);
-  const { run, pendingKey } = useAdminAction();
+  const { run, isPendingKey } = useAdminAction();
   const [activeTab, setActiveTab] = useState('all');
   const [reviewTarget, setReviewTarget] = useState<PaymentSubmission | null>(null);
   const [note, setNote] = useState('');
@@ -187,10 +187,10 @@ export function AdminPaymentsContent() {
             </dl>
             <Textarea label="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button onClick={handleVerify} isLoading={pendingKey === 'verify'} disabled={pendingKey === 'reject'} variant="success">
+              <Button onClick={handleVerify} isLoading={isPendingKey('verify')} disabled={isPendingKey('reject')} variant="success">
                 <Check className="h-4 w-4" aria-hidden="true" /> Verify
               </Button>
-              <Button variant="danger" onClick={() => setConfirmReject(true)} disabled={pendingKey === 'verify'}>
+              <Button variant="danger" onClick={() => setConfirmReject(true)} disabled={isPendingKey('verify')}>
                 <X className="h-4 w-4" aria-hidden="true" /> Reject
               </Button>
             </div>
@@ -210,7 +210,7 @@ export function AdminPaymentsContent() {
           ) : null
         }
         confirmLabel="Reject payment"
-        isLoading={pendingKey === 'reject'}
+        isLoading={isPendingKey('reject')}
         onConfirm={handleReject}
         onCancel={() => setConfirmReject(false)}
       />

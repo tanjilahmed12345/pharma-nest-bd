@@ -35,7 +35,7 @@ function actionLabel(status: OrderStatus): string {
 export function AdminOrderDetailsContent({ orderId }: { orderId: string }) {
   const loadOrder = useCallback(() => adminOrderService.getOrderById(orderId), [orderId]);
   const { data: order, status, error, refresh, retry } = useAdminData(loadOrder);
-  const { run, pendingKey, isPending } = useAdminAction();
+  const { run, isPendingKey, isPending } = useAdminAction();
   const [confirmStatus, setConfirmStatus] = useState<OrderStatus | null>(null);
 
   const changeStatus = async (next: OrderStatus) => {
@@ -102,8 +102,8 @@ export function AdminOrderDetailsContent({ orderId }: { orderId: string }) {
                     key={next}
                     variant={destructive ? 'danger' : next === primary ? 'primary' : 'outline'}
                     onClick={() => (destructive ? setConfirmStatus(next) : void changeStatus(next))}
-                    isLoading={pendingKey === `status:${next}`}
-                    disabled={isPending && pendingKey !== `status:${next}`}
+                    isLoading={isPendingKey(`status:${next}`)}
+                    disabled={isPending && !isPendingKey(`status:${next}`)}
                   >
                     {actionLabel(next)}
                   </Button>
@@ -185,7 +185,7 @@ export function AdminOrderDetailsContent({ orderId }: { orderId: string }) {
         }
         confirmLabel={confirmStatus === OrderStatus.REJECTED ? 'Reject order' : 'Cancel order'}
         cancelLabel="Keep order"
-        isLoading={confirmStatus !== null && pendingKey === `status:${confirmStatus}`}
+        isLoading={confirmStatus !== null && isPendingKey(`status:${confirmStatus}`)}
         onConfirm={() => confirmStatus && void changeStatus(confirmStatus)}
         onCancel={() => setConfirmStatus(null)}
         fallbackFocusSelector="#admin-main"
