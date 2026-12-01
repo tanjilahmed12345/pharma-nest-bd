@@ -140,7 +140,7 @@ export function AdminSettingsContent() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Settings" description="Manage store configuration" className="mb-0" />
+      <AdminPageHeader title="Settings" description="Manage store configuration" />
       <SettingsForm initial={data} />
     </div>
   );

@@ -31,7 +31,7 @@ export function AdminDashboardContent() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader title="Dashboard" description="Overview of your pharmacy operations" className="mb-0" />
+      <AdminPageHeader title="Dashboard" description="Overview of your pharmacy operations" />
 
       <section aria-label="Key figures" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <DashboardStatCard

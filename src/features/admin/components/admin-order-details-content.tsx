@@ -79,7 +79,6 @@ export function AdminOrderDetailsContent({ orderId }: { orderId: string }) {
       <AdminPageHeader
         title={order.orderNumber}
         description={`Placed on ${formatDate(order.createdAt)}`}
-        className="mb-0"
         actions={
           <AdminLinkButton href="/admin/orders" variant="outline" size="sm">
             <ArrowLeft className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" /> Back
