@@ -1,15 +1,13 @@
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { cartAddSchema } from '@/lib/server/schemas';
 
 export async function POST(request: Request) {
   try {
     const user = await requireAuth();
-    const { productId, quantity = 1 } = await request.json();
-
-    if (!productId) {
-      return errorResponse('productId is required');
-    }
+    const { productId, quantity } = await parseJsonBody(request, cartAddSchema);
 
     const product = await prisma.product.findUnique({ where: { id: productId } });
     if (!product || !product.isActive) {
@@ -17,7 +15,7 @@ export async function POST(request: Request) {
     }
 
     if (product.stockQty < quantity) {
-      return errorResponse('Insufficient stock');
+      return errorResponse('Insufficient stock', 409);
     }
 
     const item = await prisma.cartItem.upsert({
@@ -29,8 +27,6 @@ export async function POST(request: Request) {
 
     return successResponse(item, 201);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Cart add error:', error);
-    return errorResponse('Failed to add to cart', 500);
+    return handleRouteError(error, 'Cart add error', 'Failed to add to cart');
   }
 }

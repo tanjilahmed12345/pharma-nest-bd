@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 
 export async function GET(
   _request: Request,
@@ -21,8 +22,6 @@ export async function GET(
 
     return successResponse(payment);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Payment detail error:', error);
-    return errorResponse('Failed to fetch payment', 500);
+    return handleRouteError(error, 'Payment detail error', 'Failed to fetch payment');
   }
 }

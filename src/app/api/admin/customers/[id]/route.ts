@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { adminCustomerUpdateSchema } from '@/lib/server/schemas';
 
 export async function GET(
   _request: Request,
@@ -24,10 +26,7 @@ export async function GET(
     if (!customer) return errorResponse('Customer not found', 404);
     return successResponse(customer);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin customer detail error:', error);
-    return errorResponse('Failed to fetch customer', 500);
+    return handleRouteError(error, 'Admin customer detail error', 'Failed to fetch customer');
   }
 }
 
@@ -36,10 +35,15 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const { id } = await params;
-    const { isActive } = await request.json();
+    const { isActive } = await parseJsonBody(request, adminCustomerUpdateSchema);
 
+    if (id === admin.id && !isActive) {
+      return errorResponse('You cannot deactivate your own account', 409);
+    }
+
+    // P2025 (unknown id) maps to 404.
     const user = await prisma.user.update({
       where: { id },
       data: { isActive },
@@ -48,9 +52,6 @@ export async function PUT(
 
     return successResponse(user);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin customer update error:', error);
-    return errorResponse('Failed to update customer', 500);
+    return handleRouteError(error, 'Admin customer update error', 'Failed to update customer');
   }
 }

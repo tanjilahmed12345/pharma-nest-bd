@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { errorResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { handleRouteError, parseValue } from '@/lib/server/http';
+import { prescriptionStatusSchema } from '@/lib/server/schemas';
 import type { Prisma } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
@@ -13,7 +15,7 @@ export async function GET(request: NextRequest) {
     const where: Prisma.PrescriptionWhereInput = {};
 
     const status = searchParams.get('status');
-    if (status) where.status = status as Prisma.EnumPrescriptionStatusFilter;
+    if (status) where.status = parseValue(prescriptionStatusSchema, status, 'status');
 
     const [prescriptions, total] = await Promise.all([
       prisma.prescription.findMany({
@@ -30,9 +32,6 @@ export async function GET(request: NextRequest) {
 
     return paginatedResponse(prescriptions, total, page, pageSize);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin prescriptions error:', error);
-    return errorResponse('Failed to fetch prescriptions', 500);
+    return handleRouteError(error, 'Admin prescriptions error', 'Failed to fetch prescriptions');
   }
 }

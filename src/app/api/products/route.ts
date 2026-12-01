@@ -1,7 +1,10 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { successResponse, errorResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { successResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { createProduct } from '@/lib/server/catalog';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { productCreateSchema } from '@/lib/server/schemas';
 import type { Prisma } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
@@ -29,8 +32,11 @@ export async function GET(request: NextRequest) {
     const priceMax = searchParams.get('priceMax');
     if (priceMin || priceMax) {
       where.price = {};
-      if (priceMin) where.price.gte = parseFloat(priceMin);
-      if (priceMax) where.price.lte = parseFloat(priceMax);
+      // Ignore non-numeric bounds instead of passing NaN to Prisma (500).
+      const min = priceMin ? parseFloat(priceMin) : NaN;
+      const max = priceMax ? parseFloat(priceMax) : NaN;
+      if (Number.isFinite(min)) where.price.gte = min;
+      if (Number.isFinite(max)) where.price.lte = max;
     }
 
     const isPrescriptionRequired = searchParams.get('isPrescriptionRequired');
@@ -48,7 +54,7 @@ export async function GET(request: NextRequest) {
       where.isFeatured = true;
     }
 
-    const search = searchParams.get('search');
+    const search = searchParams.get('search')?.slice(0, 100);
     if (search) {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
@@ -81,27 +87,20 @@ export async function GET(request: NextRequest) {
     ]);
 
     return paginatedResponse(products, total, page, pageSize);
-  } catch (error) {
-    console.error('Products list error:', error);
-    return errorResponse('Failed to fetch products', 500);
+  } catch (error: unknown) {
+    return handleRouteError(error, 'Products list error', 'Failed to fetch products');
   }
 }
 
 export async function POST(request: Request) {
   try {
     await requireAdmin();
-    const data = await request.json();
+    const data = await parseJsonBody(request, productCreateSchema);
 
-    const product = await prisma.product.create({
-      data,
-      include: { category: { select: { id: true, name: true, slug: true } } },
-    });
+    const product = await createProduct(prisma, data);
 
     return successResponse(product, 201);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Product create error:', error);
-    return errorResponse('Failed to create product', 500);
+    return handleRouteError(error, 'Product create error', 'Failed to create product');
   }
 }

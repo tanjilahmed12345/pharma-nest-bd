@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
-import { successResponse, errorResponse } from '@/lib/api-utils';
+import { successResponse } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 
 export async function DELETE() {
   try {
@@ -10,8 +11,6 @@ export async function DELETE() {
 
     return successResponse({ message: 'Cart cleared' });
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Cart clear error:', error);
-    return errorResponse('Failed to clear cart', 500);
+    return handleRouteError(error, 'Cart clear error', 'Failed to clear cart');
   }
 }

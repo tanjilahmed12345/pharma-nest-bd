@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { errorResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { handleRouteError, parseValue } from '@/lib/server/http';
+import { orderStatusSchema } from '@/lib/server/schemas';
 import type { Prisma } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
@@ -13,7 +15,7 @@ export async function GET(request: NextRequest) {
     const where: Prisma.OrderWhereInput = {};
 
     const status = searchParams.get('status');
-    if (status) where.orderStatus = status as Prisma.EnumOrderStatusFilter;
+    if (status) where.orderStatus = parseValue(orderStatusSchema, status, 'status');
 
     const search = searchParams.get('search');
     if (search) {
@@ -41,9 +43,6 @@ export async function GET(request: NextRequest) {
 
     return paginatedResponse(orders, total, page, pageSize);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin orders error:', error);
-    return errorResponse('Failed to fetch orders', 500);
+    return handleRouteError(error, 'Admin orders error', 'Failed to fetch orders');
   }
 }

@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 
 export async function GET(
   _request: Request,
@@ -13,7 +14,11 @@ export async function GET(
     const prescription = await prisma.prescription.findFirst({
       where: { id, userId: user.id },
       include: {
-        orders: { select: { id: true, orderNumber: true, orderStatus: true } },
+        // Only this user's own orders: older rows could link a foreign order.
+        orders: {
+          where: { userId: user.id },
+          select: { id: true, orderNumber: true, orderStatus: true },
+        },
       },
     });
 
@@ -23,8 +28,6 @@ export async function GET(
 
     return successResponse(prescription);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Prescription detail error:', error);
-    return errorResponse('Failed to fetch prescription', 500);
+    return handleRouteError(error, 'Prescription detail error', 'Failed to fetch prescription');
   }
 }

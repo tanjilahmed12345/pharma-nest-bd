@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { errorResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 import type { Prisma } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
@@ -37,9 +38,6 @@ export async function GET(request: NextRequest) {
 
     return paginatedResponse(products, total, page, pageSize);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin products error:', error);
-    return errorResponse('Failed to fetch products', 500);
+    return handleRouteError(error, 'Admin products error', 'Failed to fetch products');
   }
 }

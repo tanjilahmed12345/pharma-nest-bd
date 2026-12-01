@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
-import { successResponse, errorResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { successResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { prescriptionCreateSchema } from '@/lib/server/schemas';
 
 export async function GET(request: NextRequest) {
   try {
@@ -21,39 +23,31 @@ export async function GET(request: NextRequest) {
 
     return paginatedResponse(prescriptions, total, page, pageSize);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Prescriptions list error:', error);
-    return errorResponse('Failed to fetch prescriptions', 500);
+    return handleRouteError(error, 'Prescriptions list error', 'Failed to fetch prescriptions');
   }
 }
 
 export async function POST(request: Request) {
   try {
     const user = await requireAuth();
-    const data = await request.json();
+    const data = await parseJsonBody(request, prescriptionCreateSchema);
 
-    const { imageUrl, fileName, patientName, doctorName, issueDate, notes } = data;
-
-    if (!imageUrl || !patientName || !doctorName) {
-      return errorResponse('Missing required prescription fields');
-    }
-
+    // status, reviewedBy, pharmacistNote and userId are never taken from the client.
     const prescription = await prisma.prescription.create({
       data: {
         userId: user.id,
-        imageUrl,
-        fileName: fileName || 'prescription.jpg',
-        patientName,
-        doctorName,
-        issueDate: issueDate || new Date().toISOString(),
-        notes: notes || null,
+        imageUrl: data.imageUrl,
+        fileName: data.fileName ?? 'prescription.jpg',
+        patientName: data.patientName,
+        doctorName: data.doctorName,
+        issueDate: data.issueDate ?? new Date().toISOString(),
+        notes: data.notes || null,
+        status: 'pending',
       },
     });
 
     return successResponse(prescription, 201);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Prescription create error:', error);
-    return errorResponse('Failed to upload prescription', 500);
+    return handleRouteError(error, 'Prescription create error', 'Failed to upload prescription');
   }
 }

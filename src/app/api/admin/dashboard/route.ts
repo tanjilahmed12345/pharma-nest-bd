@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { successResponse, errorResponse } from '@/lib/api-utils';
+import { successResponse } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 
 export async function GET() {
   try {
@@ -56,9 +57,6 @@ export async function GET() {
       totalCustomers,
     });
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Dashboard error:', error);
-    return errorResponse('Failed to fetch dashboard', 500);
+    return handleRouteError(error, 'Dashboard error', 'Failed to fetch dashboard');
   }
 }

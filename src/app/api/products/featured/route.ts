@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
-import { successResponse, errorResponse } from '@/lib/api-utils';
+import { successResponse } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 
 export async function GET() {
   try {
@@ -11,8 +12,7 @@ export async function GET() {
     });
 
     return successResponse(products);
-  } catch (error) {
-    console.error('Featured products error:', error);
-    return errorResponse('Failed to fetch featured products', 500);
+  } catch (error: unknown) {
+    return handleRouteError(error, 'Featured products error', 'Failed to fetch featured products');
   }
 }

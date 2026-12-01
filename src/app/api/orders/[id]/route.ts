@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
+import { scrubForeignRelations } from '@/lib/server/ownership';
 
 export async function GET(
   _request: Request,
@@ -25,10 +27,8 @@ export async function GET(
       return errorResponse('Order not found', 404);
     }
 
-    return successResponse(order);
+    return successResponse(scrubForeignRelations(order, user.id));
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Order detail error:', error);
-    return errorResponse('Failed to fetch order', 500);
+    return handleRouteError(error, 'Order detail error', 'Failed to fetch order');
   }
 }

@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { wishlistToggleSchema } from '@/lib/server/schemas';
 
 export async function GET() {
   try {
@@ -18,20 +20,14 @@ export async function GET() {
 
     return successResponse(items);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Wishlist get error:', error);
-    return errorResponse('Failed to fetch wishlist', 500);
+    return handleRouteError(error, 'Wishlist get error', 'Failed to fetch wishlist');
   }
 }
 
 export async function POST(request: Request) {
   try {
     const user = await requireAuth();
-    const { productId } = await request.json();
-
-    if (!productId) {
-      return errorResponse('productId is required');
-    }
+    const { productId } = await parseJsonBody(request, wishlistToggleSchema);
 
     // Toggle wishlist - if exists, remove; if not, add
     const existing = await prisma.wishlistItem.findUnique({
@@ -43,14 +39,21 @@ export async function POST(request: Request) {
       return successResponse({ added: false, message: 'Removed from wishlist' });
     }
 
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true, isActive: true },
+    });
+    if (!product || !product.isActive) {
+      return errorResponse('Product not found', 404);
+    }
+
     await prisma.wishlistItem.create({
       data: { userId: user.id, productId },
     });
 
     return successResponse({ added: true, message: 'Added to wishlist' }, 201);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Wishlist toggle error:', error);
-    return errorResponse('Failed to update wishlist', 500);
+    // A concurrent duplicate toggle raises P2002 -> 409.
+    return handleRouteError(error, 'Wishlist toggle error', 'Failed to update wishlist');
   }
 }

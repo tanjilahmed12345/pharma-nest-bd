@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { successResponse, errorResponse } from '@/lib/api-utils';
+import { successResponse } from '@/lib/api-utils';
+import { createCategory } from '@/lib/server/catalog';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { categoryCreateSchema } from '@/lib/server/schemas';
 
 export async function GET() {
   try {
@@ -16,24 +19,18 @@ export async function GET() {
 
     return successResponse(categories);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin categories error:', error);
-    return errorResponse('Failed to fetch categories', 500);
+    return handleRouteError(error, 'Admin categories error', 'Failed to fetch categories');
   }
 }
 
 export async function POST(request: Request) {
   try {
     await requireAdmin();
-    const data = await request.json();
+    const data = await parseJsonBody(request, categoryCreateSchema);
 
-    const category = await prisma.category.create({ data });
+    const category = await createCategory(prisma, data);
     return successResponse(category, 201);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin category create error:', error);
-    return errorResponse('Failed to create category', 500);
+    return handleRouteError(error, 'Admin category create error', 'Failed to create category');
   }
 }

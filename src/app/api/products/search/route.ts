@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
-import { successResponse, errorResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 
 export async function GET(request: NextRequest) {
   try {
@@ -35,8 +36,7 @@ export async function GET(request: NextRequest) {
     ]);
 
     return paginatedResponse(products, total, page, pageSize);
-  } catch (error) {
-    console.error('Product search error:', error);
-    return errorResponse('Search failed', 500);
+  } catch (error: unknown) {
+    return handleRouteError(error, 'Product search error', 'Search failed');
   }
 }

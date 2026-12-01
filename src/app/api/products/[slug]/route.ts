@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { updateProduct } from '@/lib/server/catalog';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { productUpdateSchema } from '@/lib/server/schemas';
 
 export async function GET(
   _request: Request,
@@ -9,8 +12,9 @@ export async function GET(
   try {
     const { slug } = await params;
 
-    const product = await prisma.product.findUnique({
-      where: { slug },
+    // Inactive products are hidden from the public endpoint.
+    const product = await prisma.product.findFirst({
+      where: { slug, isActive: true },
       include: { category: { select: { id: true, name: true, slug: true } } },
     });
 
@@ -19,9 +23,8 @@ export async function GET(
     }
 
     return successResponse(product);
-  } catch (error) {
-    console.error('Product detail error:', error);
-    return errorResponse('Failed to fetch product', 500);
+  } catch (error: unknown) {
+    return handleRouteError(error, 'Product detail error', 'Failed to fetch product');
   }
 }
 
@@ -32,20 +35,13 @@ export async function PUT(
   try {
     await requireAdmin();
     const { slug } = await params;
-    const data = await request.json();
+    const data = await parseJsonBody(request, productUpdateSchema);
 
-    const product = await prisma.product.update({
-      where: { slug },
-      data,
-      include: { category: { select: { id: true, name: true, slug: true } } },
-    });
+    const product = await updateProduct(prisma, { slug }, data);
 
     return successResponse(product);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Product update error:', error);
-    return errorResponse('Failed to update product', 500);
+    return handleRouteError(error, 'Product update error', 'Failed to update product');
   }
 }
 
@@ -60,9 +56,6 @@ export async function DELETE(
     await prisma.product.delete({ where: { slug } });
     return successResponse({ message: 'Product deleted' });
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Product delete error:', error);
-    return errorResponse('Failed to delete product', 500);
+    return handleRouteError(error, 'Product delete error', 'Failed to delete product');
   }
 }

@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { errorResponse, paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { paginatedResponse, getPaginationParams } from '@/lib/api-utils';
+import { handleRouteError, parseValue } from '@/lib/server/http';
+import { paymentStatusSchema } from '@/lib/server/schemas';
 import type { Prisma } from '@prisma/client';
 
 export async function GET(request: NextRequest) {
@@ -13,7 +15,7 @@ export async function GET(request: NextRequest) {
     const where: Prisma.PaymentSubmissionWhereInput = {};
 
     const status = searchParams.get('status');
-    if (status) where.status = status as Prisma.EnumPaymentStatusFilter;
+    if (status) where.status = parseValue(paymentStatusSchema, status, 'status');
 
     const [payments, total] = await Promise.all([
       prisma.paymentSubmission.findMany({
@@ -31,9 +33,6 @@ export async function GET(request: NextRequest) {
 
     return paginatedResponse(payments, total, page, pageSize);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin payments error:', error);
-    return errorResponse('Failed to fetch payments', 500);
+    return handleRouteError(error, 'Admin payments error', 'Failed to fetch payments');
   }
 }

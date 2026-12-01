@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { updateCategory } from '@/lib/server/catalog';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { categoryUpdateSchema } from '@/lib/server/schemas';
 
 export async function GET(
   _request: Request,
@@ -22,9 +25,8 @@ export async function GET(
     }
 
     return successResponse(category);
-  } catch (error) {
-    console.error('Category detail error:', error);
-    return errorResponse('Failed to fetch category', 500);
+  } catch (error: unknown) {
+    return handleRouteError(error, 'Category detail error', 'Failed to fetch category');
   }
 }
 
@@ -35,19 +37,13 @@ export async function PUT(
   try {
     await requireAdmin();
     const { slug } = await params;
-    const data = await request.json();
+    const data = await parseJsonBody(request, categoryUpdateSchema);
 
-    const category = await prisma.category.update({
-      where: { slug },
-      data,
-    });
+    const category = await updateCategory(prisma, { slug }, data);
 
     return successResponse(category);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Category update error:', error);
-    return errorResponse('Failed to update category', 500);
+    return handleRouteError(error, 'Category update error', 'Failed to update category');
   }
 }
 
@@ -62,9 +58,6 @@ export async function DELETE(
     await prisma.category.delete({ where: { slug } });
     return successResponse({ message: 'Category deleted' });
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Category delete error:', error);
-    return errorResponse('Failed to delete category', 500);
+    return handleRouteError(error, 'Category delete error', 'Failed to delete category');
   }
 }

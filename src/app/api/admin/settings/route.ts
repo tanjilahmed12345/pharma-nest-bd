@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
-import { successResponse, errorResponse } from '@/lib/api-utils';
+import { successResponse } from '@/lib/api-utils';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { settingsUpdateSchema } from '@/lib/server/schemas';
 
 export async function GET() {
   try {
@@ -15,17 +17,14 @@ export async function GET() {
 
     return successResponse(settings);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Settings get error:', error);
-    return errorResponse('Failed to fetch settings', 500);
+    return handleRouteError(error, 'Settings get error', 'Failed to fetch settings');
   }
 }
 
 export async function PUT(request: Request) {
   try {
     await requireAdmin();
-    const data = await request.json();
+    const data = await parseJsonBody(request, settingsUpdateSchema);
 
     let settings = await prisma.storeSetting.findFirst();
 
@@ -40,9 +39,6 @@ export async function PUT(request: Request) {
 
     return successResponse(settings);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Settings update error:', error);
-    return errorResponse('Failed to update settings', 500);
+    return handleRouteError(error, 'Settings update error', 'Failed to update settings');
   }
 }

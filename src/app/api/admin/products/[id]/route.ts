@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/api-utils';
+import { updateProduct } from '@/lib/server/catalog';
+import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { productUpdateSchema } from '@/lib/server/schemas';
 
 export async function GET(
   _request: Request,
@@ -18,10 +21,7 @@ export async function GET(
     if (!product) return errorResponse('Product not found', 404);
     return successResponse(product);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin product detail error:', error);
-    return errorResponse('Failed to fetch product', 500);
+    return handleRouteError(error, 'Admin product detail error', 'Failed to fetch product');
   }
 }
 
@@ -32,20 +32,13 @@ export async function PUT(
   try {
     await requireAdmin();
     const { id } = await params;
-    const data = await request.json();
+    const data = await parseJsonBody(request, productUpdateSchema);
 
-    const product = await prisma.product.update({
-      where: { id },
-      data,
-      include: { category: true },
-    });
+    const product = await updateProduct(prisma, { id }, data, { category: true });
 
     return successResponse(product);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin product update error:', error);
-    return errorResponse('Failed to update product', 500);
+    return handleRouteError(error, 'Admin product update error', 'Failed to update product');
   }
 }
 
@@ -57,12 +50,10 @@ export async function DELETE(
     await requireAdmin();
     const { id } = await params;
 
+    // Products with order history raise P2003, which the helper maps to 409 (deactivate instead).
     await prisma.product.delete({ where: { id } });
     return successResponse({ message: 'Product deleted' });
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    if (error instanceof Error && error.message === 'Forbidden') return errorResponse('Forbidden', 403);
-    console.error('Admin product delete error:', error);
-    return errorResponse('Failed to delete product', 500);
+    return handleRouteError(error, 'Admin product delete error', 'Failed to delete product');
   }
 }

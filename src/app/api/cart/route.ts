@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
-import { successResponse, errorResponse } from '@/lib/api-utils';
+import { successResponse } from '@/lib/api-utils';
+import { handleRouteError } from '@/lib/server/http';
 
 export async function GET() {
   try {
@@ -18,8 +19,6 @@ export async function GET() {
 
     return successResponse(items);
   } catch (error: unknown) {
-    if (error instanceof Error && error.message === 'Unauthorized') return errorResponse('Unauthorized', 401);
-    console.error('Cart get error:', error);
-    return errorResponse('Failed to fetch cart', 500);
+    return handleRouteError(error, 'Cart get error', 'Failed to fetch cart');
   }
 }
