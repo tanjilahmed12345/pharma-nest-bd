@@ -30,7 +30,10 @@ export const localPrescriptionRepository: IPrescriptionRepository = {
       updatedAt: nowISO(),
     };
     prescriptions.push(prescription);
-    storage.set(STORAGE_KEYS.PRESCRIPTIONS, prescriptions);
+    // Page data URLs can be large: a failed write must reach the user, not vanish.
+    if (!storage.trySet(STORAGE_KEYS.PRESCRIPTIONS, prescriptions)) {
+      throw AppError.storageFull('Not enough browser storage to save this prescription');
+    }
     return prescription;
   },
 

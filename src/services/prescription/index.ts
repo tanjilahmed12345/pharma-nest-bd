@@ -49,6 +49,7 @@ export const prescriptionService = {
     return prescriptionRepository.create({
       userId: original.userId,
       imageUrl: original.imageUrl,
+      pages: original.pages,
       fileName: `Refill - ${original.fileName}`,
       patientName: original.patientName,
       doctorName: original.doctorName,

@@ -29,6 +29,11 @@ export class AppError extends Error {
     return new AppError(message, 'CONFLICT', 409);
   }
 
+  /** Browser storage is full (localStorage quota). Demo-only; the API repositories will not raise it. */
+  static storageFull(message = 'Browser storage is full'): AppError {
+    return new AppError(message, 'STORAGE_FULL', 507);
+  }
+
   static badRequest(message: string): AppError {
     return new AppError(message, 'BAD_REQUEST', 400);
   }

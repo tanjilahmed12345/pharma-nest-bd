@@ -30,6 +30,21 @@ export const storage = {
     }
   },
 
+  /**
+   * Like set(), but reports failure instead of swallowing it. Use when losing the
+   * write must be surfaced to the user (e.g. large data URLs hitting the quota).
+   */
+  trySet<T>(key: string, value: T): boolean {
+    if (!isClient()) return false;
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (e) {
+      console.error(`Failed to set localStorage key: ${key}`, e);
+      return false;
+    }
+  },
+
   remove(key: string): void {
     if (!isClient()) return;
     localStorage.removeItem(key);
