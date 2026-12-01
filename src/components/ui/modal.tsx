@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
+import { getFocusable, useDialogFocus } from './use-dialog-focus';
+import { useBodyScrollLock } from './use-body-scroll-lock';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -20,27 +22,29 @@ const sizeStyles: Record<string, string> = {
   xl: 'max-w-xl',
 };
 
+const TEXT_ENTRY_SELECTOR = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select';
+
+/**
+ * Modal dialog. Focus moves in when it opens (to the first text field in the body,
+ * else the Close button), Tab stays inside, Escape closes it when it is the topmost
+ * layer, and focus returns to the control that opened it. Do not use `autoFocus`
+ * on content inside; the first field is focused for you.
+ */
 export function Modal({ isOpen, onClose, title, children, size = 'md', className }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
+  const { onKeyDown } = useDialogFocus(isOpen, dialogRef, {
+    onEscape: onClose,
+    getInitialFocus: (container) => {
+      const body = container.querySelector<HTMLElement>('[data-dialog-body]');
+      const field = body ? getFocusable(body).find((el) => el.matches(TEXT_ENTRY_SELECTOR)) : undefined;
+      // Otherwise the header's Close button (first focusable), the safe choice.
+      return field ?? null;
+    },
+  });
 
   if (!isOpen) return null;
 
@@ -53,19 +57,23 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
       }}
     >
       <div
+        ref={dialogRef}
         className={cn(
-          'w-full bg-card rounded-xl shadow-overlay animate-in fade-in zoom-in-95',
+          'w-full bg-card rounded-xl shadow-overlay animate-in fade-in zoom-in-95 focus:outline-none',
           sizeStyles[size],
           className
         )}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
       >
         {title && (
           <div className="flex items-center justify-between px-5 py-4 border-b border-border">
             <h2 className="text-lg font-semibold">{title}</h2>
             <button
+              type="button"
               onClick={onClose}
               className="p-1 rounded-lg hover:bg-muted transition-colors"
               aria-label="Close"
@@ -74,7 +82,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
             </button>
           </div>
         )}
-        <div className="p-5">{children}</div>
+        <div data-dialog-body className="p-5">{children}</div>
       </div>
     </div>
   );

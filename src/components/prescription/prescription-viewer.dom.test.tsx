@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { PrescriptionImageDialog } from './prescription-image-dialog';
+import { Modal } from '@/components/ui/modal';
 import { PrescriptionCard } from './prescription-card';
 import { localPrescriptionRepository } from '@/repositories/local/prescription.repository';
 import { prescriptionService } from '@/services/prescription';
@@ -129,6 +130,55 @@ const prescription: Prescription = {
   createdAt: '2026-12-01T00:00:00.000Z',
   updatedAt: '2026-12-01T00:00:00.000Z',
 };
+
+describe('PrescriptionImageDialog over a Modal (admin review)', () => {
+  function ReviewHarness() {
+    const [review, setReview] = useState(false);
+    const [index, setIndex] = useState<number | null>(null);
+    return (
+      <div>
+        <button onClick={() => setReview(true)}>Open review</button>
+        <Modal isOpen={review} onClose={() => setReview(false)} title="Review Prescription">
+          <button onClick={() => setIndex(0)}>Open page</button>
+          <PrescriptionImageDialog pages={pages} index={index} onIndexChange={setIndex} onClose={() => setIndex(null)} />
+        </Modal>
+      </div>
+    );
+  }
+
+  it('Escape closes only the viewer first, then the review modal; focus returns step by step', async () => {
+    const user = userEvent.setup();
+    render(<ReviewHarness />);
+    const openReview = screen.getByRole('button', { name: 'Open review' });
+    await user.click(openReview);
+    const openPage = screen.getByRole('button', { name: 'Open page' });
+    await user.click(openPage);
+    expect(screen.getByRole('dialog', { name: /Prescription page 1 of 3/ })).toBeTruthy();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: /Prescription page/ })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Review Prescription' })).toBeTruthy();
+    expect(document.activeElement).toBe(openPage);
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(openReview);
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('Tab inside the viewer stays in the viewer, not pulled into the review modal', async () => {
+    const user = userEvent.setup();
+    render(<ReviewHarness />);
+    await user.click(screen.getByRole('button', { name: 'Open review' }));
+    await user.click(screen.getByRole('button', { name: 'Open page' }));
+
+    const dialog = screen.getByRole('dialog', { name: /Prescription page/ });
+    for (let i = 0; i < 6; i++) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+  });
+});
 
 describe('PrescriptionCard thumbnails', () => {
   it('shows a status pill and one button per page that opens the viewer at that page', async () => {

@@ -6,6 +6,7 @@ import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useDialogFocus } from './use-dialog-focus';
+import { useBodyScrollLock } from './use-body-scroll-lock';
 
 export interface ConfirmDialogProps {
   isOpen: boolean;
@@ -54,14 +55,7 @@ export function ConfirmDialog({
     fallbackFocusSelector,
   });
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   // Disabled buttons drop focus; keep it inside the dialog while the action runs.
   useEffect(() => {

@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
+import { useDialogFocus } from './use-dialog-focus';
+import { useBodyScrollLock } from './use-body-scroll-lock';
 
 export interface DrawerProps {
   isOpen: boolean;
@@ -13,27 +15,19 @@ export interface DrawerProps {
   className?: string;
 }
 
+/**
+ * Side drawer. Focus moves to the Close button when it opens, Tab stays inside,
+ * Escape closes it when it is the topmost layer, and focus returns to the control
+ * that opened it. Do not use `autoFocus` on content inside.
+ */
 export function Drawer({ isOpen, onClose, title, children, side = 'right', className }: DrawerProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
+  const { onKeyDown } = useDialogFocus(isOpen, panelRef, { onEscape: onClose, initialFocusRef: closeRef });
 
   if (!isOpen) return null;
 
@@ -46,18 +40,23 @@ export function Drawer({ isOpen, onClose, title, children, side = 'right', class
       }}
     >
       <div
+        ref={panelRef}
         className={cn(
-          'fixed top-0 h-full w-full max-w-sm bg-card shadow-overlay flex flex-col transition-transform',
+          'fixed top-0 h-full w-full max-w-sm bg-card shadow-overlay flex flex-col transition-transform focus:outline-none',
           side === 'right' ? 'right-0' : 'left-0',
           className
         )}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={title || undefined}
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <h2 className="text-lg font-semibold">{title || ''}</h2>
           <button
+            ref={closeRef}
+            type="button"
             onClick={onClose}
             className="p-1 rounded-lg hover:bg-muted transition-colors"
             aria-label="Close"

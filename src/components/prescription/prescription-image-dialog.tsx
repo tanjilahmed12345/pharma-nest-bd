@@ -4,6 +4,8 @@ import { useCallback, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Download, FileText, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useBodyScrollLock } from '@/components/ui/use-body-scroll-lock';
+import { useDialogFocus } from '@/components/ui/use-dialog-focus';
 import { useTranslation } from '@/lib/i18n/use-translation';
 import type { PrescriptionPage } from '@/types';
 import { interpolate } from './prescription-files';
@@ -15,9 +17,6 @@ export interface PrescriptionImageDialogProps {
   onIndexChange: (index: number) => void;
   onClose: () => void;
 }
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * Full-size viewer for prescription pages. role="dialog" + aria-modal, focus moves to
@@ -31,17 +30,11 @@ export function PrescriptionImageDialog({ pages, index, onIndexChange, onClose }
   const closeRef = useRef<HTMLButtonElement>(null);
   const isOpen = index !== null && index >= 0 && index < pages.length;
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const opener = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      opener?.focus?.();
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
+
+  // Focus in/out, Tab trap and Escape (topmost layer only, so Esc closes this viewer and not
+  // the admin review Modal underneath it) come from the shared hook.
+  const { onKeyDown: trapTab } = useDialogFocus(isOpen, dialogRef, { onEscape: onClose, initialFocusRef: closeRef });
 
   // Paging to either end disables the focused Previous/Next button, which drops focus to <body>
   // in browsers. Put it back inside the dialog so keyboard users (and Esc) keep working.
@@ -52,31 +45,13 @@ export function PrescriptionImageDialog({ pages, index, onIndexChange, onClose }
   }, [isOpen, index]);
 
   const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-        return;
-      }
+    (e: React.KeyboardEvent<HTMLElement>) => {
       if (index === null) return;
       if (e.key === 'ArrowRight' && index < pages.length - 1) onIndexChange(index + 1);
       else if (e.key === 'ArrowLeft' && index > 0) onIndexChange(index - 1);
-      else if (e.key === 'Tab') {
-        const nodes = dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
-        if (!nodes || nodes.length === 0) return;
-        const first = nodes[0];
-        const last = nodes[nodes.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && (active === last || !dialogRef.current?.contains(active))) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      else trapTab(e);
     },
-    [index, pages.length, onClose, onIndexChange]
+    [index, pages.length, onIndexChange, trapTab]
   );
 
   if (!isOpen || index === null) return null;
@@ -96,8 +71,9 @@ export function PrescriptionImageDialog({ pages, index, onIndexChange, onClose }
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-overlay"
+        className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-overlay focus:outline-none"
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
           <h2 id={titleId} className="min-w-0 truncate text-base font-semibold">

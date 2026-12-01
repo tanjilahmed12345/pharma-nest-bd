@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { Logo } from '@/components/common/logo';
 import { useDialogFocus } from '@/components/ui/use-dialog-focus';
+import { useBodyScrollLock } from '@/components/ui/use-body-scroll-lock';
 import { AdminSidebarContent } from './admin-sidebar';
 
 export interface AdminMobileNavProps {
@@ -25,14 +26,7 @@ export function AdminMobileNav({ isOpen, onClose }: AdminMobileNavProps) {
   });
   const { onKeyDown } = useDialogFocus(isOpen, panelRef, { onEscape: onClose, initialFocusRef: closeRef });
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isOpen]);
+  useBodyScrollLock(isOpen);
 
   // The drawer is lg:hidden. If the viewport grows to lg while it is open (rotating a
   // tablet, resizing a window), close it so the body scroll lock and focus trap go away.
