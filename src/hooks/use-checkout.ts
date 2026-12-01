@@ -10,6 +10,7 @@ import { useCurrentUser } from './use-current-user';
 import { useDeliveryDistrict } from './use-delivery-district';
 import { withTotals } from '@/lib/order-preview';
 import { getErrorMessage } from '@/lib/utils';
+import { isValidTrxId } from '@/lib/validators/trxid';
 
 export type CheckoutStep = 'address' | 'prescription' | 'payment' | 'review';
 
@@ -191,7 +192,7 @@ export function useCheckout() {
       case 'payment':
         if (!state.paymentMethod) return false;
         if (state.paymentMethod !== PaymentMethod.COD) {
-          return state.senderNumber.length >= 11 && state.transactionId.length >= 4;
+          return state.senderNumber.length >= 11 && isValidTrxId(state.transactionId);
         }
         return true;
       case 'review':

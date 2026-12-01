@@ -1,51 +1,55 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import Link from 'next/link';
-import { Order, OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
+import { OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
 import { orderService } from '@/services/orders';
-import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
-import { Money } from '@/components/ui/price';
+import { useLoad } from '@/hooks/use-load';
+import { AppError } from '@/lib/utils/app-error';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { interpolate } from '@/lib/i18n/format';
+import { formatPrice } from '@/lib/utils';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTimeline } from '@/components/order/order-timeline';
 import { OrderItemList } from '@/components/order/order-item-list';
+import { OrderTotals } from '@/components/order/order-totals';
+import { OrderAddressCard, OrderPaymentCard } from '@/components/order/order-address-payment';
 import { Card } from '@/components/ui/card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Skeleton } from '@/components/ui/loading-skeleton';
-import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, ShoppingBag, Search, MapPin, Wallet } from 'lucide-react';
+import { ErrorState } from '@/components/ui/error-state';
+import { Skeleton, SkeletonGroup } from '@/components/ui/loading-skeleton';
+import { CheckCircle2, ShoppingBag, Search } from 'lucide-react';
 
 interface OrderSuccessContentProps {
   orderNumber: string;
 }
 
 export function OrderSuccessContent({ orderNumber }: OrderSuccessContentProps) {
-  const [order, setOrder] = useState<Order | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const o = await orderService.getOrderByNumber(orderNumber);
-        setOrder(o);
-      } catch {
-        setError(true);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    load();
-  }, [orderNumber]);
+  const { t } = useTranslation();
+  const loader = useCallback(() => orderService.getOrderByNumber(orderNumber), [orderNumber]);
+  const { data: order, isLoading, error, reload } = useLoad(loader);
 
   if (isLoading) {
     return (
-      <div className="container-custom py-10 max-w-2xl mx-auto space-y-4">
-        <Skeleton className="h-16 w-16 rounded-full mx-auto" />
-        <Skeleton className="h-8 w-64 mx-auto" />
+      <SkeletonGroup label={t('common.loading')} className="container-custom mx-auto max-w-2xl space-y-4 py-10">
+        <Skeleton className="mx-auto h-16 w-16 rounded-full" />
+        <Skeleton className="mx-auto h-8 w-64" />
         <Skeleton className="h-40 w-full rounded-xl" />
+      </SkeletonGroup>
+    );
+  }
+
+  if (error && !(error instanceof AppError && error.code === 'NOT_FOUND')) {
+    return (
+      <div className="container-custom py-12">
+        <ErrorState
+          title={t('orderDetail.loadError')}
+          description={t('orderList.loadErrorDesc')}
+          retryLabel={t('common.retry')}
+          onRetry={reload}
+        />
       </div>
     );
   }
@@ -55,138 +59,89 @@ export function OrderSuccessContent({ orderNumber }: OrderSuccessContentProps) {
       <div className="container-custom py-12">
         <EmptyState
           icon={<Search className="h-12 w-12" />}
-          title="Order not found"
-          description={`We couldn't find order "${orderNumber}". Please check the order number and try again.`}
-          action={<Link href="/shop"><Button>Continue Shopping</Button></Link>}
+          title={t('orderSuccess.notFoundTitle')}
+          description={interpolate(t('orderSuccess.notFoundDesc'), { order: orderNumber })}
+          action={
+            <Link href="/shop">
+              <Button>{t('orderSuccess.continue')}</Button>
+            </Link>
+          }
         />
       </div>
     );
   }
 
-  const methodLabels: Record<string, string> = {
-    bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', cod: 'Cash on Delivery',
-  };
+  const itemCount = order.items.reduce((s, i) => s + i.quantity, 0);
 
   return (
-    <div className="container-custom py-8 max-w-2xl mx-auto">
-      {/* Success header */}
-      <div className="text-center mb-8">
-        <div className="h-16 w-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
+    <div className="container-custom mx-auto max-w-2xl py-8">
+      <div className="mb-8 text-center">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-success/10" aria-hidden="true">
           <CheckCircle2 className="h-8 w-8 text-success" />
         </div>
-        <h1 className="text-2xl font-bold text-foreground mb-1">Order Placed Successfully!</h1>
-        <p className="text-muted-foreground">Thank you for your order</p>
+        <h1 className="mb-1 text-2xl font-bold text-foreground">{t('orderSuccess.title')}</h1>
+        <p className="text-muted-foreground">{t('orderSuccess.thanks')}</p>
       </div>
 
-      {/* Order number */}
-      <Card className="text-center mb-4">
-        <p className="text-sm text-muted-foreground">Order Number</p>
-        <p className="text-xl font-bold font-mono text-primary mt-1">{order.orderNumber}</p>
+      <Card className="mb-4 text-center">
+        <p className="text-sm text-muted-foreground">{t('orderSuccess.orderNumber')}</p>
+        <p className="mt-1 break-all font-mono text-xl font-bold text-primary">{order.orderNumber}</p>
         <div className="mt-2">
           <OrderStatusBadge status={order.orderStatus} />
         </div>
       </Card>
 
-      {/* Alerts based on status */}
       {order.orderStatus === OrderStatus.PRESCRIPTION_REVIEW_PENDING && (
-        <Alert variant="warning" title="Prescription Under Review" className="mb-4">
-          Your order contains prescription medicines. Our pharmacist will review your prescription before processing the order.
+        <Alert variant="warning" title={t('orderSuccess.rxTitle')} className="mb-4">
+          {t('orderSuccess.rxDesc')}
         </Alert>
       )}
 
       {order.paymentMethod !== PaymentMethod.COD && order.paymentStatus === PaymentStatus.SUBMITTED && (
-        <Alert variant="info" title="Payment Verification Pending" className="mb-4">
-          Your payment is being verified. We will process your order once the payment is confirmed.
+        <Alert variant="info" title={t('orderSuccess.payTitle')} className="mb-4">
+          {t('orderSuccess.payDesc')}
         </Alert>
       )}
 
       {order.paymentMethod === PaymentMethod.COD && (
-        <Alert variant="info" title="Cash on Delivery" className="mb-4">
-          Please keep <Money amount={order.total} /> ready for payment upon delivery.
+        <Alert variant="info" title={t('orderSuccess.codTitle')} className="mb-4">
+          {interpolate(t('orderSuccess.codDesc'), { amount: formatPrice(order.total) })}
         </Alert>
       )}
 
-      {/* Order details */}
       <div className="space-y-4">
-        {/* Items */}
         <Card>
-          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4 text-primary" />
-            Items ({order.items.reduce((s, i) => s + i.quantity, 0)})
-          </h3>
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+            <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
+            {interpolate(t('orderDetail.itemsCount'), { n: itemCount })}
+          </h2>
           <OrderItemList items={order.items} />
         </Card>
 
-        {/* Summary */}
         <Card>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span><Money amount={order.subtotal} /></span>
-            </div>
-            {order.discount > 0 && (
-              <div className="flex justify-between text-success">
-                <span>Discount</span>
-                <span><Money amount={order.discount} negative /></span>
-              </div>
-            )}
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Delivery</span>
-              <span>{order.deliveryCharge === 0 ? 'Free' : <Money amount={order.deliveryCharge} />}</span>
-            </div>
-            <div className="flex justify-between pt-2 border-t border-border text-base font-bold">
-              <span>Total</span>
-              <span className="text-primary"><Money amount={order.total} /></span>
-            </div>
-          </div>
+          <OrderTotals order={order} />
         </Card>
 
-        {/* Address */}
-        <Card>
-          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary" />
-            Delivery Address
-          </h3>
-          <p className="text-sm text-foreground">{order.shippingAddress.fullName}</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            {order.shippingAddress.houseFlat}, {order.shippingAddress.addressLine}, {order.shippingAddress.area}, {order.shippingAddress.upazila}, {order.shippingAddress.district}
-          </p>
-          <p className="text-xs text-muted-foreground">{order.shippingAddress.phone}</p>
-        </Card>
+        <OrderAddressCard address={order.shippingAddress} />
+        <OrderPaymentCard order={order} />
 
-        {/* Payment */}
         <Card>
-          <h3 className="text-sm font-semibold mb-2 flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-primary" />
-            Payment
-          </h3>
-          <div className="flex items-center gap-2">
-            <Badge variant="primary">{methodLabels[order.paymentMethod] || order.paymentMethod}</Badge>
-            <Badge variant={order.paymentStatus === PaymentStatus.VERIFIED ? 'success' : 'warning'}>
-              {PAYMENT_STATUS_LABELS[order.paymentStatus] || order.paymentStatus}
-            </Badge>
-          </div>
-        </Card>
-
-        {/* Timeline */}
-        <Card>
-          <h3 className="text-sm font-semibold mb-3">Order Timeline</h3>
+          <h2 className="mb-3 text-sm font-semibold">{t('orderDetail.timeline')}</h2>
           <OrderTimeline timeline={order.statusTimeline} />
         </Card>
       </div>
 
-      {/* CTAs */}
-      <div className="flex flex-col sm:flex-row gap-3 mt-6">
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link href="/track-order" className="flex-1">
           <Button fullWidth variant="outline">
-            <Search className="h-4 w-4" />
-            Track Order
+            <Search className="h-4 w-4" aria-hidden="true" />
+            {t('orderSuccess.track')}
           </Button>
         </Link>
         <Link href="/shop" className="flex-1">
           <Button fullWidth>
-            <ShoppingBag className="h-4 w-4" />
-            Continue Shopping
+            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            {t('orderSuccess.continue')}
           </Button>
         </Link>
       </div>

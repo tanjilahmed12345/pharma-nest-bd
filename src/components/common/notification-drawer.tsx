@@ -4,8 +4,11 @@ import Link from 'next/link';
 import { Drawer } from '@/components/ui/drawer';
 import { useNotificationStore } from '@/store/notification.store';
 import { Notification } from '@/types';
-import { Package, FileText, Wallet, Tag, Info, CheckCheck, Trash2 } from 'lucide-react';
+import { Package, FileText, Wallet, Tag, Info, CheckCheck, Trash2, BellRing } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
+import { interpolate } from '@/lib/i18n/format';
+import { formatOrderDate } from '@/lib/orders/format';
+import type { Locale, TranslationKey } from '@/lib/i18n/translations';
 import { cn } from '@/lib/utils';
 
 const typeIcons: Record<string, typeof Package> = {
@@ -14,6 +17,7 @@ const typeIcons: Record<string, typeof Package> = {
   payment: Wallet,
   promo: Tag,
   system: Info,
+  reminder: BellRing,
 };
 
 const typeColors: Record<string, string> = {
@@ -22,22 +26,24 @@ const typeColors: Record<string, string> = {
   payment: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400',
   promo: 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400',
   system: 'bg-sky-100 text-sky-600 dark:bg-sky-900/30 dark:text-sky-400',
+  reminder: 'bg-primary/10 text-primary',
 };
 
-function timeAgo(dateStr: string): string {
+function timeAgo(dateStr: string, t: (key: TranslationKey) => string, locale: Locale): string {
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return t('notification.justNow');
+  if (mins < 60) return interpolate(t('notification.minsAgo'), { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return interpolate(t('notification.hoursAgo'), { n: hours });
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(dateStr).toLocaleDateString('en-BD', { day: 'numeric', month: 'short' });
+  if (days < 7) return interpolate(t('notification.daysAgo'), { n: days });
+  return formatOrderDate(dateStr, locale);
 }
 
 function NotificationItem({ notification, onClose }: { notification: Notification; onClose: () => void }) {
   const markAsRead = useNotificationStore((s) => s.markAsRead);
+  const { t, locale } = useTranslation();
   const Icon = typeIcons[notification.type] || Info;
   const colorClass = typeColors[notification.type] || typeColors.system;
 
@@ -56,12 +62,15 @@ function NotificationItem({ notification, onClose }: { notification: Notificatio
         <Icon className="h-4 w-4" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-foreground leading-tight">{notification.title}</p>
+        <p className="text-sm font-medium text-foreground leading-tight">
+          {!notification.isRead && <span className="sr-only">{t('notification.unread')}: </span>}
+          {notification.title}
+        </p>
         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{notification.message}</p>
-        <p className="text-[10px] text-muted-foreground mt-1">{timeAgo(notification.createdAt)}</p>
+        <p className="text-xs text-muted-foreground mt-1">{timeAgo(notification.createdAt, t, locale)}</p>
       </div>
       {!notification.isRead && (
-        <div className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" />
+        <div className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" aria-hidden="true" />
       )}
     </div>
   );
@@ -70,7 +79,11 @@ function NotificationItem({ notification, onClose }: { notification: Notificatio
     return <Link href={notification.href} onClick={handleClick}>{content}</Link>;
   }
 
-  return <div onClick={handleClick}>{content}</div>;
+  return (
+    <button type="button" onClick={handleClick} className="block w-full text-left">
+      {content}
+    </button>
+  );
 }
 
 export function NotificationDrawer() {
@@ -88,11 +101,11 @@ export function NotificationDrawer() {
       {notifications.length > 0 && (
         <div className="flex items-center justify-between px-4 py-2 border-b border-border">
           {unreadCount() > 0 && (
-            <button onClick={markAllAsRead} className="flex items-center gap-1 text-[11px] text-primary hover:underline">
+            <button type="button" onClick={markAllAsRead} className="flex items-center gap-1 text-xs text-primary hover:underline">
               <CheckCheck className="h-3 w-3" /> {t('notification.markAllRead')}
             </button>
           )}
-          <button onClick={clearAll} className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-danger ml-auto">
+          <button type="button" onClick={clearAll} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-danger ml-auto">
             <Trash2 className="h-3 w-3" /> {t('notification.clearAll')}
           </button>
         </div>

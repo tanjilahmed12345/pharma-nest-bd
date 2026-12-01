@@ -596,6 +596,7 @@ const translations = {
   'notification.minsAgo': { en: '{n}m ago', bn: '{n} মিনিট আগে' },
   'notification.hoursAgo': { en: '{n}h ago', bn: '{n} ঘণ্টা আগে' },
   'notification.daysAgo': { en: '{n}d ago', bn: '{n} দিন আগে' },
+  'notification.unread': { en: 'Unread', bn: 'অপঠিত' },
 } as const;
 
 export type TranslationKey = keyof typeof translations;

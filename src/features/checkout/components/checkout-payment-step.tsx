@@ -4,6 +4,7 @@ import { PaymentMethod } from '@/types';
 import { PaymentMethodSelector } from '@/components/checkout/payment-method-selector';
 import { PaymentInstructionsCard } from '@/components/checkout/payment-instructions-card';
 import { Input } from '@/components/ui/input';
+import { TrxIdField } from '@/components/checkout/trxid-field';
 import { Button } from '@/components/ui/button';
 
 interface CheckoutPaymentStepProps {
@@ -54,13 +55,7 @@ export function CheckoutPaymentStep({
             onChange={(e) => onSenderNumberChange(e.target.value)}
             error={senderNumber && senderNumber.length < 11 ? 'Enter a valid 11-digit number' : undefined}
           />
-          <Input
-            label="Transaction ID"
-            placeholder="Enter transaction ID"
-            value={transactionId}
-            onChange={(e) => onTransactionIdChange(e.target.value)}
-            error={transactionId && transactionId.length < 4 ? 'Transaction ID must be at least 4 characters' : undefined}
-          />
+          <TrxIdField method={paymentMethod} value={transactionId} onChange={onTransactionIdChange} />
         </div>
       )}
 
