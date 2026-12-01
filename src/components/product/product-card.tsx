@@ -24,7 +24,7 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
   const { t } = useTranslation();
 
   return (
-    <div className={cn('group bg-card rounded-xl border border-border overflow-hidden hover:shadow-md transition-shadow', className)}>
+    <div className={cn('group bg-card rounded-xl border border-border overflow-hidden hover:shadow-raised shadow-card transition-shadow', className)}>
       {/* Image */}
       <Link href={`/product/${product.slug}`} className="block relative overflow-hidden">
         <MedicineImage
@@ -41,7 +41,7 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
         <div className="absolute top-2 left-2 flex flex-col gap-1">
           {product.isPrescriptionRequired && <PrescriptionBadge />}
           {product.discountPrice && (
-            <span className="inline-flex px-1.5 py-0.5 bg-danger text-white text-[10px] font-bold rounded">
+            <span className="inline-flex px-1.5 py-0.5 bg-danger text-danger-foreground text-xs font-bold rounded">
               {t('product.sale')}
             </span>
           )}
@@ -57,13 +57,13 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
             {product.genericName}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {product.manufacturer}
           </p>
           {reviewSummary.totalReviews > 0 && (
             <div className="flex items-center gap-1 mt-1">
               <StarRating rating={reviewSummary.averageRating} size="sm" />
-              <span className="text-[10px] text-muted-foreground">({reviewSummary.totalReviews})</span>
+              <span className="text-xs text-muted-foreground">({reviewSummary.totalReviews})</span>
             </div>
           )}
         </Link>
@@ -77,13 +77,13 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
           onClick={() => onAddToCart?.(product.id)}
           disabled={isOutOfStock}
           className={cn(
-            'mt-2.5 w-full h-8 flex items-center justify-center gap-1.5 text-xs font-medium rounded-lg transition-colors',
+            'mt-2.5 w-full h-11 flex items-center justify-center gap-1.5 text-sm font-medium rounded-lg transition-colors cursor-pointer',
             isOutOfStock
               ? 'bg-muted text-muted-foreground cursor-not-allowed'
               : 'bg-primary text-primary-foreground hover:bg-primary-dark'
           )}
         >
-          <ShoppingCart className="h-3.5 w-3.5" />
+          <ShoppingCart className="h-4 w-4" aria-hidden="true" />
           {isOutOfStock ? t('product.outOfStock') : t('product.addToCart')}
         </button>
       </div>

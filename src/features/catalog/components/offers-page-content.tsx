@@ -44,7 +44,7 @@ export function OffersPageContent() {
       <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Offers' }]} className="mb-4" />
 
       {/* Promo banner */}
-      <div className="bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl p-6 md:p-8 mb-8 border border-red-100">
+      <div className="bg-gradient-to-r from-danger/10 to-secondary/10 rounded-2xl p-6 md:p-8 mb-8 border border-danger/20">
         <div className="flex items-center gap-3 mb-2">
           <div className="h-10 w-10 bg-danger/10 rounded-full flex items-center justify-center">
             <Percent className="h-5 w-5 text-danger" />

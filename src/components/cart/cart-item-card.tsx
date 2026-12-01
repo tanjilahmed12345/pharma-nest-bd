@@ -6,7 +6,7 @@ import { Product } from '@/types';
 import { MedicineImage } from '@/components/product/medicine-image';
 import { PrescriptionBadge } from '@/components/product/prescription-badge';
 import { QuantityStepper } from '@/components/common/quantity-stepper';
-import { formatPrice } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 
 export interface CartItemCardProps {
   product: Product;
@@ -47,7 +47,7 @@ export function CartItemCard({ product, quantity, onUpdateQuantity, onRemove }: 
         <div className="flex items-center justify-between mt-2">
           <QuantityStepper value={quantity} onChange={onUpdateQuantity} max={product.stockQty} size="sm" />
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-foreground">{formatPrice(lineTotal)}</span>
+            <span className="text-sm font-semibold text-foreground"><Money amount={lineTotal} /></span>
             <button
               onClick={onRemove}
               className="p-1 text-muted-foreground hover:text-danger transition-colors"

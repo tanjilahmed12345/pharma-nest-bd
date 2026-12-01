@@ -1,5 +1,5 @@
 import { OrderItem } from '@/types';
-import { formatPrice } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { PrescriptionBadge } from '@/components/product/prescription-badge';
 import { Pill } from 'lucide-react';
 
@@ -23,7 +23,7 @@ export function OrderItemList({ items }: OrderItemListProps) {
             {item.isPrescriptionRequired && <PrescriptionBadge className="mt-1" />}
           </div>
           <span className="text-sm font-semibold shrink-0">
-            {formatPrice((item.discountPrice || item.price) * item.quantity)}
+            <Money amount={(item.discountPrice || item.price) * item.quantity} />
           </span>
         </div>
       ))}

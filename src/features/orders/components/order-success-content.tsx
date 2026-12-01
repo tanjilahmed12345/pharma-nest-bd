@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Order, OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
 import { orderService } from '@/services/orders';
 import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
-import { formatPrice } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTimeline } from '@/components/order/order-timeline';
 import { OrderItemList } from '@/components/order/order-item-list';
@@ -102,7 +102,7 @@ export function OrderSuccessContent({ orderNumber }: OrderSuccessContentProps) {
 
       {order.paymentMethod === PaymentMethod.COD && (
         <Alert variant="info" title="Cash on Delivery" className="mb-4">
-          Please keep {formatPrice(order.total)} ready for payment upon delivery.
+          Please keep <Money amount={order.total} /> ready for payment upon delivery.
         </Alert>
       )}
 
@@ -122,21 +122,21 @@ export function OrderSuccessContent({ orderNumber }: OrderSuccessContentProps) {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Subtotal</span>
-              <span>{formatPrice(order.subtotal)}</span>
+              <span><Money amount={order.subtotal} /></span>
             </div>
             {order.discount > 0 && (
               <div className="flex justify-between text-success">
                 <span>Discount</span>
-                <span>-{formatPrice(order.discount)}</span>
+                <span><Money amount={order.discount} negative /></span>
               </div>
             )}
             <div className="flex justify-between">
               <span className="text-muted-foreground">Delivery</span>
-              <span>{order.deliveryCharge === 0 ? 'Free' : formatPrice(order.deliveryCharge)}</span>
+              <span>{order.deliveryCharge === 0 ? 'Free' : <Money amount={order.deliveryCharge} />}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-border text-base font-bold">
               <span>Total</span>
-              <span className="text-primary">{formatPrice(order.total)}</span>
+              <span className="text-primary"><Money amount={order.total} /></span>
             </div>
           </div>
         </Card>

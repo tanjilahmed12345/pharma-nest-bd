@@ -10,10 +10,10 @@ export interface PaymentInstructionsCardProps {
 export function PaymentInstructionsCard({ method }: PaymentInstructionsCardProps) {
   if (method === PaymentMethod.COD) {
     return (
-      <Card className="bg-green-50 border-green-200">
+      <Card className="bg-success/10 border-success/30">
         <div className="flex gap-3">
-          <Info className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
-          <div className="text-sm text-green-800">
+          <Info className="h-5 w-5 text-success shrink-0 mt-0.5" />
+          <div className="text-sm text-success">
             <p className="font-semibold mb-1">Cash on Delivery</p>
             <p>Pay with cash when your order is delivered. No advance payment required.</p>
           </div>

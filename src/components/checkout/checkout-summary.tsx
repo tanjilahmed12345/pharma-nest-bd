@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { OrderPreview } from '@/types';
-import { formatPrice } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { Card } from '@/components/ui/card';
 import { CouponInput } from './coupon-input';
 
@@ -35,18 +35,18 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
       <div className="space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-muted-foreground">Items ({preview.itemCount})</span>
-          <span>{formatPrice(preview.subtotal)}</span>
+          <span><Money amount={preview.subtotal} /></span>
         </div>
         {preview.discount > 0 && (
           <div className="flex justify-between text-success">
             <span>Product Savings</span>
-            <span>-{formatPrice(preview.discount)}</span>
+            <span><Money amount={preview.discount} negative /></span>
           </div>
         )}
         {couponDiscount > 0 && (
           <div className="flex justify-between text-success">
             <span>Coupon ({appliedCoupon?.code})</span>
-            <span>-{formatPrice(couponDiscount)}</span>
+            <span><Money amount={couponDiscount} negative /></span>
           </div>
         )}
         <div className="flex justify-between">
@@ -54,7 +54,7 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
           {preview.deliveryCharge === 0 ? (
             <span className="text-success font-medium">Free</span>
           ) : (
-            <span>{formatPrice(preview.deliveryCharge)}</span>
+            <span><Money amount={preview.deliveryCharge} /></span>
           )}
         </div>
 
@@ -71,7 +71,7 @@ export function CheckoutSummary({ preview, onCouponApply, onCouponRemove, showCo
 
         <div className="flex justify-between pt-2 border-t border-border text-base font-bold">
           <span>Total</span>
-          <span className="text-primary">{formatPrice(adjustedTotal > 0 ? adjustedTotal : 0)}</span>
+          <span className="text-primary"><Money amount={adjustedTotal > 0 ? adjustedTotal : 0} /></span>
         </div>
       </div>
     </Card>

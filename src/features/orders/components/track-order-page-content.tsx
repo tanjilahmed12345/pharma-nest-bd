@@ -8,7 +8,8 @@ import { OrderItemList } from '@/components/order/order-item-list';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { formatPrice, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
 import { StatusPill } from '@/components/common/status-pill';
 import { Search } from 'lucide-react';
@@ -58,7 +59,7 @@ export function TrackOrderPageContent() {
               <OrderItemList items={order.items} />
               <div className="flex justify-between pt-3 border-t border-border mt-3 text-sm font-bold">
                 <span>Total</span>
-                <span className="text-primary">{formatPrice(order.total)}</span>
+                <span className="text-primary"><Money amount={order.total} /></span>
               </div>
             </Card>
 

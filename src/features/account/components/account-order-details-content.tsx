@@ -7,7 +7,8 @@ import { orderService } from '@/services/orders';
 import { useCartStore } from '@/store/cart.store';
 import { useToastStore } from '@/store/toast.store';
 import { useTranslation } from '@/lib/i18n/use-translation';
-import { formatPrice, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTimeline } from '@/components/order/order-timeline';
@@ -92,10 +93,10 @@ export function AccountOrderDetailsContent({ orderId }: { orderId: string }) {
       {/* Totals */}
       <Card>
         <div className="space-y-2 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatPrice(order.subtotal)}</span></div>
-          {order.discount > 0 && <div className="flex justify-between text-success"><span>Discount</span><span>-{formatPrice(order.discount)}</span></div>}
-          <div className="flex justify-between"><span className="text-muted-foreground">Delivery</span><span>{order.deliveryCharge === 0 ? 'Free' : formatPrice(order.deliveryCharge)}</span></div>
-          <div className="flex justify-between pt-2 border-t border-border font-bold text-base"><span>Total</span><span className="text-primary">{formatPrice(order.total)}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span><Money amount={order.subtotal} /></span></div>
+          {order.discount > 0 && <div className="flex justify-between text-success"><span>Discount</span><span><Money amount={order.discount} negative /></span></div>}
+          <div className="flex justify-between"><span className="text-muted-foreground">Delivery</span><span>{order.deliveryCharge === 0 ? 'Free' : <Money amount={order.deliveryCharge} />}</span></div>
+          <div className="flex justify-between pt-2 border-t border-border font-bold text-base"><span>Total</span><span className="text-primary"><Money amount={order.total} /></span></div>
         </div>
       </Card>
 

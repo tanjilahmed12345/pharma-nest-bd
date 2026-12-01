@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { Order } from '@/types';
 import { Card } from '@/components/ui/card';
 import { OrderStatusBadge } from './order-status-badge';
-import { formatPrice, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
 import { StatusPill } from '@/components/common/status-pill';
 import { Package } from 'lucide-react';
@@ -35,7 +36,7 @@ export function OrderCard({ order, href }: OrderCardProps) {
           <span className="text-muted-foreground">{itemCount} item{itemCount !== 1 && 's'}</span>
           <StatusPill status={order.paymentStatus} label={PAYMENT_STATUS_LABELS[order.paymentStatus] || order.paymentStatus} />
         </div>
-        <span className="font-bold text-primary">{formatPrice(order.total)}</span>
+        <span className="font-bold text-primary"><Money amount={order.total} /></span>
       </div>
     </Card>
   );

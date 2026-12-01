@@ -7,7 +7,7 @@ import { useCart } from '@/hooks';
 import { CartItemCard } from './cart-item-card';
 import { CartEmpty } from './cart-empty';
 import { Button } from '@/components/ui/button';
-import { formatPrice } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { useTranslation } from '@/lib/i18n/use-translation';
 
 export function CartDrawer() {
@@ -47,7 +47,7 @@ export function CartDrawer() {
           <div className="border-t border-border p-4 space-y-2">
             <div className="flex justify-between text-sm font-bold">
               <span>{t('cart.subtotal')}</span>
-              <span className="text-primary">{formatPrice(subtotal)}</span>
+              <span className="text-primary"><Money amount={subtotal} /></span>
             </div>
             <Button fullWidth variant="outline" onClick={() => navigateTo('/cart')}>{t('cart.viewCart')}</Button>
             <Button fullWidth onClick={() => navigateTo('/checkout')}>{t('checkout.title')}</Button>

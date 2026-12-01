@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPrice } from '@/lib/utils';
+import { Money } from '@/components/ui/price';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
@@ -31,24 +31,24 @@ export function CartSummary({ subtotal, itemCount, hasPrescriptionItems, onCheck
       <div className="space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('cart.subtotal')} ({itemCount} items)</span>
-          <span className="font-medium">{formatPrice(subtotal)}</span>
+          <span className="font-medium"><Money amount={subtotal} /></span>
         </div>
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t('checkout.delivery')}</span>
           {deliveryCharge === 0 ? (
             <span className="text-success font-medium">{t('checkout.free')}</span>
           ) : (
-            <span className="font-medium">{formatPrice(deliveryCharge)}</span>
+            <span className="font-medium"><Money amount={deliveryCharge} /></span>
           )}
         </div>
         {subtotal > 0 && subtotal < FREE_DELIVERY_THRESHOLD && (
           <p className="text-xs text-muted-foreground">
-            Add {formatPrice(FREE_DELIVERY_THRESHOLD - subtotal)} more for free delivery
+            Add <Money amount={FREE_DELIVERY_THRESHOLD - subtotal} /> more for free delivery
           </p>
         )}
         <div className="flex justify-between pt-2 border-t border-border text-base font-bold">
           <span>{t('cart.total')}</span>
-          <span className="text-primary">{formatPrice(total)}</span>
+          <span className="text-primary"><Money amount={total} /></span>
         </div>
       </div>
 

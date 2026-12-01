@@ -13,12 +13,12 @@ export interface QuantityStepperProps {
 }
 
 export function QuantityStepper({ value, onChange, min = 1, max = 99, size = 'md', className }: QuantityStepperProps) {
-  const btnSize = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8';
+  const btnSize = size === 'sm' ? 'h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11' : 'h-11 w-11';
   const iconSize = size === 'sm' ? 'h-3 w-3' : 'h-4 w-4';
-  const textSize = size === 'sm' ? 'text-xs w-7' : 'text-sm w-9';
+  const textSize = size === 'sm' ? 'text-sm w-8' : 'text-sm w-10';
 
   return (
-    <div className={cn('inline-flex items-center border border-border rounded-lg', className)}>
+    <div className={cn('inline-flex items-center border border-border-strong rounded-lg bg-card', className)}>
       <button
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
@@ -27,7 +27,7 @@ export function QuantityStepper({ value, onChange, min = 1, max = 99, size = 'md
       >
         <Minus className={iconSize} />
       </button>
-      <span className={cn(textSize, 'text-center font-medium select-none')}>{value}</span>
+      <span className={cn(textSize, 'text-center font-medium select-none tabular-nums')}>{value}</span>
       <button
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}

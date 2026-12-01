@@ -9,6 +9,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Card } from '@/components/ui/card';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Skeleton, SkeletonGroup } from '@/components/ui/loading-skeleton';
 import { CheckCircle2, ShieldCheck, Lock } from 'lucide-react';
 import Link from 'next/link';
 
@@ -66,9 +67,11 @@ export function UploadPrescriptionContent() {
 
         {isLoading ? (
           <Card className="text-center" padding="lg">
-            <div className="h-10 w-10 bg-muted rounded-full mx-auto mb-3 animate-pulse" />
-            <div className="h-5 w-40 bg-muted rounded mx-auto mb-2 animate-pulse" />
-            <div className="h-4 w-56 bg-muted rounded mx-auto animate-pulse" />
+            <SkeletonGroup>
+              <Skeleton className="h-10 w-10 rounded-full mx-auto mb-3" />
+              <Skeleton className="h-5 w-40 mx-auto mb-2" />
+              <Skeleton className="h-4 w-56 mx-auto" />
+            </SkeletonGroup>
           </Card>
         ) : !isAuthenticated ? (
           <Card className="text-center" padding="lg">
