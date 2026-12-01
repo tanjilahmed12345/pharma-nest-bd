@@ -58,6 +58,14 @@ export function truncate(str: string, maxLength: number): string {
   return str.substring(0, maxLength) + '...';
 }
 
+/**
+ * Extract a user-presentable message from an unknown thrown value.
+ * Falls back to `fallback` when the value is not an Error or has an empty message.
+ */
+export function getErrorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
 export function nowISO(): string {
   return new Date().toISOString();
 }

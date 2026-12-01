@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useCurrentUser } from '@/hooks';
 import { prescriptionService } from '@/services/prescription';
 import { PrescriptionStatus } from '@/types';
@@ -15,7 +14,6 @@ import Link from 'next/link';
 
 export function UploadPrescriptionContent() {
   const { userId, isAuthenticated, isLoading } = useCurrentUser();
-  const router = useRouter();
   const [isUploading, setIsUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});

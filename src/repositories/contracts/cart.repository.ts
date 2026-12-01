@@ -1,4 +1,4 @@
-import { Cart, CartItem } from '@/types';
+import { Cart } from '@/types';
 
 export interface ICartRepository {
   getCart(userId?: string): Promise<Cart>;

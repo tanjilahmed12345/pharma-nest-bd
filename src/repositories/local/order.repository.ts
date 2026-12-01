@@ -1,7 +1,7 @@
 import { IOrderRepository } from '@/repositories/contracts';
 import { storage } from '@/lib/storage/local-storage';
 import { STORAGE_KEYS } from '@/lib/storage/storage-keys';
-import { Order, OrderStatus } from '@/types';
+import { Order } from '@/types';
 import { generateId, nowISO } from '@/lib/utils';
 import { AppError } from '@/lib/utils/app-error';
 

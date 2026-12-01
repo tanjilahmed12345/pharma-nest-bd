@@ -23,22 +23,37 @@ function SearchContent() {
   const { t } = useTranslation();
   const query = searchParams.get('q') || '';
   const [searchInput, setSearchInput] = useState(query);
-  const [results, setResults] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  // Results are tagged with the query they belong to, so loading and the visible
+  // results can be derived from the current URL instead of being set in an effect.
+  const [searched, setSearched] = useState<{ query: string; results: Product[] }>({ query: '', results: [] });
+
+  // Keep the input in sync when the URL query changes (back/forward, header search).
+  const [syncedQuery, setSyncedQuery] = useState(query);
+  if (syncedQuery !== query) {
+    setSyncedQuery(query);
+    setSearchInput(query);
+  }
 
   useEffect(() => {
-    setSearchInput(query);
-    if (!query) {
-      setResults([]);
-      return;
-    }
+    if (!query) return;
 
-    setIsLoading(true);
+    let cancelled = false;
     catalogService
       .searchProducts(query)
-      .then(setResults)
-      .finally(() => setIsLoading(false));
+      .then((found) => {
+        if (!cancelled) setSearched({ query, results: found });
+      })
+      .catch(() => {
+        if (!cancelled) setSearched({ query, results: [] });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [query]);
+
+  const isLoading = query !== '' && searched.query !== query;
+  const results = query !== '' && searched.query === query ? searched.results : [];
 
   const handleSubmit = () => {
     if (searchInput.trim()) {

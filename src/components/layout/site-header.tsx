@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Search, ShoppingCart, User, Menu, Upload, Bell } from 'lucide-react';
+import { Search, ShoppingCart, User, Menu, Bell } from 'lucide-react';
 import { Logo } from '@/components/common/logo';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { LanguageToggle } from '@/lib/i18n/language-toggle';

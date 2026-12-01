@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Order, OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
 import { orderService } from '@/services/orders';
-import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '@/lib/constants';
-import { formatPrice, formatDate } from '@/lib/utils';
+import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
+import { formatPrice } from '@/lib/utils';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTimeline } from '@/components/order/order-timeline';
 import { OrderItemList } from '@/components/order/order-item-list';
@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/loading-skeleton';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, ShoppingBag, Search, MapPin, Wallet, FileText } from 'lucide-react';
+import { CheckCircle2, ShoppingBag, Search, MapPin, Wallet } from 'lucide-react';
 
 interface OrderSuccessContentProps {
   orderNumber: string;

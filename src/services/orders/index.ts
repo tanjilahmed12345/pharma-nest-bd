@@ -20,9 +20,10 @@ export const orderService = {
   },
 
   /**
-   * Track order by order number and phone (mock: just looks up by order number).
+   * Track order by order number (mock: the phone number is not verified yet;
+   * server-side tracking will require orderNumber + phone).
    */
-  async trackOrder(orderNumber: string, _phone: string): Promise<Order> {
+  async trackOrder(orderNumber: string): Promise<Order> {
     const order = await orderRepository.getByOrderNumber(orderNumber);
     if (!order) {
       throw AppError.notFound('Order');

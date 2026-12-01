@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { Trash2 } from 'lucide-react';
 import { Product } from '@/types';
-import { Price } from '@/components/ui/price';
 import { MedicineImage } from '@/components/product/medicine-image';
 import { PrescriptionBadge } from '@/components/product/prescription-badge';
 import { QuantityStepper } from '@/components/common/quantity-stepper';

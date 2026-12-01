@@ -6,8 +6,9 @@ import { generateId, nowISO } from '@/lib/utils';
 import { AppError } from '@/lib/utils/app-error';
 
 function toPublicUser(user: User): PublicUser {
-  const { password, ...publicUser } = user;
-  return publicUser;
+  const publicUser: Partial<User> = { ...user };
+  delete publicUser.password;
+  return publicUser as PublicUser;
 }
 
 export const localAuthRepository: IAuthRepository = {

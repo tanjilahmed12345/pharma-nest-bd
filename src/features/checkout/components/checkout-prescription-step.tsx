@@ -7,7 +7,6 @@ import { PrescriptionUploader } from '@/components/prescription/prescription-upl
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2 } from 'lucide-react';
-import { nowISO } from '@/lib/utils';
 
 interface CheckoutPrescriptionStepProps {
   userId: string;

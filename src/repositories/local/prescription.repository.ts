@@ -1,7 +1,7 @@
 import { IPrescriptionRepository } from '@/repositories/contracts';
 import { storage } from '@/lib/storage/local-storage';
 import { STORAGE_KEYS } from '@/lib/storage/storage-keys';
-import { Prescription, PrescriptionStatus } from '@/types';
+import { Prescription } from '@/types';
 import { generateId, nowISO } from '@/lib/utils';
 import { AppError } from '@/lib/utils/app-error';
 

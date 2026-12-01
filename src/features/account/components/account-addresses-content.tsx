@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useCurrentUser } from '@/hooks';
 import { addressService } from '@/services/address';
 import { Address } from '@/types';
@@ -20,14 +20,14 @@ export function AccountAddressesContent() {
   const [showForm, setShowForm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const loadAddresses = async () => {
+  const loadAddresses = useCallback(async () => {
     if (!userId) return;
     const data = await addressService.getAddresses(userId);
     setAddresses(data);
     setIsLoading(false);
-  };
+  }, [userId]);
 
-  useEffect(() => { loadAddresses(); }, [userId]);
+  useEffect(() => { loadAddresses(); }, [loadAddresses]);
 
   const handleAdd = async (data: AddressFormData) => {
     if (!userId) return;

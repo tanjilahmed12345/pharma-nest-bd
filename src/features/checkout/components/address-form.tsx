@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { addressSchema, AddressFormData } from '@/lib/validators';
 import { useAddressForm } from '@/hooks/use-address-form';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 
 interface AddressFormProps {
@@ -23,7 +22,7 @@ export function AddressForm({ onSubmit, onCancel, isLoading }: AddressFormProps)
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<AddressFormData>({
@@ -44,8 +43,8 @@ export function AddressForm({ onSubmit, onCancel, isLoading }: AddressFormProps)
     },
   });
 
-  const selectedDivision = watch('division');
-  const selectedDistrict = watch('district');
+  const selectedDivision = useWatch({ control, name: 'division' });
+  const selectedDistrict = useWatch({ control, name: 'district' });
 
   const districtOptions = getDistrictsForDivision(selectedDivision);
   const upazilaOptions = getUpazilasForDistrict(selectedDistrict);

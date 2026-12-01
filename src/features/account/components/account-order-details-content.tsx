@@ -8,7 +8,7 @@ import { useCartStore } from '@/store/cart.store';
 import { useToastStore } from '@/store/toast.store';
 import { useTranslation } from '@/lib/i18n/use-translation';
 import { formatPrice, formatDate } from '@/lib/utils';
-import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '@/lib/constants';
+import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTimeline } from '@/components/order/order-timeline';
 import { OrderItemList } from '@/components/order/order-item-list';

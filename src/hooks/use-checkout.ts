@@ -6,6 +6,7 @@ import { addressService } from '@/services/address';
 import { checkoutService } from '@/services/checkout';
 import { cartService } from '@/services/cart';
 import { useCurrentUser } from './use-current-user';
+import { getErrorMessage } from '@/lib/utils';
 
 export type CheckoutStep = 'address' | 'prescription' | 'payment' | 'review';
 
@@ -195,8 +196,8 @@ export function useCheckout() {
       });
       setState((s) => ({ ...s, isPlacingOrder: false }));
       return order;
-    } catch (err: any) {
-      setState((s) => ({ ...s, isPlacingOrder: false, orderError: err.message || 'Failed to place order' }));
+    } catch (err: unknown) {
+      setState((s) => ({ ...s, isPlacingOrder: false, orderError: getErrorMessage(err, 'Failed to place order') }));
       return null;
     }
   };

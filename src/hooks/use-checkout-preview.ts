@@ -3,30 +3,33 @@
 import { useState, useEffect } from 'react';
 import { checkoutService } from '@/services/checkout';
 import { OrderPreview } from '@/types';
+import { getErrorMessage } from '@/lib/utils';
+
+interface PreviewState {
+  preview: OrderPreview | null;
+  isLoading: boolean;
+  error: string | null;
+}
 
 /**
  * Hook that computes and returns the current order preview.
  */
 export function useCheckoutPreview() {
-  const [preview, setPreview] = useState<OrderPreview | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // The effect runs once on mount, so the initial state is the loading state.
+  const [state, setState] = useState<PreviewState>({ preview: null, isLoading: true, error: null });
 
   useEffect(() => {
     let cancelled = false;
-    setIsLoading(true);
-    setError(null);
 
     checkoutService
       .getOrderPreview()
       .then((data) => {
-        if (!cancelled) setPreview(data);
+        if (!cancelled) setState({ preview: data, isLoading: false, error: null });
       })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoading(false);
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setState({ preview: null, isLoading: false, error: getErrorMessage(err, 'Failed to load order preview') });
+        }
       });
 
     return () => {
@@ -34,5 +37,5 @@ export function useCheckoutPreview() {
     };
   }, []);
 
-  return { preview, isLoading, error };
+  return state;
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useCurrentUser } from '@/hooks';
 import { orderService } from '@/services/orders';
-import { Order, OrderStatus } from '@/types';
+import { Order } from '@/types';
 import { OrderCard } from '@/components/order/order-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Tabs, Tab } from '@/components/ui/tabs';

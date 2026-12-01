@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
 
-export default function GlobalError({ error, reset }: { error: Error; reset: () => void }) {
+export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="text-center max-w-md">

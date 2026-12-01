@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Category } from '@/types';
 import { adminProductService } from '@/services/admin';
 import { AdminPageHeader } from './admin-page-header';
-import { AdminTableToolbar } from '@/components/admin/admin-table-toolbar';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

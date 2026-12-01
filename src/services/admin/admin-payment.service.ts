@@ -1,6 +1,5 @@
 import { paymentRepository, orderRepository } from '@/repositories';
 import { PaymentSubmission, PaymentStatus } from '@/types';
-import { AppError } from '@/lib/utils/app-error';
 
 export const adminPaymentService = {
   getAllPayments(): Promise<PaymentSubmission[]> {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Order, OrderStatus } from '@/types';
 import { adminOrderService } from '@/services/admin';
@@ -31,7 +31,7 @@ export function AdminOrderDetailsContent({ orderId }: { orderId: string }) {
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const o = await adminOrderService.getOrderById(orderId);
       setOrder(o);
@@ -40,9 +40,9 @@ export function AdminOrderDetailsContent({ orderId }: { orderId: string }) {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [orderId]);
 
-  useEffect(() => { load(); }, [orderId]);
+  useEffect(() => { load(); }, [load]);
 
   const handleStatusChange = async (status: string) => {
     await adminOrderService.updateOrderStatus(orderId, status as OrderStatus, `Status updated to ${ORDER_STATUS_LABELS[status] || status}`);

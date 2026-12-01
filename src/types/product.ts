@@ -1,4 +1,4 @@
-import { DosageForm, Timestamps } from './common';
+import { DosageForm } from './common';
 
 export interface Product {
   id: string;

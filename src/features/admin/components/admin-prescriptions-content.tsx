@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Prescription, PrescriptionStatus } from '@/types';
+import { Prescription } from '@/types';
 import { adminPrescriptionService } from '@/services/admin';
 import { formatDate } from '@/lib/utils';
 import { AdminPageHeader } from './admin-page-header';

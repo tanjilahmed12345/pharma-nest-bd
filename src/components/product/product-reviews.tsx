@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Review, ReviewSummary } from '@/types';
 import { reviewService } from '@/services/review';
 import { useCurrentUser } from '@/hooks';
@@ -13,7 +13,6 @@ import { Alert } from '@/components/ui/alert';
 import { SectionHeader } from '@/components/ui/section-header';
 import { BadgeCheck, MessageSquare } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
-import { cn } from '@/lib/utils';
 
 interface ProductReviewsProps {
   productId: string;
@@ -116,20 +115,25 @@ function ReviewForm({ productId, onSubmitted }: { productId: string; onSubmitted
   );
 }
 
-export function ProductReviews({ productId, productName }: ProductReviewsProps) {
-  const { isAuthenticated, userId } = useCurrentUser();
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [summary, setSummary] = useState<ReviewSummary>({ averageRating: 0, totalReviews: 0, distribution: {} });
-  const [showForm, setShowForm] = useState(false);
-
-  const loadReviews = () => {
-    setReviews(reviewService.getProductReviews(productId));
-    setSummary(reviewService.getReviewSummary(productId));
+function readReviews(productId: string): { reviews: Review[]; summary: ReviewSummary } {
+  return {
+    reviews: reviewService.getProductReviews(productId),
+    summary: reviewService.getReviewSummary(productId),
   };
+}
 
-  useEffect(() => {
-    loadReviews();
-  }, [productId]);
+export function ProductReviews(props: ProductReviewsProps) {
+  // Keyed by product so the snapshot below is re-read when the product changes.
+  return <ProductReviewsInner key={props.productId} {...props} />;
+}
+
+function ProductReviewsInner({ productId, productName }: ProductReviewsProps) {
+  const { isAuthenticated, userId } = useCurrentUser();
+  const [showForm, setShowForm] = useState(false);
+  // Reviews live in localStorage (an external store): read a snapshot on mount
+  // and again after a review is submitted.
+  const [{ reviews, summary }, setSnapshot] = useState(() => readReviews(productId));
+  const loadReviews = () => setSnapshot(readReviews(productId));
 
   const hasReviewed = userId ? reviewService.hasUserReviewed(productId, userId) : false;
 

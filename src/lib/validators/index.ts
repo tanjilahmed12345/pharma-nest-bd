@@ -97,4 +97,5 @@ export type AddressFormData = z.infer<typeof addressSchema>;
 export type PrescriptionUploadFormData = z.infer<typeof prescriptionUploadSchema>;
 export type WalletPaymentFormData = z.infer<typeof walletPaymentSchema>;
 export type ProductFormData = z.infer<typeof productSchema>;
+export type ProductFormInput = z.input<typeof productSchema>;
 export type CategoryFormData = z.infer<typeof categorySchema>;

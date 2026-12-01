@@ -8,7 +8,6 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { AddressForm } from './address-form';
 import { AddressFormData } from '@/lib/validators';
-import { nowISO } from '@/lib/utils';
 
 interface CheckoutAddressStepProps {
   userId: string;

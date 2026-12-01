@@ -1,4 +1,4 @@
-import { UserRole, Timestamps } from './common';
+import { UserRole } from './common';
 
 export interface User {
   id: string;

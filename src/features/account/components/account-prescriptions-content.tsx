@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/hooks';
 import { prescriptionService } from '@/services/prescription';
@@ -19,14 +19,14 @@ export function AccountPrescriptionsContent() {
   const [refillingId, setRefillingId] = useState<string | null>(null);
   const [refillSuccess, setRefillSuccess] = useState(false);
 
-  const loadPrescriptions = () => {
+  const loadPrescriptions = useCallback(() => {
     if (!userId) return;
     prescriptionService.getPrescriptions(userId).then(setPrescriptions).finally(() => setIsLoading(false));
-  };
+  }, [userId]);
 
   useEffect(() => {
     loadPrescriptions();
-  }, [userId]);
+  }, [loadPrescriptions]);
 
   const handleRefill = async (prescriptionId: string) => {
     setRefillingId(prescriptionId);

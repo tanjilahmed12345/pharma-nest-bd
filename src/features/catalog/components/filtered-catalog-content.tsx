@@ -39,7 +39,8 @@ function FilteredContent({ title, subtitle, breadcrumbs, baseFilters, alert }: F
   const page = Number(searchParams.get('page')) || 1;
 
   // Stabilize baseFilters reference to prevent unnecessary re-renders
-  const stableFilters = useMemo(() => baseFilters, [JSON.stringify(baseFilters)]);
+  const filtersKey = JSON.stringify(baseFilters);
+  const stableFilters = useMemo(() => JSON.parse(filtersKey) as Partial<Filters>, [filtersKey]);
 
   const loadData = useCallback(async () => {
     if (!isDataReady) return;

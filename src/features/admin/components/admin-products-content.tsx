@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Product, Category } from '@/types';
 import { adminProductService } from '@/services/admin';
@@ -21,17 +21,25 @@ export function AdminProductsContent() {
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
-  const load = async () => {
-    const [prodRes, cats] = await Promise.all([
+  // Bumping `version` re-runs the load effect (used after every mutation).
+  const [version, setVersion] = useState(0);
+  const load = useCallback(() => setVersion((v) => v + 1), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
       adminProductService.getProducts({ pageSize: 200 }),
       adminProductService.getCategories(),
-    ]);
-    setProducts(prodRes.data);
-    setCategories(cats);
-    setIsLoading(false);
-  };
-
-  useEffect(() => { load(); }, []);
+    ]).then(([prodRes, cats]) => {
+      if (cancelled) return;
+      setProducts(prodRes.data);
+      setCategories(cats);
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
 
   const getCategoryName = (id: string) => categories.find((c) => c.id === id)?.name || '-';
 

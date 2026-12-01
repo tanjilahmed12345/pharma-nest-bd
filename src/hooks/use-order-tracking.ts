@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { orderService } from '@/services/orders';
 import { Order } from '@/types';
+import { getErrorMessage } from '@/lib/utils';
 
 /**
  * Hook for public order tracking by order number + phone.
@@ -12,16 +13,16 @@ export function useOrderTracking() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const trackOrder = useCallback(async (orderNumber: string, phone: string) => {
+  const trackOrder = useCallback(async (orderNumber: string) => {
     setIsLoading(true);
     setError(null);
     setOrder(null);
 
     try {
-      const result = await orderService.trackOrder(orderNumber, phone);
+      const result = await orderService.trackOrder(orderNumber);
       setOrder(result);
-    } catch (err: any) {
-      setError(err.message || 'Order not found');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Order not found'));
     } finally {
       setIsLoading(false);
     }

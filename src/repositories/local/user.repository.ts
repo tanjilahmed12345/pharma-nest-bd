@@ -6,8 +6,9 @@ import { nowISO } from '@/lib/utils';
 import { AppError } from '@/lib/utils/app-error';
 
 function toPublic(user: User): PublicUser {
-  const { password, ...rest } = user;
-  return rest;
+  const rest: Partial<User> = { ...user };
+  delete rest.password;
+  return rest as PublicUser;
 }
 
 export const localUserRepository: IUserRepository = {

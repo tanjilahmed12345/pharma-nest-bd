@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useCartStore } from '@/store/cart.store';
 import { cartService, CartItemWithProduct } from '@/services/cart';
-import { Product } from '@/types';
 
 /**
  * Hook for cart operations with resolved product data.

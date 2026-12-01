@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, useCallback, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { Product, Category, PaginatedResponse } from '@/types';
 import { catalogService } from '@/services/catalog';
 import { useCartStore } from '@/store/cart.store';
@@ -17,7 +16,6 @@ import { ProductSort } from '@/components/product/product-sort';
 import { ProductSearchBar } from '@/components/product/product-search-bar';
 import { Pagination } from '@/components/ui/pagination';
 import { ProductGridSkeleton } from '@/components/ui/loading-skeleton';
-import { Button } from '@/components/ui/button';
 import { SlidersHorizontal, X } from 'lucide-react';
 
 function ShopContent() {

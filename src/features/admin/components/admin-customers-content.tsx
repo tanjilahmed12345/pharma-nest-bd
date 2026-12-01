@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { PublicUser, Order } from '@/types';
+import { PublicUser } from '@/types';
 import { userService } from '@/services/user';
 import { orderService } from '@/services/orders';
 import { formatDate, formatPrice } from '@/lib/utils';

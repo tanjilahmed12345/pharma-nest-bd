@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Order, OrderStatus } from '@/types';
+import { Order } from '@/types';
 import { adminOrderService } from '@/services/admin';
 import { formatPrice, formatDate } from '@/lib/utils';
-import { ORDER_STATUS_LABELS, PAYMENT_STATUS_LABELS } from '@/lib/constants';
+import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
 import { AdminPageHeader } from './admin-page-header';
 import { AdminTableToolbar } from '@/components/admin/admin-table-toolbar';
 import { Tabs, Tab } from '@/components/ui/tabs';

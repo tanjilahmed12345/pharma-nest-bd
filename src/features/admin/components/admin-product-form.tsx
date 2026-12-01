@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { productSchema, ProductFormData } from '@/lib/validators';
-import { Product, Category, DosageForm } from '@/types';
+import { productSchema, ProductFormData, ProductFormInput } from '@/lib/validators';
+import { Category, DosageForm } from '@/types';
 import { adminProductService } from '@/services/admin';
-import { slugify, nowISO } from '@/lib/utils';
+import { slugify, getErrorMessage } from '@/lib/utils';
 import { AdminPageHeader } from './admin-page-header';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -37,9 +37,10 @@ export function AdminProductForm({ productId }: AdminProductFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
 
-  // Cast needed: z.coerce.number() infers as `unknown` which conflicts with react-hook-form resolver types
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<ProductFormData>({
-    resolver: zodResolver(productSchema) as any,
+  // z.coerce.number() makes the schema's input type differ from its output type,
+  // so useForm is typed with <input, context, output>.
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<ProductFormInput, unknown, ProductFormData>({
+    resolver: zodResolver(productSchema),
     defaultValues: {
       isPrescriptionRequired: false,
       isFeatured: false,
@@ -125,11 +126,11 @@ export function AdminProductForm({ productId }: AdminProductFormProps) {
       if (isEdit && productId) {
         await adminProductService.updateProduct(productId, productData);
       } else {
-        await adminProductService.createProduct(productData as any);
+        await adminProductService.createProduct(productData);
       }
       router.push('/admin/products');
-    } catch (err: any) {
-      setError(err.message || 'Failed to save product');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to save product'));
     } finally {
       setIsSaving(false);
     }

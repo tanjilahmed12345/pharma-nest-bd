@@ -15,7 +15,7 @@
 
 A production-ready pharmacy e-commerce platform with **prescription validation**, **mobile wallet payments** (bKash, Nagad, Rocket), **Bangla language support**, and a complete **admin dashboard** — purpose-built for the Bangladesh market.
 
-[Live Demo](#) &nbsp;&middot;&nbsp; [API Docs](API.md) &nbsp;&middot;&nbsp; [Report Bug](../../issues)
+[Live Demo](https://pharma-nest-bd.vercel.app) &nbsp;&middot;&nbsp; [API Docs](API.md) &nbsp;&middot;&nbsp; [Report Bug](../../issues)
 
 </div>
 
@@ -97,7 +97,18 @@ Most e-commerce templates are generic. PharmaNest BD solves **real problems spec
 
 ---
 
-## Architecture
+## Architecture / demo mode
+
+**Read this first.** The public demo is a front-end showcase, and most of its data runs in your browser:
+
+- **Real backend today:** authentication only (register, login, session cookie) uses the Next.js API routes and PostgreSQL.
+- **Browser-only today:** the catalog, cart, wishlist, addresses, orders, prescriptions, payments and the admin dashboard read and write `localStorage`, seeded on first load from `src/lib/mock`. Orders, stock changes and admin actions therefore exist only in the browser that made them.
+- **API is being wired:** the 40 Prisma-backed routes under `src/app/api` and the database schema exist, but the UI does not call them yet. They are being hardened and connected one area at a time, starting with the catalog. Until then, treat [API.md](API.md) as the intended contract.
+- **Code layout:** the UI talks to `src/services`, which call `src/repositories`. Each repository has a `local` (browser) implementation and, for auth, an `api` one; moving an area onto the API means swapping its repository.
+
+The work queue is in `docs/tasks.md`.
+
+### Data model
 
 ```
 ┌──────────────┐       ┌──────────────┐       ┌───────────────────┐
@@ -119,7 +130,7 @@ Most e-commerce templates are generic. PharmaNest BD solves **real problems spec
                                               └───────────────────┘
 ```
 
-> 11 models, 4 enums &mdash; see [`prisma/schema.prisma`](prisma/schema.prisma) for full details
+> 12 models, 5 enums &mdash; see [`prisma/schema.prisma`](prisma/schema.prisma) for full details
 
 ```
 pharma-nest-bd/
@@ -173,23 +184,31 @@ npm install
 
 # 2. Configure environment
 cp .env.example .env
-# Edit .env with your DATABASE_URL and JWT_SECRET
+# Edit .env: set DATABASE_URL and a JWT_SECRET of 32+ characters
 
-# 3. Set up database
+# 3. Set up the database (needed for auth; run against a local/dev database only)
 npm run db:migrate
-npm run db:seed          # Optional: load sample data
+npm run db:seed          # Optional: creates the demo users and store settings
 
 # 4. Start developing
 npm run dev              # Visit http://localhost:3000
 ```
 
+`DATABASE_URL` is required by the API routes (`src/lib/db.ts` throws when it is missing), and `next build` needs both variables set (dummy values are fine for a build). The catalog and shop data come from the browser seed, not from the database.
+
 <details>
 <summary><b>Environment variables</b></summary>
 
-```env
-DATABASE_URL="postgresql://user:password@localhost:5432/pharmanest"
-JWT_SECRET="your-secret-key"
-```
+See [`.env.example`](.env.example) for placeholders.
+
+| Variable | Required | Notes |
+|:---------|:---------|:------|
+| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `JWT_SECRET` | yes | 32+ random characters (`openssl rand -base64 48`) |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | for seeding | Admin account created by `db:seed`; read by the seed script once task P02 lands |
+| `NEXT_PUBLIC_API_URL` | no | Only used by the unused API client placeholder; defaults to `/api` |
+
+Never commit `.env`.
 
 </details>
 
@@ -198,10 +217,13 @@ JWT_SECRET="your-secret-key"
 
 | Command | Description |
 |:--------|:------------|
-| `npm run dev` | Start dev server (Turbopack) |
+| `npm run dev` | Start dev server |
 | `npm run build` | Production build |
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Type-check with `tsc --noEmit` |
+| `npm test` | Run all tests once (Vitest: `node` and `dom` projects) |
+| `npm run test:watch` | Run tests in watch mode |
 | `npm run db:migrate` | Run Prisma migrations |
 | `npm run db:seed` | Seed sample data |
 | `npm run db:reset` | Reset DB (drop + migrate + seed) |
@@ -210,11 +232,24 @@ JWT_SECRET="your-secret-key"
 
 ---
 
+## Testing
+
+```bash
+npm test                          # everything, once
+npx vitest run --project node     # pure modules only (*.test.ts)
+npx vitest run --project dom      # component tests in happy-dom (*.dom.test.tsx)
+npm run typecheck && npm run lint
+```
+
+Tests live next to the code. Current coverage is the checkout service, validators, utils and constants, and EN/BN translation parity, plus a DOM smoke test. API-route and end-to-end tests are not set up yet.
+
+---
+
 ## Deployment
 
 1. Push to GitHub
 2. Import on [vercel.com](https://vercel.com)
-3. Add `DATABASE_URL` and `JWT_SECRET` to environment variables
+3. Add `DATABASE_URL` and `JWT_SECRET` to environment variables (see `.env.example`)
 4. Deploy &mdash; `prisma generate` runs automatically
 
 ---
