@@ -851,6 +851,14 @@ const translations = {
   'categoryDesc.sexualWellness': { en: 'Sexual health and wellness products', bn: 'যৌন স্বাস্থ্য ও সুস্থতার পণ্য' },
   'categoryDesc.ayurvedicHerbal': { en: 'Traditional ayurvedic and herbal medicines', bn: 'ঐতিহ্যবাহী আয়ুর্বেদিক ও হার্বাল ওষুধ' },
   'categoryDesc.firstAid': { en: 'First aid supplies and antiseptics', bn: 'প্রাথমিক চিকিৎসার সামগ্রী ও অ্যান্টিসেপটিক' },
+  // Footer
+  'footer.licencePending': { en: 'DGDA Licence No: pending', bn: 'ডিজিডিএ লাইসেন্স নং: অপেক্ষমাণ' },
+  'footer.licenceNote': { en: 'Placeholder: the real licence number will be shown here.', bn: 'এখানে প্রকৃত লাইসেন্স নম্বর দেখানো হবে।' },
+  'footer.pharmacistVerified': { en: 'Pharmacist verified', bn: 'ফার্মাসিস্ট কর্তৃক যাচাইকৃত' },
+  'footer.pharmacistNote': { en: 'Prescription medicines are reviewed before dispatch.', bn: 'প্রেসক্রিপশনের ওষুধ পাঠানোর আগে যাচাই করা হয়।' },
+  'footer.genuineMedicines': { en: 'Genuine medicines', bn: 'আসল ওষুধ' },
+  'footer.genuineNote': { en: 'Sourced from licensed distributors only.', bn: 'শুধু লাইসেন্সপ্রাপ্ত বিতরকদের কাছ থেকে সংগৃহীত।' },
+  'footer.address': { en: 'House 42, Road 27, Dhanmondi, Dhaka-1209', bn: 'বাড়ি ৪২, রোড ২৭, ধানমন্ডি, ঢাকা-১২০৯' },
   // P12 end
 } as const;
 

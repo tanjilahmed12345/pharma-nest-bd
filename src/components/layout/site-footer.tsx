@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { Phone, Mail, MapPin, ShieldCheck, BadgeCheck, Stethoscope } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
 import { Logo } from '@/components/common/logo';
-import { DGDA_LICENCE_PLACEHOLDER, PAYMENT_METHODS } from '@/lib/site';
+import { PAYMENT_METHODS } from '@/lib/site';
 
 const linkClass =
   'inline-block py-1.5 text-sm text-footer-text hover:text-white hover:underline underline-offset-4 transition-colors';
 const headingClass = 'text-white font-semibold text-sm mb-3 uppercase tracking-wider';
 
 export function SiteFooter() {
-  const { t } = useTranslation();
+  const { t, n } = useTranslation();
 
   const shopLinks = [
     { href: '/shop', label: t('nav.allMedicines') },
@@ -43,23 +43,23 @@ export function SiteFooter() {
           <div className="flex items-start gap-3">
             <ShieldCheck className="h-6 w-6 shrink-0 text-primary-light" aria-hidden="true" />
             <div className="text-sm">
-              <p className="font-semibold text-white">{DGDA_LICENCE_PLACEHOLDER}</p>
+              <p className="font-semibold text-white">{t('footer.licencePending')}</p>
               {/* Clearly marked placeholder until the owner supplies the real licence number. */}
-              <p className="text-xs text-footer-text">Placeholder: the real licence number will be shown here.</p>
+              <p className="text-xs text-footer-text">{t('footer.licenceNote')}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <Stethoscope className="h-6 w-6 shrink-0 text-primary-light" aria-hidden="true" />
             <div className="text-sm">
-              <p className="font-semibold text-white">Pharmacist verified</p>
-              <p className="text-xs text-footer-text">Prescription medicines are reviewed before dispatch.</p>
+              <p className="font-semibold text-white">{t('footer.pharmacistVerified')}</p>
+              <p className="text-xs text-footer-text">{t('footer.pharmacistNote')}</p>
             </div>
           </div>
           <div className="flex items-start gap-3">
             <BadgeCheck className="h-6 w-6 shrink-0 text-primary-light" aria-hidden="true" />
             <div className="text-sm">
-              <p className="font-semibold text-white">Genuine medicines</p>
-              <p className="text-xs text-footer-text">Sourced from licensed distributors only.</p>
+              <p className="font-semibold text-white">{t('footer.genuineMedicines')}</p>
+              <p className="text-xs text-footer-text">{t('footer.genuineNote')}</p>
             </div>
           </div>
         </div>
@@ -81,7 +81,7 @@ export function SiteFooter() {
               </a>
               <p className="flex items-start gap-2.5 py-1.5 text-sm">
                 <MapPin className="h-4 w-4 text-primary-light shrink-0 mt-0.5" aria-hidden="true" />
-                House 42, Road 27, Dhanmondi, Dhaka-1209
+                {t('footer.address')}
               </p>
             </address>
           </div>
@@ -137,7 +137,7 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="container-custom py-4">
           <p className="text-xs">
-            &copy; {new Date().getFullYear()} PharmaNest BD. {t('footer.rights')}
+            &copy; {n(new Date().getFullYear())} PharmaNest BD. {t('footer.rights')}
           </p>
           <p className="mt-3 text-xs leading-relaxed text-footer-text/90 max-w-4xl">{t('footer.disclaimer')}</p>
         </div>
