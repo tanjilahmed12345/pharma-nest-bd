@@ -138,6 +138,8 @@ export function CheckoutPageContent() {
               onNoteChange={checkout.setNote}
               onBack={checkout.goBack}
               onPlaceOrder={checkout.placeOrder}
+              onCouponApply={checkout.setCouponCode}
+              onCouponRemove={() => checkout.setCouponCode('')}
               isPlacingOrder={checkout.isPlacingOrder}
               orderError={checkout.orderError}
             />
@@ -147,7 +149,12 @@ export function CheckoutPageContent() {
         {/* Sidebar summary */}
         <div className="hidden md:block">
           <div className="sticky top-24">
-            <CheckoutSummary preview={checkout.preview} showCouponInput />
+            <CheckoutSummary
+              preview={checkout.preview}
+              showCouponInput
+              onCouponApply={checkout.setCouponCode}
+              onCouponRemove={() => checkout.setCouponCode('')}
+            />
           </div>
         </div>
       </div>

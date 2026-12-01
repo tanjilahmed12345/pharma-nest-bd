@@ -21,6 +21,8 @@ interface CheckoutReviewStepProps {
   onNoteChange: (value: string) => void;
   onBack: () => void;
   onPlaceOrder: () => Promise<Order | null>;
+  onCouponApply: (code: string) => void;
+  onCouponRemove: () => void;
   isPlacingOrder: boolean;
   orderError: string | null;
 }
@@ -41,6 +43,8 @@ export function CheckoutReviewStep({
   onNoteChange,
   onBack,
   onPlaceOrder,
+  onCouponApply,
+  onCouponRemove,
   isPlacingOrder,
   orderError,
 }: CheckoutReviewStepProps) {
@@ -98,7 +102,7 @@ export function CheckoutReviewStep({
       />
 
       {/* Summary */}
-      <CheckoutSummary preview={preview} showCouponInput />
+      <CheckoutSummary preview={preview} showCouponInput onCouponApply={onCouponApply} onCouponRemove={onCouponRemove} />
 
       {/* Disclaimers */}
       <Alert variant="info">

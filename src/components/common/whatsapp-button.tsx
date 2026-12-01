@@ -3,7 +3,7 @@
 import { MessageCircle } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
 
-const WHATSAPP_NUMBER = '8809638123456';
+export const WHATSAPP_NUMBER = '8809638123456';
 const DEFAULT_MESSAGE = 'Hi PharmaNest BD, I need help with my medicine order.';
 
 export function WhatsAppButton() {

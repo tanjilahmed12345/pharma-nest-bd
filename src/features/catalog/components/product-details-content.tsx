@@ -16,6 +16,8 @@ import { ProductInfo } from '@/components/product/product-info';
 import { ProductSpecs } from '@/components/product/product-specs';
 import { ProductReviews } from '@/components/product/product-reviews';
 import { RelatedProducts } from '@/components/product/related-products';
+import { GenericAlternatives } from '@/components/product/generic-alternatives';
+import { selectGenericAlternatives, type GenericAlternative } from '@/lib/alternatives';
 import { Alert } from '@/components/ui/alert';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
@@ -30,6 +32,7 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
+  const [alternatives, setAlternatives] = useState<GenericAlternative[]>([]);
   const [isWished, setIsWished] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -45,14 +48,16 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
         }
         setProduct(prod);
 
-        const [allCats, rel] = await Promise.all([
+        const [allCats, rel, sameGeneric] = await Promise.all([
           catalogService.getCategories(),
           catalogService.getRelatedProducts(prod.id, 6),
+          catalogService.searchProducts(prod.genericName.trim()),
         ]);
 
         const productCat = allCats.find((c) => c.id === prod.categoryId) || null;
         setCategory(productCat);
         setRelated(rel);
+        setAlternatives(selectGenericAlternatives(prod, sameGeneric));
 
         // Check wishlist
         if (userId) {
@@ -137,6 +142,13 @@ export function ProductDetailsContent({ slug }: { slug: string }) {
       <div className="mt-10">
         <ProductSpecs product={product} />
       </div>
+
+      {/* Same generic, other brands */}
+      {alternatives.length > 0 && (
+        <div className="mt-10">
+          <GenericAlternatives genericName={product.genericName} alternatives={alternatives} />
+        </div>
+      )}
 
       {/* Reviews */}
       <div className="mt-10">

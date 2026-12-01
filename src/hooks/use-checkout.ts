@@ -5,7 +5,10 @@ import { Address, PaymentMethod, OrderPreview, Order } from '@/types';
 import { addressService } from '@/services/address';
 import { checkoutService } from '@/services/checkout';
 import { cartService } from '@/services/cart';
+import { useCartStore } from '@/store/cart.store';
 import { useCurrentUser } from './use-current-user';
+import { useDeliveryDistrict } from './use-delivery-district';
+import { withTotals } from '@/lib/order-preview';
 import { getErrorMessage } from '@/lib/utils';
 
 export type CheckoutStep = 'address' | 'prescription' | 'payment' | 'review';
@@ -29,6 +32,7 @@ interface CheckoutState {
 
 export function useCheckout() {
   const { userId, isAuthenticated, isLoading: isAuthLoading } = useCurrentUser();
+  const { district: chosenDistrict } = useDeliveryDistrict();
 
   const [state, setState] = useState<CheckoutState>({
     currentStep: 'address',
@@ -53,7 +57,11 @@ export function useCheckout() {
     async function load() {
       try {
         const preview = await cartService.computeOrderPreview();
-        if (!cancelled) setState((s) => ({ ...s, preview, isLoadingPreview: false }));
+        if (!cancelled) {
+          // The coupon applied in the cart carries into checkout (one coupon, saved on the cart).
+          const cartCoupon = useCartStore.getState().cart.couponCode ?? '';
+          setState((s) => ({ ...s, preview, couponCode: s.couponCode || cartCoupon, isLoadingPreview: false }));
+        }
       } catch {
         if (!cancelled) setState((s) => ({ ...s, isLoadingPreview: false }));
       }
@@ -156,7 +164,23 @@ export function useCheckout() {
     setState((s) => ({ ...s, note: value }));
   }, []);
 
+  /** Apply or clear a coupon; kept in sync with the cart so cart and checkout agree. */
+  const setCouponCode = useCallback((code: string) => {
+    const normalized = code.trim().toUpperCase();
+    setState((s) => ({ ...s, couponCode: normalized }));
+    cartService.setCoupon(normalized || undefined);
+  }, []);
+
   const selectedAddress = state.addresses.find((a) => a.id === state.selectedAddressId) || null;
+
+  // Money fields are always derived through the shared computeTotals (the same one the
+  // server uses). Delivery is priced for the selected address, falling back to the
+  // district chosen on the PDP/cart until an address exists.
+  const district = selectedAddress?.district ?? chosenDistrict;
+  const preview = useMemo(
+    () => (state.preview ? withTotals(state.preview, { couponCode: state.couponCode, district }) : null),
+    [state.preview, state.couponCode, district],
+  );
 
   const canProceed = useMemo(() => {
     switch (state.currentStep) {
@@ -179,7 +203,7 @@ export function useCheckout() {
 
   // Not wrapped in useCallback — depends on entire state, so caching provides no benefit
   const placeOrder = async (): Promise<Order | null> => {
-    if (!userId || !state.preview || !selectedAddress) return null;
+    if (!userId || !state.preview || !preview || !selectedAddress) return null;
 
     setState((s) => ({ ...s, isPlacingOrder: true, orderError: null }));
     try {
@@ -189,7 +213,8 @@ export function useCheckout() {
         shippingAddress: selectedAddress,
         paymentMethod: state.paymentMethod!,
         prescriptionId: state.prescriptionId || undefined,
-        couponCode: state.couponCode || undefined,
+        // A coupon that no longer qualifies (e.g. the cart dropped below its minimum) is not sent.
+        couponCode: preview.coupon?.valid ? preview.coupon.code : undefined,
         note: state.note || undefined,
         senderNumber: state.senderNumber || undefined,
         transactionId: state.transactionId || undefined,
@@ -204,6 +229,7 @@ export function useCheckout() {
 
   return {
     ...state,
+    preview,
     selectedAddress,
     steps,
     currentStepIndex,
@@ -221,6 +247,7 @@ export function useCheckout() {
     setSenderNumber,
     setTransactionId,
     setNote,
+    setCouponCode,
     placeOrder,
   };
 }

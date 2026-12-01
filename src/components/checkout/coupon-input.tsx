@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 export interface CouponInputProps {
   subtotal: number;
   appliedCoupon: { code: string; discount: number } | null;
-  onApply: (code: string, discount: number) => void;
+  onApply: (code: string) => void;
   onRemove: () => void;
 }
 
@@ -25,7 +25,7 @@ export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: Coup
 
     const result = checkoutService.validateCoupon(code.trim(), subtotal);
     if (result.valid) {
-      onApply(code.trim().toUpperCase(), result.discountAmount);
+      onApply(code.trim().toUpperCase());
       setCode('');
     } else {
       setError(result.message);
@@ -43,7 +43,7 @@ export function CouponInput({ subtotal, appliedCoupon, onApply, onRemove }: Coup
             <span className="text-xs text-muted-foreground ml-1.5">-৳{appliedCoupon.discount} off</span>
           </div>
         </div>
-        <button onClick={onRemove} className="p-1 hover:bg-success/10 rounded transition-colors">
+        <button onClick={onRemove} aria-label="Remove coupon" className="p-1 hover:bg-success/10 rounded transition-colors">
           <X className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </div>

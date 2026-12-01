@@ -1,33 +1,85 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/hooks';
 import { useCurrentUser } from '@/hooks';
+import { useDeliveryDistrict } from '@/hooks/use-delivery-district';
 import { checkoutService } from '@/services/checkout';
+import { computeTotals, normalizeCouponCode } from '@/lib/pricing';
+import { buildCartWhatsAppMessage, buildWhatsAppUrl } from '@/lib/whatsapp';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { WHATSAPP_NUMBER } from '@/components/common/whatsapp-button';
+import { DeliveryChip } from '@/components/delivery/delivery-chip';
+import { RxBanner } from '@/components/product/rx-banner';
 import { CartItemCard } from '@/components/cart/cart-item-card';
 import { CartSummary } from '@/components/cart/cart-summary';
 import { CartEmpty } from '@/components/cart/cart-empty';
-import { PrescriptionAlert } from '@/components/prescription/prescription-alert';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/loading-skeleton';
-import { Tag } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Tag, X } from 'lucide-react';
 
 export function CartPageContent() {
-  const { cartItems, itemCount, subtotal, hasPrescriptionItems, isLoading, removeItem, updateQuantity } = useCart();
+  const { cart, cartItems, itemCount, subtotal, hasPrescriptionItems, isLoading, removeItem, updateQuantity, setCoupon } = useCart();
   const { isAuthenticated } = useCurrentUser();
+  const { district } = useDeliveryDistrict();
+  const { t } = useTranslation();
   const [couponInput, setCouponInput] = useState('');
-  const [couponMessage, setCouponMessage] = useState<{ valid: boolean; message: string } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  // Same computeTotals the checkout and the server use; the coupon is saved on the cart
+  // so it carries through to checkout.
+  const totals = useMemo(
+    () =>
+      computeTotals({
+        lines: cartItems.map((ci) => ({
+          price: ci.product.price,
+          discountPrice: ci.product.discountPrice,
+          quantity: ci.quantity,
+        })),
+        couponCode: cart.couponCode,
+        district,
+      }),
+    [cartItems, cart.couponCode, district],
+  );
 
   const handleApplyCoupon = () => {
     if (!couponInput.trim()) return;
     const result = checkoutService.validateCoupon(couponInput.trim(), subtotal);
-    setCouponMessage({ valid: result.valid, message: result.message });
+    if (result.valid) {
+      setCoupon(normalizeCouponCode(couponInput));
+      setCouponInput('');
+      setCouponError(null);
+    } else {
+      setCouponError(result.message);
+    }
   };
+
+  const handleRemoveCoupon = () => {
+    setCoupon(undefined);
+    setCouponError(null);
+  };
+
+  const whatsappUrl = buildWhatsAppUrl(
+    WHATSAPP_NUMBER,
+    buildCartWhatsAppMessage({
+      lines: cartItems.map((ci) => ({
+        name: ci.product.name,
+        strength: ci.product.strength,
+        quantity: ci.quantity,
+        unitPrice: ci.product.discountPrice && ci.product.discountPrice < ci.product.price ? ci.product.discountPrice : ci.product.price,
+      })),
+      total: totals.total,
+      deliveryCharge: totals.deliveryCharge,
+      district,
+      couponCode: totals.coupon?.valid ? totals.coupon.code : null,
+      hasPrescriptionItems,
+    }),
+  );
 
   if (isLoading) {
     return (
@@ -61,11 +113,9 @@ export function CartPageContent() {
 
       <h1 className="text-2xl font-bold mb-6">Shopping Cart ({itemCount} items)</h1>
 
-      {hasPrescriptionItems && (
-        <div className="mb-4">
-          <PrescriptionAlert />
-        </div>
-      )}
+      {hasPrescriptionItems && <RxBanner context="cart" className="mb-4" />}
+
+      <DeliveryChip className="mb-4" />
 
       <div className="grid md:grid-cols-3 gap-6">
         {/* Cart items */}
@@ -99,31 +149,49 @@ export function CartPageContent() {
                 <Tag className="h-4 w-4 text-primary" />
                 Coupon Code
               </h3>
-              <div className="flex gap-2">
-                <Input
-                  value={couponInput}
-                  onChange={(e) => setCouponInput(e.target.value)}
-                  placeholder="Enter coupon"
-                  className="flex-1"
-                />
-                <Button variant="outline" size="md" onClick={handleApplyCoupon}>
-                  Apply
-                </Button>
-              </div>
-              {couponMessage && (
-                <p className={`text-xs mt-2 ${couponMessage.valid ? 'text-success' : 'text-danger'}`}>
-                  {couponMessage.message}
-                </p>
+              {cart.couponCode ? (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/10 px-3 py-2">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-success">
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      {cart.couponCode}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRemoveCoupon}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted"
+                      aria-label="Remove coupon"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className={`text-xs ${totals.coupon?.valid ? 'text-success' : 'text-danger'}`}>
+                    {totals.coupon?.message}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex gap-2">
+                    <Input
+                      value={couponInput}
+                      onChange={(e) => { setCouponInput(e.target.value); setCouponError(null); }}
+                      onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCoupon(); }}
+                      placeholder="Enter coupon"
+                      aria-label="Coupon code"
+                      className="flex-1"
+                    />
+                    <Button variant="outline" size="md" onClick={handleApplyCoupon}>
+                      Apply
+                    </Button>
+                  </div>
+                  {couponError && <p className="text-xs mt-2 text-danger">{couponError}</p>}
+                </>
               )}
             </Card>
 
             {/* Summary */}
             <Card>
-              <CartSummary
-                subtotal={subtotal}
-                itemCount={itemCount}
-                hasPrescriptionItems={hasPrescriptionItems}
-              />
+              <CartSummary totals={totals} itemCount={itemCount} />
 
               <div className="mt-4">
                 {isAuthenticated ? (
@@ -141,6 +209,16 @@ export function CartPageContent() {
                   </div>
                 )}
               </div>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border-strong bg-card text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                <MessageCircle className="h-4 w-4 text-success" aria-hidden="true" />
+                {t('cart.whatsapp')}
+              </a>
             </Card>
           </div>
         </div>

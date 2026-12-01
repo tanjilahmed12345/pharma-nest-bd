@@ -38,6 +38,9 @@ export const STORAGE_KEYS = {
   // Seed version
   SEED_VERSION: 'pharma_seed_version',
 
+  // Delivery
+  DELIVERY_DISTRICT: 'pharma_delivery_district',
+
   // UI
   RECENTLY_VIEWED: 'pharma_recently_viewed',
 } as const;

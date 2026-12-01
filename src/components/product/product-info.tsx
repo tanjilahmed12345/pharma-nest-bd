@@ -3,8 +3,13 @@
 import { Product } from '@/types';
 import { Price } from '@/components/ui/price';
 import { Badge } from '@/components/ui/badge';
-import { Alert } from '@/components/ui/alert';
 import { PrescriptionBadge } from './prescription-badge';
+import { RxBanner } from './rx-banner';
+import { PackSelector, PerUnitPrice } from './pack-selector';
+import { DeliveryChip } from '@/components/delivery/delivery-chip';
+import { effectiveUnitPrice } from '@/lib/pricing';
+import { cartQuantityFor, getPackOptions, maxStepsFor, type PackOptionId } from '@/lib/pack-size';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import { StockBadge } from './stock-badge';
 import { QuantityStepper } from '@/components/common/quantity-stepper';
 import { Button } from '@/components/ui/button';
@@ -19,8 +24,24 @@ export interface ProductInfoProps {
 }
 
 export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }: ProductInfoProps) {
-  const [qty, setQty] = useState(1);
+  const { t } = useTranslation();
+  const [steps, setSteps] = useState(1);
+  const [packId, setPackId] = useState<PackOptionId>('strip');
   const isOutOfStock = product.stockQty <= 0;
+
+  // Strip/box options exist only for strip-type products (see lib/pack-size). The cart keeps
+  // one line per product with quantity in strips, so a box simply adds N strips.
+  const packOptions = getPackOptions(product.packSize);
+  const option = packOptions?.find((o) => o.id === packId) ?? { id: 'strip' as const, multiplier: 1, units: 1 };
+  const maxSteps = Math.max(1, maxStepsFor(option, product.stockQty));
+  const cartQty = cartQuantityFor(option, steps);
+  const packPrice = effectiveUnitPrice(product.price, product.discountPrice);
+
+  const handlePackChange = (id: PackOptionId) => {
+    const next = packOptions?.find((o) => o.id === id);
+    setPackId(id);
+    if (next) setSteps((s) => Math.min(s, Math.max(1, maxStepsFor(next, product.stockQty))));
+  };
 
   return (
     <div className="space-y-4">
@@ -44,17 +65,31 @@ export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }
       </p>
 
       {/* Price */}
-      <Price price={product.price} discountPrice={product.discountPrice} size="lg" />
+      <div>
+        <Price price={product.price} discountPrice={product.discountPrice} size="lg" />
+        {!packOptions && <PerUnitPrice packSize={product.packSize} packPrice={packPrice} />}
+      </div>
+
+      {/* Delivery district, fee and ETA */}
+      <DeliveryChip />
+
+      {/* Strip / box */}
+      {packOptions && !isOutOfStock && (
+        <PackSelector
+          packSize={product.packSize}
+          packPrice={packPrice}
+          options={packOptions}
+          value={option.id}
+          onChange={handlePackChange}
+          stockQty={product.stockQty}
+        />
+      )}
 
       {/* Stock */}
       <StockBadge stockQty={product.stockQty} />
 
-      {/* Prescription warning */}
-      {product.isPrescriptionRequired && (
-        <Alert variant="warning" title="Prescription Required">
-          This medicine requires a valid prescription. You will need to upload one during checkout.
-        </Alert>
-      )}
+      {/* Prescription notice */}
+      {product.isPrescriptionRequired && <RxBanner context="product" />}
 
       {/* Short description */}
       {product.shortDescription && (
@@ -63,9 +98,9 @@ export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }
 
       {/* Add to cart */}
       <div className="flex items-center gap-3 pt-2">
-        <QuantityStepper value={qty} onChange={setQty} max={product.stockQty} />
+        <QuantityStepper value={steps} onChange={setSteps} max={maxSteps} />
         <Button
-          onClick={() => onAddToCart?.(product.id, qty)}
+          onClick={() => onAddToCart?.(product.id, cartQty)}
           disabled={isOutOfStock}
           className="flex-1"
         >
@@ -81,6 +116,12 @@ export function ProductInfo({ product, onAddToCart, onToggleWishlist, isWished }
           <Heart className={isWished ? 'h-4 w-4 fill-danger text-danger' : 'h-4 w-4'} />
         </Button>
       </div>
+
+      {option.multiplier > 1 && !isOutOfStock && (
+        <p className="text-xs text-muted-foreground" data-testid="cart-qty-hint">
+          {t('pack.addsQty')}: {cartQty} {t('pack.strips')}
+        </p>
+      )}
 
       {/* Strength & Pack */}
       <div className="grid grid-cols-2 gap-3 text-sm pt-2">
