@@ -21,7 +21,7 @@ export interface ProductCardProps {
 export function ProductCard({ product, onAddToCart, className }: ProductCardProps) {
   const isOutOfStock = product.stockQty <= 0;
   const reviewSummary = reviewService.getReviewSummary(product.id);
-  const { t } = useTranslation();
+  const { t, n } = useTranslation();
 
   return (
     <div className={cn('group bg-card rounded-xl border border-border overflow-hidden hover:shadow-raised shadow-card transition-shadow', className)}>
@@ -63,7 +63,7 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
           {reviewSummary.totalReviews > 0 && (
             <div className="flex items-center gap-1 mt-1">
               <StarRating rating={reviewSummary.averageRating} size="sm" />
-              <span className="text-xs text-muted-foreground">({reviewSummary.totalReviews})</span>
+              <span className="text-xs text-muted-foreground">({n(reviewSummary.totalReviews)})</span>
             </div>
           )}
         </Link>

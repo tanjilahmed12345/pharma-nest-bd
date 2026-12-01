@@ -1,8 +1,11 @@
+'use client';
+
 import { Product } from '@/types';
 import { ProductCard } from './product-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 export interface ProductGridProps {
   products: Product[];
@@ -18,12 +21,13 @@ const gridCols = {
 };
 
 export function ProductGrid({ products, onAddToCart, columns = 4, className }: ProductGridProps) {
+  const { t } = useTranslation();
   if (products.length === 0) {
     return (
       <EmptyState
         icon={<Search className="h-12 w-12" />}
-        title="No products found"
-        description="Try adjusting your filters or search query"
+        title={t('catalog.noProducts')}
+        description={t('catalog.noProductsDesc')}
       />
     );
   }

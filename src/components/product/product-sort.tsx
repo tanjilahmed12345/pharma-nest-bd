@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 export interface ProductSortProps {
   value: string;
@@ -9,15 +10,17 @@ export interface ProductSortProps {
 }
 
 const sortOptions = [
-  { label: 'Latest', value: 'latest' },
-  { label: 'Price: Low to High', value: 'price-asc' },
-  { label: 'Price: High to Low', value: 'price-desc' },
-  { label: 'Name: A-Z', value: 'name-asc' },
-];
+  { key: 'sort.latest', value: 'latest' },
+  { key: 'sort.priceAsc', value: 'price-asc' },
+  { key: 'sort.priceDesc', value: 'price-desc' },
+  { key: 'sort.nameAsc', value: 'name-asc' },
+] as const;
 
 export function ProductSort({ value, onChange, className }: ProductSortProps) {
+  const { t } = useTranslation();
   return (
     <select
+      aria-label={t('sort.label')}
       value={value || 'latest'}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
@@ -27,7 +30,7 @@ export function ProductSort({ value, onChange, className }: ProductSortProps) {
     >
       {sortOptions.map((opt) => (
         <option key={opt.value} value={opt.value}>
-          {opt.label}
+          {t(opt.key)}
         </option>
       ))}
     </select>

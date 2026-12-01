@@ -8,16 +8,16 @@ export const metadata = {
 export default function RxPage() {
   return (
     <FilteredCatalogContent
-      title="Prescription Medicines"
-      subtitle="These medicines require a valid prescription from a licensed doctor"
+      title="nav.prescriptionMedicines"
+      subtitle="catalog.rxSubtitle"
       breadcrumbs={[
-        { label: 'Home', href: '/' },
-        { label: 'Prescription Medicines' },
+        { label: 'nav.home', href: '/' },
+        { label: 'nav.prescriptionMedicines' },
       ]}
       baseFilters={{ isPrescriptionRequired: true }}
       alert={{
         variant: 'warning',
-        message: 'A valid prescription is required before we can process your order for these medicines. Please upload your prescription during checkout.',
+        message: 'catalog.rxAlert',
       }}
     />
   );

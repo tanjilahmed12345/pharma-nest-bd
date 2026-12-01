@@ -8,16 +8,16 @@ export const metadata = {
 export default function OtcPage() {
   return (
     <FilteredCatalogContent
-      title="OTC Medicines"
-      subtitle="Over-the-counter medicines available without prescription"
+      title="nav.otc"
+      subtitle="catalog.otcSubtitle"
       breadcrumbs={[
-        { label: 'Home', href: '/' },
-        { label: 'OTC Medicines' },
+        { label: 'nav.home', href: '/' },
+        { label: 'nav.otc' },
       ]}
       baseFilters={{ isPrescriptionRequired: false }}
       alert={{
         variant: 'info',
-        message: 'These medicines are available without a prescription. Always read dosage and warning labels before use.',
+        message: 'catalog.otcAlert',
       }}
     />
   );

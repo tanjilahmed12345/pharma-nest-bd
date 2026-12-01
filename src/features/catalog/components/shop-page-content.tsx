@@ -22,7 +22,7 @@ function ShopContent() {
   const { filters, setFilters, clearFilters } = useProductFilters();
   const addItem = useCartStore((s) => s.addItem);
   const addToast = useToastStore((s) => s.addToast);
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
   const isDataReady = useUIStore((s) => s.isDataReady);
   const [categories, setCategories] = useState<Category[]>([]);
   const [result, setResult] = useState<PaginatedResponse<Product> | null>(null);
@@ -55,13 +55,13 @@ function ShopContent() {
 
   return (
     <div className="container-custom py-6">
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop' }]} className="mb-4" />
+      <Breadcrumb items={[{ label: t('nav.home'), href: '/' }, { label: t('footer.shop') }]} className="mb-4" />
 
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">Shop Medicines</h1>
+          <h1 className="text-2xl md:text-3xl font-bold">{t('catalog.shopTitle')}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Browse our complete catalog of medicines and health products
+            {t('catalog.shopDesc')}
           </p>
         </div>
       </div>
@@ -80,7 +80,7 @@ function ShopContent() {
             className="md:hidden flex items-center gap-1.5 h-10 px-3 rounded-lg border border-border text-sm font-medium hover:bg-muted"
           >
             <SlidersHorizontal className="h-4 w-4" />
-            Filters
+            {t('common.filters')}
           </button>
           <ProductSort
             value={filters.sort || 'latest'}
@@ -105,7 +105,7 @@ function ShopContent() {
           <div className="fixed inset-0 z-50 bg-black/50 md:hidden" onClick={() => setShowMobileFilters(false)}>
             <div className="absolute right-0 top-0 h-full w-72 bg-card p-4 shadow-xl overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold">Filters</h3>
+                <h3 className="font-semibold">{t('common.filters')}</h3>
                 <button onClick={() => setShowMobileFilters(false)}>
                   <X className="h-5 w-5" />
                 </button>
@@ -125,7 +125,7 @@ function ShopContent() {
           {/* Result count */}
           {result && !isLoading && (
             <p className="text-sm text-muted-foreground mb-4">
-              Showing {result.data.length} of {result.total} products
+              {tf('catalog.showing', { shown: result.data.length, total: result.total })}
             </p>
           )}
 

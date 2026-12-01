@@ -20,7 +20,7 @@ function SearchContent() {
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
   const addToast = useToastStore((s) => s.addToast);
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
   const query = searchParams.get('q') || '';
   const [searchInput, setSearchInput] = useState(query);
   // Results are tagged with the query they belong to, so loading and the visible
@@ -63,12 +63,12 @@ function SearchContent() {
 
   return (
     <div className="container-custom py-6">
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Search' }]} className="mb-4" />
+      <Breadcrumb items={[{ label: t('nav.home'), href: '/' }, { label: t('header.search') }]} className="mb-4" />
 
-      <h1 className="text-2xl md:text-3xl font-bold mb-2">Search Results</h1>
+      <h1 className="text-2xl md:text-3xl font-bold mb-2">{t('search.resultsTitle')}</h1>
       {query && (
         <p className="text-sm text-muted-foreground mb-4">
-          {isLoading ? 'Searching...' : `${results.length} result${results.length !== 1 ? 's' : ''} for "${query}"`}
+          {isLoading ? t('search.searching') : tf(results.length === 1 ? 'search.resultsOne' : 'search.resultsMany', { count: results.length, query })}
         </p>
       )}
 
@@ -76,15 +76,15 @@ function SearchContent() {
         value={searchInput}
         onChange={setSearchInput}
         onSubmit={handleSubmit}
-        placeholder="Search by name, generic, brand, manufacturer..."
+        placeholder={t('search.pagePlaceholder')}
         className="mb-6 max-w-xl"
       />
 
       {!query && (
         <EmptyState
           icon={<Search className="h-12 w-12" />}
-          title="Search for medicines"
-          description="Enter a medicine name, generic name, brand, or manufacturer to find products."
+          title={t('search.emptyTitle')}
+          description={t('search.emptyDesc')}
         />
       )}
 
@@ -93,8 +93,8 @@ function SearchContent() {
       {!isLoading && query && results.length === 0 && (
         <EmptyState
           icon={<Search className="h-12 w-12" />}
-          title={`No results for "${query}"`}
-          description="Try searching by brand name, generic name, or manufacturer. Check your spelling and try again."
+          title={tf('search.noResultsFor', { query })}
+          description={t('search.noResultsDesc')}
         />
       )}
 

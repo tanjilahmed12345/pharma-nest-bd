@@ -2,6 +2,7 @@
 
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 export interface PaginationProps {
   currentPage: number;
@@ -11,6 +12,7 @@ export interface PaginationProps {
 }
 
 export function Pagination({ currentPage, totalPages, onPageChange, className }: PaginationProps) {
+  const { t, tf, n } = useTranslation();
   if (totalPages <= 1) return null;
 
   const pages: (number | '...')[] = [];
@@ -23,12 +25,12 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
   }
 
   return (
-    <nav className={cn('flex items-center justify-center gap-1', className)} aria-label="Pagination">
+    <nav className={cn('flex items-center justify-center gap-1', className)} aria-label={t('pagination.label')}>
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage <= 1}
         className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
-        aria-label="Previous page"
+        aria-label={t('pagination.prev')}
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -39,7 +41,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            aria-label={`Page ${page}`}
+            aria-label={tf('pagination.page', { n: page })}
             aria-current={page === currentPage ? 'page' : undefined}
             className={cn(
               'h-11 min-w-11 px-2 rounded-lg text-sm font-medium transition-colors cursor-pointer tabular-nums',
@@ -48,7 +50,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
                 : 'hover:bg-muted text-foreground'
             )}
           >
-            {page}
+            {n(page)}
           </button>
         )
       )}
@@ -56,7 +58,7 @@ export function Pagination({ currentPage, totalPages, onPageChange, className }:
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage >= totalPages}
         className="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
-        aria-label="Next page"
+        aria-label={t('pagination.next')}
       >
         <ChevronRight className="h-4 w-4" />
       </button>

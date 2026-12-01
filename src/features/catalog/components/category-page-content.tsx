@@ -17,6 +17,7 @@ import { ProductGridSkeleton } from '@/components/ui/loading-skeleton';
 import { FolderOpen } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useCategoryText } from '@/lib/i18n/labels';
 
 function CategoryContent({ slug }: { slug: string }) {
   const searchParams = useSearchParams();
@@ -24,7 +25,8 @@ function CategoryContent({ slug }: { slug: string }) {
   const pathname = usePathname();
   const addItem = useCartStore((s) => s.addItem);
   const addToast = useToastStore((s) => s.addToast);
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
+  const cat = useCategoryText();
   const [category, setCategory] = useState<Category | null>(null);
   const [result, setResult] = useState<PaginatedResponse<Product> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -65,9 +67,9 @@ function CategoryContent({ slug }: { slug: string }) {
       <div className="container-custom py-12">
         <EmptyState
           icon={<FolderOpen className="h-12 w-12" />}
-          title="Category not found"
-          description="The category you're looking for doesn't exist."
-          action={<Link href="/shop"><Button>Browse All Products</Button></Link>}
+          title={t('catalog.categoryNotFound')}
+          description={t('catalog.categoryNotFoundDesc')}
+          action={<Link href="/shop"><Button>{t('catalog.browseAll')}</Button></Link>}
         />
       </div>
     );
@@ -77,18 +79,18 @@ function CategoryContent({ slug }: { slug: string }) {
     <div className="container-custom py-6">
       <Breadcrumb
         items={[
-          { label: 'Home', href: '/' },
-          { label: 'Shop', href: '/shop' },
-          { label: category?.name || 'Category' },
+          { label: t('nav.home'), href: '/' },
+          { label: t('footer.shop'), href: '/shop' },
+          { label: category ? cat.name(category) : t('filter.category') },
         ]}
         className="mb-4"
       />
 
       <div className="flex items-end justify-between mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">{category?.name || 'Category'}</h1>
+          <h1 className="text-2xl md:text-3xl font-bold">{category ? cat.name(category) : t('filter.category')}</h1>
           {category?.description && (
-            <p className="text-sm text-muted-foreground mt-1">{category.description}</p>
+            <p className="text-sm text-muted-foreground mt-1">{cat.description(category)}</p>
           )}
         </div>
         <ProductSort
@@ -103,7 +105,7 @@ function CategoryContent({ slug }: { slug: string }) {
         <>
           {result && result.total > 0 && (
             <p className="text-sm text-muted-foreground mb-4">
-              {result.total} product{result.total !== 1 && 's'} found
+              {tf(result.total === 1 ? 'catalog.foundOne' : 'catalog.foundMany', { count: result.total })}
             </p>
           )}
           <ProductGrid

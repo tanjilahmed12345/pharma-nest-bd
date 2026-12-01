@@ -2,6 +2,7 @@
 
 import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 export interface ProductSearchBarProps {
   value: string;
@@ -11,7 +12,9 @@ export interface ProductSearchBarProps {
   className?: string;
 }
 
-export function ProductSearchBar({ value, onChange, onSubmit, placeholder = 'Search medicines...', className }: ProductSearchBarProps) {
+export function ProductSearchBar({ value, onChange, onSubmit, placeholder, className }: ProductSearchBarProps) {
+  const { t } = useTranslation();
+  const text = placeholder ?? t('product.searchMedicines');
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); onSubmit?.(); }}
@@ -22,7 +25,8 @@ export function ProductSearchBar({ value, onChange, onSubmit, placeholder = 'Sea
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={text}
+        aria-label={text}
         className="w-full h-10 pl-9 pr-4 rounded-lg border border-border text-sm bg-input-bg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
       />
     </form>

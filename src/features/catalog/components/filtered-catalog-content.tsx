@@ -9,19 +9,21 @@ import { useToastStore } from '@/store/toast.store';
 import { useUIStore } from '@/store/ui.store';
 import { useTranslation } from '@/lib/i18n/use-translation';
 
-import { Breadcrumb, BreadcrumbItem } from '@/components/ui/breadcrumb';
+import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { ProductGrid } from '@/components/product/product-grid';
 import { ProductSort } from '@/components/product/product-sort';
 import { Pagination } from '@/components/ui/pagination';
 import { Alert } from '@/components/ui/alert';
 import { ProductGridSkeleton } from '@/components/ui/loading-skeleton';
+import type { TranslationKey } from '@/lib/i18n/translations';
 
+/** Copy is passed as translation keys so these server pages render in the visitor's language. */
 export interface FilteredCatalogProps {
-  title: string;
-  subtitle: string;
-  breadcrumbs: BreadcrumbItem[];
+  title: TranslationKey;
+  subtitle: TranslationKey;
+  breadcrumbs: { label: TranslationKey; href?: string }[];
   baseFilters: Partial<Filters>;
-  alert?: { variant: 'info' | 'warning'; message: string };
+  alert?: { variant: 'info' | 'warning'; message: TranslationKey };
 }
 
 function FilteredContent({ title, subtitle, breadcrumbs, baseFilters, alert }: FilteredCatalogProps) {
@@ -30,7 +32,7 @@ function FilteredContent({ title, subtitle, breadcrumbs, baseFilters, alert }: F
   const pathname = usePathname();
   const addItem = useCartStore((s) => s.addItem);
   const addToast = useToastStore((s) => s.addToast);
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
   const isDataReady = useUIStore((s) => s.isDataReady);
   const [result, setResult] = useState<PaginatedResponse<Product> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -70,12 +72,12 @@ function FilteredContent({ title, subtitle, breadcrumbs, baseFilters, alert }: F
 
   return (
     <div className="container-custom py-6">
-      <Breadcrumb items={breadcrumbs} className="mb-4" />
+      <Breadcrumb items={breadcrumbs.map((b) => ({ label: t(b.label), href: b.href }))} className="mb-4" />
 
       <div className="flex items-end justify-between mb-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold">{title}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
+          <h1 className="text-2xl md:text-3xl font-bold">{t(title)}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t(subtitle)}</p>
         </div>
         <ProductSort
           value={sort}
@@ -85,13 +87,13 @@ function FilteredContent({ title, subtitle, breadcrumbs, baseFilters, alert }: F
 
       {alert && (
         <Alert variant={alert.variant} className="mb-6">
-          {alert.message}
+          {t(alert.message)}
         </Alert>
       )}
 
       {result && !isLoading && (
         <p className="text-sm text-muted-foreground mb-4">
-          {result.total} product{result.total !== 1 && 's'} found
+          {tf(result.total === 1 ? 'catalog.foundOne' : 'catalog.foundMany', { count: result.total })}
         </p>
       )}
 

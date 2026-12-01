@@ -27,6 +27,43 @@ export const statusLabel = {
   dosageForm: (form: string, locale: Locale) => labelFor(DOSAGE_FORM_LABEL_KEYS, form, locale),
 };
 
+const CATEGORY_SLUG_KEYS: Readonly<Record<string, string>> = {
+  'otc-medicines': 'otcMedicines',
+  'prescription-medicines': 'prescriptionMedicines',
+  'vitamins-supplements': 'vitaminsSupplements',
+  'baby-care': 'babyCare',
+  'personal-care': 'personalCare',
+  'diabetes-care': 'diabetesCare',
+  'healthcare-devices': 'healthcareDevices',
+  'sexual-wellness': 'sexualWellness',
+  'ayurvedic-herbal': 'ayurvedicHerbal',
+  'first-aid': 'firstAid',
+};
+
+/**
+ * Category name/description in `locale`. Seeded categories are translated by slug; a
+ * category an admin adds later (no key) keeps the name it was created with.
+ */
+export function categoryText(
+  category: { slug: string; name: string; description?: string },
+  field: 'name' | 'description',
+  locale: Locale,
+): string {
+  const id = Object.prototype.hasOwnProperty.call(CATEGORY_SLUG_KEYS, category.slug) ? CATEGORY_SLUG_KEYS[category.slug] : undefined;
+  const key = id ? (`${field === 'name' ? 'category' : 'categoryDesc'}.${id}` as TranslationKey) : undefined;
+  const original = field === 'name' ? category.name : (category.description ?? '');
+  return key ? t(key, locale) : original;
+}
+
+/** `const cat = useCategoryText(); cat.name(category)`. */
+export function useCategoryText() {
+  const locale = useLocale();
+  return {
+    name: (c: { slug: string; name: string }) => categoryText(c, 'name', locale),
+    description: (c: { slug: string; name: string; description?: string }) => categoryText(c, 'description', locale),
+  };
+}
+
 /**
  * Locale-aware status/enum labels for the active language:
  *   const labels = useStatusLabels();

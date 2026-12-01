@@ -17,7 +17,7 @@ import { Tag, Percent } from 'lucide-react';
 export function OffersPageContent() {
   const addItem = useCartStore((s) => s.addItem);
   const addToast = useToastStore((s) => s.addToast);
-  const { t } = useTranslation();
+  const { t, tf } = useTranslation();
   const isDataReady = useUIStore((s) => s.isDataReady);
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +41,7 @@ export function OffersPageContent() {
 
   return (
     <div className="container-custom py-6">
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Offers' }]} className="mb-4" />
+      <Breadcrumb items={[{ label: t('nav.home'), href: '/' }, { label: t('nav.offers') }]} className="mb-4" />
 
       {/* Promo banner */}
       <div className="bg-gradient-to-r from-danger/10 to-secondary/10 rounded-2xl p-6 md:p-8 mb-8 border border-danger/20">
@@ -50,8 +50,8 @@ export function OffersPageContent() {
             <Percent className="h-5 w-5 text-danger" />
           </div>
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground">Special Offers</h1>
-            <p className="text-sm text-muted-foreground">Save on genuine medicines and health products</p>
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground">{t('catalog.offersTitle')}</h1>
+            <p className="text-sm text-muted-foreground">{t('catalog.offersDesc')}</p>
           </div>
         </div>
       </div>
@@ -61,13 +61,13 @@ export function OffersPageContent() {
       ) : products.length === 0 ? (
         <EmptyState
           icon={<Tag className="h-12 w-12" />}
-          title="No offers available"
-          description="Check back soon for discounts and promotions on medicines and health products."
+          title={t('common.noOffersAvailable')}
+          description={t('common.checkBackSoon')}
         />
       ) : (
         <>
           <p className="text-sm text-muted-foreground mb-4">
-            {products.length} product{products.length !== 1 && 's'} on offer
+            {tf(products.length === 1 ? 'catalog.onOfferOne' : 'catalog.onOfferMany', { count: products.length })}
           </p>
           <ProductGrid
             products={products}

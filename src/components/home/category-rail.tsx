@@ -17,6 +17,7 @@ import {
 import { Category } from '@/types';
 import { SectionHeader } from '@/components/ui/section-header';
 import { useTranslation } from '@/lib/i18n/use-translation';
+import { useCategoryText } from '@/lib/i18n/labels';
 
 export interface CategoryRailProps {
   categories: Category[];
@@ -38,6 +39,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 
 export function CategoryRail({ categories }: CategoryRailProps) {
   const { t } = useTranslation();
+  const catText = useCategoryText();
 
   return (
     <section className="pt-6 pb-2 md:pt-8" aria-label={t('section.shopByCategory')}>
@@ -60,7 +62,7 @@ export function CategoryRail({ categories }: CategoryRailProps) {
                   <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <span className="line-clamp-2 text-xs font-medium leading-snug text-foreground">{cat.name}</span>
+                  <span className="line-clamp-2 text-xs font-medium leading-snug text-foreground">{catText.name(cat)}</span>
                 </Link>
               </li>
             );
