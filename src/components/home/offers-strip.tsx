@@ -7,11 +7,11 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
 import { interpolate, localizeDigits } from '@/lib/i18n/format';
 import { useTranslation } from '@/lib/i18n/use-translation';
-import { COUPON_RULES } from '@/services/checkout';
+import { COUPONS, type CouponRule } from '@/lib/pricing';
 import { useToastStore } from '@/store/toast.store';
 
 /** Coupons from the shared rules table, biggest saving first. */
-export function getOfferCoupons(rules: Record<string, { discount: number; minOrder: number }> = COUPON_RULES) {
+export function getOfferCoupons(rules: Readonly<Record<string, CouponRule>> = COUPONS) {
   return Object.entries(rules)
     .map(([code, rule]) => ({ code, ...rule }))
     .sort((a, b) => b.discount - a.discount || a.minOrder - b.minOrder);

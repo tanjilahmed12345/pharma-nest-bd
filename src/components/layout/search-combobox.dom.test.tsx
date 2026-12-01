@@ -113,7 +113,8 @@ describe('SearchCombobox suggestions', () => {
   it('says so when nothing matches and still offers a full search', async () => {
     const { user } = setup();
     await typeAndWait(user, 'zzzzqq');
-    expect(screen.getByText('No medicines found for "zzzzqq"')).toBeTruthy();
+    // Once visible, once in the screen-reader live region.
+    expect(screen.getAllByText('No medicines found for "zzzzqq"')).toHaveLength(2);
     expect(screen.getAllByRole('option')).toHaveLength(1);
     expect(screen.getByRole('option').textContent).toContain('Search for "zzzzqq"');
   });
