@@ -11,6 +11,7 @@ import { generateOrderNumber, nowISO } from '@/lib/utils';
 import { AppError } from '@/lib/utils/app-error';
 import { cartService } from '@/services/cart';
 import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
+import { evaluateCoupon } from '@/lib/pricing';
 
 export const checkoutService = {
   /**
@@ -113,32 +114,10 @@ export const checkoutService = {
   },
 
   /**
-   * Mock coupon validation.
+   * Coupon validation. Rules live in the shared pricing module so the server
+   * order route applies exactly the same ones.
    */
   validateCoupon(code: string, subtotal: number): { valid: boolean; discountAmount: number; message: string } {
-    const coupons: Record<string, { discount: number; minOrder: number }> = {
-      PHARMA10: { discount: 10, minOrder: 200 },
-      WELCOME50: { discount: 50, minOrder: 500 },
-      HEALTH20: { discount: 20, minOrder: 300 },
-    };
-
-    const coupon = coupons[code.toUpperCase()];
-    if (!coupon) {
-      return { valid: false, discountAmount: 0, message: 'Invalid coupon code' };
-    }
-
-    if (subtotal < coupon.minOrder) {
-      return {
-        valid: false,
-        discountAmount: 0,
-        message: `Minimum order amount is ৳${coupon.minOrder}`,
-      };
-    }
-
-    return {
-      valid: true,
-      discountAmount: coupon.discount,
-      message: `Coupon applied! ৳${coupon.discount} discount`,
-    };
+    return evaluateCoupon(code, subtotal);
   },
 };
