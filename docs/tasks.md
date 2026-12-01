@@ -18,7 +18,7 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
 ## Phase 1A: Foundation and security (no schema change)
 - P01 DONE Tooling: Vitest + happy-dom + testing-library (dev), `test`/`typecheck` scripts, fix all lint errors and warnings, CLAUDE.md, .env.example, README (live link, real architecture note).
 - P02 DONE Secrets: remove the real-looking admin password from the client bundle and the login demo buttons (demo accounts get clearly demo-only passwords that never exist in the real DB); prisma/seed.ts reads admin credentials from env and refuses in production; JWT_SECRET required (no fallback), HS256 pinned; stop returning or storing the token in localStorage.
-- P03 IN_REVIEW API hardening:
+- P03 DONE API hardening:
   - orders: recompute prices, totals and the Rx flag from the DB in a $transaction with an atomic stock decrement; require an approved, owned prescription for Rx items; validate shipping/prescription ownership; random order numbers.
   - addresses, cart, payments and admin routes: strict zod allow-lists; transactionId unique check in code; payment amount checked against the order total; order and prescription status transition tables.
 - P04 DONE Auth hardening: rate limits (in-memory per instance plus a DB-free fallback; note the limits), constant-time login, normalised email, server-side zod on register, tracking requires orderNumber + phone with no internal id, security headers in next.config.ts, a proxy.ts cookie gate for /admin, /account and /checkout.
