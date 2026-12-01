@@ -23,15 +23,15 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
   - addresses, cart, payments and admin routes: strict zod allow-lists; transactionId unique check in code; payment amount checked against the order total; order and prescription status transition tables.
 - P04 DONE Auth hardening: rate limits (in-memory per instance plus a DB-free fallback; note the limits), constant-time login, normalised email, server-side zod on register, tracking requires orderNumber + phone with no internal id, security headers in next.config.ts, a proxy.ts cookie gate for /admin, /account and /checkout.
 
-- P05 PLANNED Review follow-ups:
+- P05 IN_PROGRESS Review follow-ups:
   - Auth: an email-only rate-limit counter; trust x-forwarded-for only on Vercel; the seed refuses a non-local DATABASE_URL without a flag; raise the per-IP limits for shared carrier IPs.
   - P10: a slim SVG at minimal detail, an admin form edit test, https-only photos, the gallery keyed by product, and an alt helper.
 
 ## Phase 1B: UI polish and imagery
 - P10 DONE Pack illustrations: `PackIllustration` SVG generator by dosage form (blister and carton, bottle, vial, tube, inhaler, sachet, spray), palette keyed by generic name, Rx tag, alt text, dark-mode aware; MedicineImage renders it; PDP gallery with 2-3 views; admin form picks form and colour.
-- P11 PLANNED Design system pass: contrast tokens (muted-foreground, secondary), global :focus-visible, button variant hovers, 44px touch targets, tabular-nums prices, 16px mobile inputs, no dark-mode flash (inline script), brand wordmark/logo, OG metadata and per-page titles.
+- P11 IN_PROGRESS Design system pass: contrast tokens (muted-foreground, secondary), global :focus-visible, button variant hovers, 44px touch targets, tabular-nums prices, 16px mobile inputs, no dark-mode flash (inline script), brand wordmark/logo, OG metadata and per-page titles.
 - P12 PLANNED Bangla: Noto Sans Bengali / Hind Siliguri via next/font under html[lang=bn]; locale cookie so SSR lang is correct; translate every remaining surface (checkout, address with nameBn, cart, product info, filters, search, auth, orders, prescription, account, home sections, status labels, validators); en/bn key-parity test.
-- P13 PLANNED Home and header: a search-first header combobox (generic/brand badges, keyboard navigation, Esc), hero with search + delivery promise + Rx/call/WhatsApp CTAs, category rail, offers strip, shop by condition, trust cues (DGDA licence, pharmacist, return policy).
+- P13 IN_PROGRESS Home and header: a search-first header combobox (generic/brand badges, keyboard navigation, Esc), hero with search + delivery promise + Rx/call/WhatsApp CTAs, category rail, offers strip, shop by condition, trust cues (DGDA licence, pharmacist, return policy).
 - P14 PLANNED Product and cart features: strip/box pack selector with per-unit price; "same generic alternatives" block; Rx banner with an upload CTA on PDP and cart; "Deliver to" district chip with ETA and fee (bangladesh-geo); one shared computeTotals with a district fee table and real coupon application; Order on WhatsApp with cart context.
 - P15 PLANNED Prescription upload: an accessible file input (sr-only + focus ring), drag-drop, preview, type/size validation, and the demo stores a data URL thumbnail in localStorage until Phase 2.
 - P16 PLANNED Account and orders: Reorder button, order timeline polish, refill reminders (notification store), loading/empty/error states everywhere, checkout address-reset bug, TrxID guidance.
