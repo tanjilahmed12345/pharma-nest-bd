@@ -94,16 +94,14 @@ export function useCheckout() {
     return () => { cancelled = true; };
   }, [userId]);
 
-  // Steps (dynamic based on Rx items)
+  // Steps (dynamic based on Rx items). Ids only: CheckoutSteps maps them to translated labels at render.
   const steps = useMemo(() => {
-    const list: { id: CheckoutStep; label: string }[] = [
-      { id: 'address', label: 'Address' },
-    ];
+    const list: { id: CheckoutStep }[] = [{ id: 'address' }];
     if (state.preview?.hasPrescriptionItems) {
-      list.push({ id: 'prescription', label: 'Prescription' });
+      list.push({ id: 'prescription' });
     }
-    list.push({ id: 'payment', label: 'Payment' });
-    list.push({ id: 'review', label: 'Review' });
+    list.push({ id: 'payment' });
+    list.push({ id: 'review' });
     return list;
   }, [state.preview?.hasPrescriptionItems]);
 

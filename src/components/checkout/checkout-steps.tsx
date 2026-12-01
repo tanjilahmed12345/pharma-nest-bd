@@ -3,10 +3,13 @@
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
+import type { TranslationKey } from '@/lib/i18n/translations';
 
+export type CheckoutStepId = 'address' | 'prescription' | 'payment' | 'review';
+
+/** A step is just its id; the label is looked up per locale at render time. */
 export interface CheckoutStep {
-  id: string;
-  label: string;
+  id: CheckoutStepId;
 }
 
 const STEP_KEYS = {
@@ -14,15 +17,11 @@ const STEP_KEYS = {
   prescription: 'checkout.step.prescription',
   payment: 'checkout.step.payment',
   review: 'checkout.step.review',
-} as const;
-
-function stepLabel(step: CheckoutStep, t: (key: (typeof STEP_KEYS)[keyof typeof STEP_KEYS]) => string): string {
-  return step.id in STEP_KEYS ? t(STEP_KEYS[step.id as keyof typeof STEP_KEYS]) : step.label;
-}
+} as const satisfies Record<CheckoutStepId, TranslationKey>;
 
 export interface CheckoutStepsProps {
   steps: CheckoutStep[];
-  currentStep: string;
+  currentStep: CheckoutStepId;
   className?: string;
 }
 
@@ -55,7 +54,7 @@ export function CheckoutSteps({ steps, currentStep, className }: CheckoutStepsPr
                   isCurrent ? 'text-primary' : 'text-muted-foreground'
                 )}
               >
-                {stepLabel(step, t)}
+                {t(STEP_KEYS[step.id])}
               </span>
             </div>
             {idx < steps.length - 1 && (

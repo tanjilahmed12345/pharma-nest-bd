@@ -49,13 +49,13 @@ export function CheckoutPaymentStep({
 
       {isWallet && (
         <div className="space-y-3 p-4 border border-border rounded-xl bg-card">
-          <h3 className="text-sm font-semibold">Payment Details</h3>
+          <h3 className="text-sm font-semibold">{t('pay.details')}</h3>
           <Input
-            label="Sender Number"
+            label={t('pay.senderNumber')}
             placeholder="01XXXXXXXXX"
             value={senderNumber}
             onChange={(e) => onSenderNumberChange(e.target.value)}
-            error={senderNumber && senderNumber.length < 11 ? 'Enter a valid 11-digit number' : undefined}
+            error={senderNumber && senderNumber.length < 11 ? t('pay.senderInvalid') : undefined}
           />
           <TrxIdField method={paymentMethod} value={transactionId} onChange={onTransactionIdChange} />
         </div>

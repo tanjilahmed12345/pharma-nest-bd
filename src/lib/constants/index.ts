@@ -1,3 +1,4 @@
+import { interpolate } from '@/lib/i18n/format';
 import { t, type TranslationKey } from '@/lib/i18n/translations';
 
 export const APP_NAME = 'PharmaNest BD';
@@ -18,46 +19,31 @@ export const MAX_CART_LINE_QUANTITY = 100;
 
 export const SEED_VERSION = '2.1.0';
 
+/**
+ * Wallet payment steps as translation keys, so checkout shows them in the visitor's
+ * language. `{number}` in a step is the merchant number. Rendered by PaymentInstructionsCard.
+ */
+const WALLET_STEP_KEYS = {
+  bkash: ['pay.bkash.open', 'pay.step.select', 'pay.step.merchant', 'pay.step.amount', 'pay.bkash.pin', 'pay.step.note', 'pay.step.enter'],
+  nagad: ['pay.nagad.open', 'pay.step.select', 'pay.step.merchant', 'pay.step.amount', 'pay.nagad.pin', 'pay.step.note', 'pay.step.enter'],
+  rocket: ['pay.rocket.open', 'pay.step.select', 'pay.step.merchant', 'pay.step.amount', 'pay.rocket.pin', 'pay.step.note', 'pay.step.enter'],
+} as const satisfies Record<string, readonly TranslationKey[]>;
+
+function walletInfo(method: keyof typeof WALLET_STEP_KEYS, merchantNumber: string) {
+  const instructionKeys: readonly TranslationKey[] = WALLET_STEP_KEYS[method];
+  return {
+    merchantNumber,
+    merchantName: APP_NAME,
+    instructionKeys,
+    /** English steps, for code that has no locale (logs, emails). The UI renders instructionKeys. */
+    instructions: instructionKeys.map((key) => interpolate(t(key, 'en'), { number: merchantNumber })),
+  };
+}
+
 export const MERCHANT_INFO = {
-  bkash: {
-    merchantNumber: '01963812345',
-    merchantName: 'PharmaNest BD',
-    instructions: [
-      'Open bKash app or dial *247#',
-      'Select "Payment"',
-      'Enter Merchant Number: 01963812345',
-      'Enter the total amount',
-      'Enter your bKash PIN',
-      'Note the Transaction ID',
-      'Enter the Transaction ID below',
-    ],
-  },
-  nagad: {
-    merchantNumber: '01863812345',
-    merchantName: 'PharmaNest BD',
-    instructions: [
-      'Open Nagad app or dial *167#',
-      'Select "Payment"',
-      'Enter Merchant Number: 01863812345',
-      'Enter the total amount',
-      'Confirm with your PIN',
-      'Note the Transaction ID',
-      'Enter the Transaction ID below',
-    ],
-  },
-  rocket: {
-    merchantNumber: '019638123451',
-    merchantName: 'PharmaNest BD',
-    instructions: [
-      'Dial *322#',
-      'Select "Payment"',
-      'Enter Merchant Number: 019638123451',
-      'Enter the total amount',
-      'Enter your Rocket PIN',
-      'Note the Transaction ID',
-      'Enter the Transaction ID below',
-    ],
-  },
+  bkash: walletInfo('bkash', '01963812345'),
+  nagad: walletInfo('nagad', '01863812345'),
+  rocket: walletInfo('rocket', '019638123451'),
 };
 
 /**
