@@ -1,6 +1,8 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { CURRENCY } from '@/lib/constants';
+import { localizeDigits } from '@/lib/i18n/format';
+import type { Locale } from '@/lib/i18n/translations';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -32,22 +34,26 @@ export function titleFromSlug(slug: string): string {
     .join(' ');
 }
 
-export function formatPrice(amount: number): string {
-  return `${CURRENCY}${amount.toFixed(2)}`;
+/** Taka amount with two decimals. Bangla locale shows Bangla digits (৳১২৩.০০); the sign stays ৳. */
+export function formatPrice(amount: number, locale: Locale = 'en'): string {
+  return `${CURRENCY}${localizeDigits(amount.toFixed(2), locale)}`;
 }
 
-export function formatDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('en-BD', {
+const INTL_LOCALE: Record<Locale, string> = { en: 'en-BD', bn: 'bn-BD' };
+
+/** Short date, e.g. "1 Dec 2026" or "১ ডিসেম্বর, ২০২৬" (Intl bn-BD supplies Bangla month names and digits). */
+export function formatDate(dateString: string, locale: Locale = 'en'): string {
+  return new Date(dateString).toLocaleDateString(INTL_LOCALE[locale], {
     year: 'numeric',
-    month: 'short',
+    month: locale === 'bn' ? 'long' : 'short', // bn-BD short months are cryptic (ডিসে); the full name reads naturally
     day: 'numeric',
   });
 }
 
-export function formatDateTime(dateString: string): string {
-  return new Date(dateString).toLocaleString('en-BD', {
+export function formatDateTime(dateString: string, locale: Locale = 'en'): string {
+  return new Date(dateString).toLocaleString(INTL_LOCALE[locale], {
     year: 'numeric',
-    month: 'short',
+    month: locale === 'bn' ? 'long' : 'short', // bn-BD short months are cryptic (ডিসে); the full name reads naturally
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',

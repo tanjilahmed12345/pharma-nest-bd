@@ -1,0 +1,22 @@
+/*
+ * Bangla typography. layout.tsx loads Hind Siliguri through next/font (self-hosted,
+ * so the CSP's font-src 'self' already covers it) and exposes it as --font-bn.
+ * Latin glyphs inside Bangla copy (brand names, strengths like 500mg) come from
+ * Hind Siliguri's own latin subset; Geist is the fallback for anything else.
+ */
+:root:lang(bn) {
+  --font-bn-stack: var(--font-bn), var(--font-geist-sans), 'Noto Sans Bengali', 'Nirmala UI', Arial, sans-serif;
+}
+
+:root:lang(bn) body {
+  font-family: var(--font-bn-stack);
+}
+
+/*
+ * Bangla vowel signs and stacked conjuncts are taller than Latin glyphs; tight
+ * heading line boxes clip them. Tailwind's text-* utilities set their own
+ * line-height, so only headings without one are adjusted here.
+ */
+:root:lang(bn) :is(h1, h2, h3, h4) {
+  line-height: 1.4;
+}

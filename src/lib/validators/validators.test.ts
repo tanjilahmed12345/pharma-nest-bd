@@ -9,6 +9,7 @@ import {
   registerSchema,
   walletPaymentSchema,
 } from '@/lib/validators';
+import { translateValidationMessage } from '@/lib/i18n/validation';
 
 function messages(result: { success: boolean; error?: { issues: { message: string; path: PropertyKey[] }[] } }) {
   return (result.error?.issues ?? []).map((i) => `${i.path.join('.')}: ${i.message}`);
@@ -33,7 +34,7 @@ describe('Bangladesh phone validation (via walletPaymentSchema.senderNumber)', (
   ])('rejects %s (%s)', (_label, n) => {
     const result = parse(n);
     expect(result.success).toBe(false);
-    expect(messages(result)).toContain('senderNumber: Enter a valid Bangladesh phone number');
+    expect(messages(result)).toContain('senderNumber: validation.phone');
   });
 });
 
@@ -44,7 +45,7 @@ describe('loginSchema', () => {
 
   it('rejects a bad email and an empty password with field messages', () => {
     const result = loginSchema.safeParse({ email: 'nope', password: '' });
-    expect(messages(result)).toEqual(['email: Enter a valid email', 'password: Password is required']);
+    expect(messages(result)).toEqual(['email: validation.email', 'password: validation.passwordRequired']);
   });
 });
 
@@ -62,10 +63,10 @@ describe('registerSchema', () => {
   });
 
   it.each([
-    ['too short', 'Aa1!', 'Password must be at least 8 characters'],
-    ['no uppercase', 'str0ng!pass', 'Password must contain at least one uppercase letter'],
-    ['no digit', 'Strong!pass', 'Password must contain at least one number'],
-    ['no special character', 'Str0ngpass1', 'Password must contain at least one special character'],
+    ['too short', 'Aa1!', 'validation.passwordMin'],
+    ['no uppercase', 'str0ng!pass', 'validation.passwordUpper'],
+    ['no digit', 'Strong!pass', 'validation.passwordNumber'],
+    ['no special character', 'Str0ngpass1', 'validation.passwordSpecial'],
   ])('rejects a password that is %s', (_label, password, message) => {
     const result = registerSchema.safeParse({ ...valid, password, confirmPassword: password });
     expect(messages(result)).toContain(`password: ${message}`);
@@ -73,14 +74,14 @@ describe('registerSchema', () => {
 
   it('reports a confirm-password mismatch on confirmPassword', () => {
     const result = registerSchema.safeParse({ ...valid, confirmPassword: 'Different1!' });
-    expect(messages(result)).toEqual(['confirmPassword: Passwords do not match']);
+    expect(messages(result)).toEqual(['confirmPassword: validation.passwordMismatch']);
   });
 
   it('rejects a one-character name and a bad phone', () => {
     const result = registerSchema.safeParse({ ...valid, name: 'R', phone: '123' });
     expect(messages(result)).toEqual([
-      'name: Name must be at least 2 characters',
-      'phone: Enter a valid Bangladesh phone number',
+      'name: validation.nameMin',
+      'phone: validation.phone',
     ]);
   });
 });
@@ -123,7 +124,7 @@ describe('addressSchema', () => {
   });
 
   it('requires a postcode of at least 4 characters', () => {
-    expect(messages(addressSchema.safeParse({ ...valid, postcode: '120' }))).toEqual(['postcode: Postcode is required']);
+    expect(messages(addressSchema.safeParse({ ...valid, postcode: '120' }))).toEqual(['postcode: validation.postcode']);
   });
 
   it('does not validate the alternate phone format (pinned)', () => {
@@ -140,9 +141,9 @@ describe('prescriptionUploadSchema', () => {
   it('rejects short names and a missing date', () => {
     const result = prescriptionUploadSchema.safeParse({ patientName: 'R', doctorName: 'D', issueDate: '' });
     expect(messages(result)).toEqual([
-      'patientName: Patient name is required',
-      'doctorName: Doctor name is required',
-      'issueDate: Issue date is required',
+      'patientName: validation.patientName',
+      'doctorName: validation.doctorName',
+      'issueDate: validation.issueDate',
     ]);
   });
 });
@@ -150,7 +151,7 @@ describe('prescriptionUploadSchema', () => {
 describe('walletPaymentSchema', () => {
   it('requires a transaction id of at least 4 characters', () => {
     const short = walletPaymentSchema.safeParse({ senderNumber: '01712345678', transactionId: 'abc' });
-    expect(messages(short)).toEqual(['transactionId: Transaction ID is required']);
+    expect(messages(short)).toEqual(['transactionId: validation.transactionId']);
     expect(walletPaymentSchema.safeParse({ senderNumber: '01712345678', transactionId: 'abcd' }).success).toBe(true);
   });
 });
@@ -212,5 +213,34 @@ describe('categorySchema', () => {
     const result = categorySchema.safeParse({ name: 'O', isActive: true, sortOrder: -1 });
     expect(result.success).toBe(false);
     expect(messages(result)[0]).toBe('name: Category name is required');
+  });
+});
+
+describe('validation message codes', () => {
+  const codes = (result: { error?: { issues: { message: string }[] } }) => (result.error?.issues ?? []).map((i) => i.message);
+
+  it('every customer-facing schema message is a translation key with distinct en and bn text', () => {
+    const results = [
+      loginSchema.safeParse({ email: 'x', password: '' }),
+      registerSchema.safeParse({ name: '', email: '', phone: '', password: '', confirmPassword: '' }),
+      forgotPasswordSchema.safeParse({ email: 'x' }),
+      addressSchema.safeParse({ fullName: '', phone: '', division: '', district: '', upazila: '', postcode: '', area: '', addressLine: '', houseFlat: '' }),
+      prescriptionUploadSchema.safeParse({ patientName: '', doctorName: '', issueDate: '' }),
+      walletPaymentSchema.safeParse({ senderNumber: '', transactionId: '' }),
+    ];
+    const all = results.flatMap(codes);
+    expect(all.length).toBeGreaterThan(15);
+    for (const code of all) {
+      expect(code).toMatch(/^validation\./);
+      expect(translateValidationMessage(code, 'en'), code).not.toBe(code);
+      expect(translateValidationMessage(code, 'bn'), code).not.toBe(translateValidationMessage(code, 'en'));
+    }
+  });
+
+  it('resolves keys per locale and passes unknown messages through', () => {
+    expect(translateValidationMessage('validation.email', 'en')).toBe('Enter a valid email');
+    expect(translateValidationMessage('validation.email', 'bn')).toBe('সঠিক ইমেইল ঠিকানা দিন');
+    expect(translateValidationMessage('Price must be positive', 'bn')).toBe('Price must be positive');
+    expect(translateValidationMessage(undefined, 'bn')).toBeUndefined();
   });
 });

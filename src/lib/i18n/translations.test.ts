@@ -34,6 +34,31 @@ describe('i18n translations en/bn parity', () => {
     expect(mismatched).toEqual([]);
   });
 
+  it('no Bangla string is just the English string, except the allow-list', () => {
+    // Strings that read the same in both languages on purpose: abbreviations Bangladeshi
+    // readers know in Latin script, brand names, units and codes. Add to this list only
+    // with a reason; "we forgot to translate it" is not one.
+    const SAME_ON_PURPOSE = new Set<string>([
+      'Rx', // prescription abbreviation printed on every pack
+    ]);
+    const untranslated = entries
+      .filter(([, v]) => v.en === v.bn && !SAME_ON_PURPOSE.has(String(v.en)))
+      .map(([k]) => k);
+    expect(untranslated).toEqual([]);
+  });
+
+  it('every allow-listed identical string is still needed (list stays honest)', () => {
+    const identical = new Set(entries.filter(([, v]) => v.en === v.bn).map(([, v]) => String(v.en)));
+    expect([...identical]).toEqual(['Rx']);
+  });
+
+  it('every Bangla string contains Bangla script (digits/Latin-only strings need the allow-list)', () => {
+    const noBangla = entries
+      .filter(([, v]) => !/[ঀ-৿]/.test(String(v.bn)) && String(v.en) !== String(v.bn))
+      .map(([k]) => k);
+    expect(noBangla).toEqual([]);
+  });
+
   it('keys are unique, trimmed and dot-namespaced', () => {
     const keys = entries.map(([k]) => k);
     expect(new Set(keys).size).toBe(keys.length);

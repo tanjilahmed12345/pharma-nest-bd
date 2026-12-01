@@ -1,62 +1,70 @@
 import { z } from 'zod';
 
+/*
+ * Customer-facing schemas (login, register, forgot password, address, prescription,
+ * wallet payment) carry i18n KEYS ('validation.*') as their messages, not English
+ * prose. Resolve them at render time with useValidationMessage() so the text follows
+ * the active language. The admin schemas below (product, category) still carry
+ * English prose; the admin panel is English-only.
+ */
+
 // Phone validation for Bangladesh numbers
 const bdPhone = z
   .string()
-  .regex(/^(?:\+?880|0)1[3-9]\d{8}$/, 'Enter a valid Bangladesh phone number');
+  .regex(/^(?:\+?880|0)1[3-9]\d{8}$/, 'validation.phone');
 
 export const loginSchema = z.object({
-  email: z.string().email('Enter a valid email'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().email('validation.email'),
+  password: z.string().min(1, 'validation.passwordRequired'),
 });
 
 export const registerSchema = z
   .object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.string().email('Enter a valid email'),
+    name: z.string().min(2, 'validation.nameMin'),
+    email: z.string().email('validation.email'),
     phone: bdPhone,
     password: z
       .string()
-      .min(8, 'Password must be at least 8 characters')
-      .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-      .regex(/[0-9]/, 'Password must contain at least one number')
-      .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
+      .min(8, 'validation.passwordMin')
+      .regex(/[A-Z]/, 'validation.passwordUpper')
+      .regex(/[0-9]/, 'validation.passwordNumber')
+      .regex(/[^A-Za-z0-9]/, 'validation.passwordSpecial'),
+    confirmPassword: z.string().min(1, 'validation.confirmPassword'),
   })
   .refine((d) => d.password === d.confirmPassword, {
-    message: 'Passwords do not match',
+    message: 'validation.passwordMismatch',
     path: ['confirmPassword'],
   });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().email('Enter a valid email'),
+  email: z.string().email('validation.email'),
 });
 
 export const addressSchema = z.object({
-  fullName: z.string().min(2, 'Full name is required'),
+  fullName: z.string().min(2, 'validation.fullName'),
   phone: bdPhone,
   alternatePhone: z.string().optional(),
-  division: z.string().min(1, 'Division is required'),
-  district: z.string().min(1, 'District is required'),
-  upazila: z.string().min(1, 'Upazila is required'),
-  postcode: z.string().min(4, 'Postcode is required'),
-  area: z.string().min(1, 'Area is required'),
-  addressLine: z.string().min(1, 'Address is required'),
-  houseFlat: z.string().min(1, 'House/Flat is required'),
+  division: z.string().min(1, 'validation.division'),
+  district: z.string().min(1, 'validation.district'),
+  upazila: z.string().min(1, 'validation.upazila'),
+  postcode: z.string().min(4, 'validation.postcode'),
+  area: z.string().min(1, 'validation.area'),
+  addressLine: z.string().min(1, 'validation.addressLine'),
+  houseFlat: z.string().min(1, 'validation.houseFlat'),
   landmark: z.string().optional(),
   deliveryNote: z.string().optional(),
 });
 
 export const prescriptionUploadSchema = z.object({
-  patientName: z.string().min(2, 'Patient name is required'),
-  doctorName: z.string().min(2, 'Doctor name is required'),
-  issueDate: z.string().min(1, 'Issue date is required'),
+  patientName: z.string().min(2, 'validation.patientName'),
+  doctorName: z.string().min(2, 'validation.doctorName'),
+  issueDate: z.string().min(1, 'validation.issueDate'),
   notes: z.string().optional(),
 });
 
 export const walletPaymentSchema = z.object({
   senderNumber: bdPhone,
-  transactionId: z.string().min(4, 'Transaction ID is required'),
+  transactionId: z.string().min(4, 'validation.transactionId'),
 });
 
 export const productSchema = z.object({
