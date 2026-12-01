@@ -7,7 +7,7 @@ export function Topbar() {
   const { t } = useTranslation();
 
   return (
-    <div className="hidden md:block bg-primary-dark text-white/90 text-xs">
+    <div className="hidden md:block bg-footer-bg text-footer-text text-xs">
       <div className="container-custom flex items-center justify-between py-1.5">
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1">

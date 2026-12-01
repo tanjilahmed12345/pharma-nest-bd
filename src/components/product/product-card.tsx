@@ -68,7 +68,7 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
           )}
         </Link>
 
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <Price price={product.price} discountPrice={product.discountPrice} size="sm" showBadge={false} />
           <StockBadge stockQty={product.stockQty} />
         </div>

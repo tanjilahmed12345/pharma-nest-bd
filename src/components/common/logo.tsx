@@ -12,7 +12,8 @@ export interface LogoProps {
 
 const sizes = {
   sm: { mark: 'h-7 w-7', text: 'text-lg', bd: 'text-[10px]' },
-  md: { mark: 'h-9 w-9', text: 'text-xl', bd: 'text-[11px]' },
+  // md is the header size: compact below sm so the mobile action row still fits at 360-390px.
+  md: { mark: 'h-8 w-8 sm:h-9 sm:w-9', text: 'text-lg sm:text-xl', bd: 'hidden sm:inline text-[11px]' },
   lg: { mark: 'h-11 w-11', text: 'text-2xl', bd: 'text-xs' },
 };
 
@@ -42,7 +43,7 @@ export function Logo({ size = 'md', variant = 'default', markOnly, className }: 
   return (
     <Link
       href="/"
-      className={cn('inline-flex items-center gap-2.5 font-bold tracking-tight', className)}
+      className={cn('inline-flex shrink-0 items-center gap-2 sm:gap-2.5 font-bold tracking-tight', className)}
       aria-label={markOnly ? 'PharmaNest BD home' : undefined}
     >
       <LogoMark className={s.mark} />
