@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { checkoutService } from '@/services/checkout';
 import { OrderPreview } from '@/types';
 import { getErrorMessage } from '@/lib/utils';
+import type { PreviewTotalsOptions } from '@/lib/order-preview';
 
 interface PreviewState {
   preview: OrderPreview | null;
@@ -12,9 +13,11 @@ interface PreviewState {
 }
 
 /**
- * Hook that computes and returns the current order preview.
+ * Hook that computes and returns the current order preview. Totals go through the
+ * shared computeTotals; pass the coupon and district the preview should reflect.
  */
-export function useCheckoutPreview() {
+export function useCheckoutPreview(options: PreviewTotalsOptions = {}) {
+  const { couponCode, district } = options;
   // The effect runs once on mount, so the initial state is the loading state.
   const [state, setState] = useState<PreviewState>({ preview: null, isLoading: true, error: null });
 
@@ -22,7 +25,7 @@ export function useCheckoutPreview() {
     let cancelled = false;
 
     checkoutService
-      .getOrderPreview()
+      .getOrderPreview({ couponCode, district })
       .then((data) => {
         if (!cancelled) setState({ preview: data, isLoading: false, error: null });
       })
@@ -35,7 +38,7 @@ export function useCheckoutPreview() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [couponCode, district]);
 
   return state;
 }

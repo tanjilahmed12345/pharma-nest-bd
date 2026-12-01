@@ -1,7 +1,7 @@
 import { productRepository } from '@/repositories';
 import { useCartStore } from '@/store/cart.store';
 import { Product, OrderPreview } from '@/types';
-import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
+import { previewTotalFields, type PreviewTotalsOptions } from '@/lib/order-preview';
 
 export interface CartItemWithProduct {
   productId: string;
@@ -53,25 +53,19 @@ export const cartService = {
   },
 
   /**
-   * Compute a full order preview from the current cart.
+   * Compute a full order preview from the current cart. Money fields come from the
+   * shared computeTotals (coupon and district aware). The coupon defaults to the one
+   * saved on the cart; pass `couponCode: null` to ignore it.
    */
-  async computeOrderPreview(): Promise<OrderPreview> {
+  async computeOrderPreview(options: PreviewTotalsOptions = {}): Promise<OrderPreview> {
     const items = await this.getCartItemsWithProducts();
     const warnings: string[] = [];
 
-    let subtotal = 0;
-    let discount = 0;
     let itemCount = 0;
     let hasPrescriptionItems = false;
 
     const orderItems = items.map((ci) => {
-      const effectivePrice = ci.product.discountPrice || ci.product.price;
-      subtotal += effectivePrice * ci.quantity;
       itemCount += ci.quantity;
-
-      if (ci.product.discountPrice) {
-        discount += (ci.product.price - ci.product.discountPrice) * ci.quantity;
-      }
 
       if (ci.product.isPrescriptionRequired) {
         hasPrescriptionItems = true;
@@ -98,8 +92,9 @@ export const cartService = {
       };
     });
 
-    const deliveryCharge = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
-    const total = subtotal + deliveryCharge;
+    const couponCode =
+      options.couponCode === undefined ? useCartStore.getState().cart.couponCode : options.couponCode;
+    const money = previewTotalFields(orderItems, { couponCode, district: options.district });
 
     if (hasPrescriptionItems) {
       warnings.push('This order contains prescription medicines. A valid prescription is required.');
@@ -108,10 +103,7 @@ export const cartService = {
     return {
       items: orderItems,
       itemCount,
-      subtotal,
-      discount,
-      deliveryCharge,
-      total,
+      ...money,
       hasPrescriptionItems,
       warnings,
     };

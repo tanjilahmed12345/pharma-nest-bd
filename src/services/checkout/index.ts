@@ -10,15 +10,15 @@ import {
 import { generateOrderNumber, nowISO } from '@/lib/utils';
 import { AppError } from '@/lib/utils/app-error';
 import { cartService } from '@/services/cart';
-import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
-import { evaluateCoupon } from '@/lib/pricing';
+import { computeTotals, evaluateCoupon } from '@/lib/pricing';
+import type { PreviewTotalsOptions } from '@/lib/order-preview';
 
 export const checkoutService = {
   /**
    * Validate the cart and return a preview before placing the order.
    */
-  async getOrderPreview(): Promise<OrderPreview> {
-    const preview = await cartService.computeOrderPreview();
+  async getOrderPreview(options?: PreviewTotalsOptions): Promise<OrderPreview> {
+    const preview = await cartService.computeOrderPreview(options);
     if (preview.items.length === 0) {
       throw AppError.badRequest('Cart is empty');
     }
@@ -50,22 +50,18 @@ export const checkoutService = {
       throw AppError.validation('Sender number and transaction ID are required for wallet payment');
     }
 
-    // Calculate totals
-    const subtotal = payload.items.reduce(
-      (sum, item) => sum + (item.discountPrice || item.price) * item.quantity,
-      0
-    );
-
-    const discount = payload.items.reduce(
-      (sum, item) =>
-        item.discountPrice
-          ? sum + (item.price - item.discountPrice) * item.quantity
-          : sum,
-      0
-    );
-
-    const deliveryCharge = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
-    const total = subtotal + deliveryCharge;
+    // One totals path: the same computeTotals the server uses (POST /api/orders).
+    // The delivery district comes from the shipping address. `discount` is the
+    // coupon discount only; product savings are derivable from the item prices.
+    const totals = computeTotals({
+      lines: payload.items,
+      couponCode: payload.couponCode,
+      district: payload.shippingAddress.district,
+    });
+    if (totals.coupon && !totals.coupon.valid) {
+      throw AppError.validation(totals.coupon.message);
+    }
+    const { subtotal, discount, deliveryCharge, total } = totals;
 
     const initialStatus = hasRx
       ? OrderStatus.PRESCRIPTION_REVIEW_PENDING
@@ -90,7 +86,7 @@ export const checkoutService = {
       deliveryCharge,
       discount,
       total,
-      couponCode: payload.couponCode,
+      couponCode: totals.coupon?.valid ? totals.coupon.code : undefined,
       note: payload.note,
     });
 

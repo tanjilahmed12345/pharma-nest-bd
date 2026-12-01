@@ -7,6 +7,7 @@
  * exactly two decimals, so sums never accumulate float error.
  */
 import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
+import { getDeliveryQuote, type DeliveryQuote } from '@/lib/delivery';
 
 export interface CouponRule {
   /** Flat discount in BDT. */
@@ -88,6 +89,12 @@ export interface ComputeTotalsInput {
   /** Falls back to the app constants when missing or not a finite non-negative number. */
   deliveryCharge?: number | null;
   freeDeliveryThreshold?: number | null;
+  /**
+   * Optional delivery district. When it is a recognised district the zone fee
+   * from `src/lib/delivery.ts` replaces `deliveryCharge`; when absent or unknown
+   * the behaviour is exactly as before (flat configured charge).
+   */
+  district?: string | null;
 }
 
 export interface ComputedTotals {
@@ -98,6 +105,8 @@ export interface ComputedTotals {
   /** Coupon discount actually applied (0 when no or invalid coupon). */
   discount: number;
   deliveryCharge: number;
+  /** Zone fee and ETA for the district, or null when no recognised district was given. */
+  delivery: DeliveryQuote | null;
   /** subtotal - discount + deliveryCharge. */
   total: number;
   coupon: (CouponEvaluation & { code: string }) | null;
@@ -113,6 +122,8 @@ function validMoneySetting(value: number | null | undefined, fallback: number): 
  * - the free-delivery threshold is checked against the subtotal before the coupon,
  *   so a coupon can never push an order back into paying delivery.
  * - the coupon is a flat amount, capped at the subtotal.
+ * - with a recognised `district` the charge comes from the delivery zone table;
+ *   the free-delivery threshold still applies on top of it.
  */
 export function computeTotals(input: ComputeTotalsInput): ComputedTotals {
   let subtotalPaisa = 0;
@@ -124,7 +135,10 @@ export function computeTotals(input: ComputeTotalsInput): ComputedTotals {
     listPaisa += toPaisa(line.price) * line.quantity;
   }
 
-  const chargePaisa = toPaisa(validMoneySetting(input.deliveryCharge, DELIVERY_CHARGE));
+  const delivery = getDeliveryQuote(input.district);
+  const chargePaisa = delivery
+    ? toPaisa(delivery.fee)
+    : toPaisa(validMoneySetting(input.deliveryCharge, DELIVERY_CHARGE));
   const thresholdPaisa = toPaisa(
     validMoneySetting(input.freeDeliveryThreshold, FREE_DELIVERY_THRESHOLD),
   );
@@ -145,6 +159,7 @@ export function computeTotals(input: ComputeTotalsInput): ComputedTotals {
     productSavings: fromPaisa(listPaisa - subtotalPaisa),
     discount: fromPaisa(discountPaisa),
     deliveryCharge: fromPaisa(deliveryPaisa),
+    delivery,
     total: fromPaisa(subtotalPaisa - discountPaisa + deliveryPaisa),
     coupon,
   };

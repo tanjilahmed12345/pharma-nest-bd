@@ -174,7 +174,7 @@ describe('checkoutService.placeOrder validation', () => {
   );
 });
 
-describe('checkoutService.placeOrder totals (current behaviour)', () => {
+describe('checkoutService.placeOrder totals (shared computeTotals)', () => {
   it('charges the flat delivery fee below the free-delivery threshold', async () => {
     const order = await checkoutService.placeOrder(payload({ items: [item({ price: 100, quantity: 2 })] }));
     expect(order).toMatchObject({ subtotal: 200, discount: 0, deliveryCharge: DELIVERY_CHARGE, total: 200 + DELIVERY_CHARGE });
@@ -190,11 +190,11 @@ describe('checkoutService.placeOrder totals (current behaviour)', () => {
     expect(order.deliveryCharge).toBe(DELIVERY_CHARGE);
   });
 
-  it('bills the sale price and reports the list-vs-sale difference as discount', async () => {
+  it('bills the sale price; product savings are not stored as discount', async () => {
     const order = await checkoutService.placeOrder(
       payload({ items: [item({ price: 150, discountPrice: 120, quantity: 3 })] })
     );
-    expect(order).toMatchObject({ subtotal: 360, discount: 90, deliveryCharge: DELIVERY_CHARGE, total: 360 + DELIVERY_CHARGE });
+    expect(order).toMatchObject({ subtotal: 360, discount: 0, deliveryCharge: DELIVERY_CHARGE, total: 360 + DELIVERY_CHARGE });
   });
 
   it('sums mixed discounted and full-price lines', async () => {
@@ -206,19 +206,82 @@ describe('checkoutService.placeOrder totals (current behaviour)', () => {
         ],
       })
     );
-    expect(order).toMatchObject({ subtotal: 180, discount: 20, deliveryCharge: DELIVERY_CHARGE, total: 180 + DELIVERY_CHARGE });
+    expect(order).toMatchObject({ subtotal: 180, discount: 0, deliveryCharge: DELIVERY_CHARGE, total: 180 + DELIVERY_CHARGE });
   });
 
-  it('stores the coupon code but does not apply it (pinned: the client mock lags the server, which does apply coupons; P14 moves placeOrder onto computeTotals)', async () => {
+  it('applies the coupon: discount is the coupon amount and the total is reduced (matches the server rule)', async () => {
     const order = await checkoutService.placeOrder(
-      payload({ items: [item({ price: 600 })], couponCode: 'WELCOME50' })
+      payload({ items: [item({ price: 600 })], couponCode: ' welcome50 ' })
     );
     expect(order.couponCode).toBe('WELCOME50');
-    expect(order.total).toBe(600);
-    expect(order.discount).toBe(0);
-    // The server rule for the same cart, for contrast:
+    expect(order.discount).toBe(50);
+    expect(order.deliveryCharge).toBe(0); // free delivery is judged on the subtotal before the coupon
+    expect(order.total).toBe(550);
     const server = computeTotals({ lines: [{ price: 600, quantity: 1 }], couponCode: 'WELCOME50' });
-    expect(server).toMatchObject({ discount: 50, total: 550 });
+    expect(order).toMatchObject({ subtotal: server.subtotal, discount: server.discount, total: server.total });
+  });
+
+  it('a coupon cannot push the order back into paying delivery', async () => {
+    const order = await checkoutService.placeOrder(
+      payload({ items: [item({ price: FREE_DELIVERY_THRESHOLD })], couponCode: 'WELCOME50' })
+    );
+    expect(order).toMatchObject({ deliveryCharge: 0, discount: 50, total: FREE_DELIVERY_THRESHOLD - 50 });
+  });
+
+  it('records the wallet payment for the coupon-reduced total', async () => {
+    await checkoutService.placeOrder(
+      payload({
+        items: [item({ price: 600 })],
+        couponCode: 'WELCOME50',
+        paymentMethod: PaymentMethod.BKASH,
+        senderNumber: '01712345678',
+        transactionId: 'TRX1234',
+      })
+    );
+    expect(paymentCreate).toHaveBeenCalledWith(expect.objectContaining({ amount: 550 }));
+  });
+
+  it('rejects an unknown coupon like the server does, without creating an order or clearing the cart', async () => {
+    await expect(
+      checkoutService.placeOrder(payload({ items: [item({ price: 600 })], couponCode: 'NOPE' }))
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', message: 'Invalid coupon code' });
+    expect(orderCreate).not.toHaveBeenCalled();
+    expect(clearCart).not.toHaveBeenCalled();
+  });
+
+  it('rejects a coupon below its minimum subtotal', async () => {
+    await expect(
+      checkoutService.placeOrder(payload({ items: [item({ price: 100 })], couponCode: 'WELCOME50' }))
+    ).rejects.toMatchObject({ message: 'Minimum order amount is ৳500' });
+    expect(orderCreate).not.toHaveBeenCalled();
+  });
+
+  it('prices delivery by the shipping address district', async () => {
+    const at = (district: string) =>
+      checkoutService.placeOrder(
+        payload({ items: [item({ price: 100 })], shippingAddress: { id: 'a1', district } as Address })
+      );
+    expect((await at('Dhaka')).deliveryCharge).toBe(60);
+    expect((await at('Gazipur')).deliveryCharge).toBe(80);
+    expect((await at('Sylhet')).deliveryCharge).toBe(120);
+    expect((await at('Sylhet')).total).toBe(220);
+  });
+
+  it('keeps free delivery above the threshold in every district', async () => {
+    const order = await checkoutService.placeOrder(
+      payload({
+        items: [item({ price: FREE_DELIVERY_THRESHOLD })],
+        shippingAddress: { id: 'a1', district: 'Sylhet' } as Address,
+      })
+    );
+    expect(order.deliveryCharge).toBe(0);
+  });
+
+  it('falls back to the configured charge for an unknown district', async () => {
+    const order = await checkoutService.placeOrder(
+      payload({ shippingAddress: { id: 'a1', district: 'Atlantis' } as Address })
+    );
+    expect(order.deliveryCharge).toBe(DELIVERY_CHARGE);
   });
 
   it('trusts the client-supplied item prices (pinned: the localStorage mock cannot reprice; POST /api/orders recomputes from the DB)', async () => {
@@ -232,14 +295,15 @@ describe('checkoutService.placeOrder totals (current behaviour)', () => {
     ['mixed lines', [item({ productId: 'a', price: 100, discountPrice: 80 }), item({ productId: 'b', price: 50, quantity: 2 })]],
     ['exactly at the free-delivery threshold', [item({ price: FREE_DELIVERY_THRESHOLD })]],
     ['just below the threshold', [item({ price: FREE_DELIVERY_THRESHOLD - 1 })]],
-  ])('agrees with the shared computeTotals without a coupon: %s', async (_name, items) => {
+  ])('agrees with the shared computeTotals: %s', async (_name, items) => {
     const order = await checkoutService.placeOrder(payload({ items }));
     const shared = computeTotals({ lines: items.map((i) => ({ price: i.price, discountPrice: i.discountPrice, quantity: i.quantity })) });
     expect(order.subtotal).toBe(shared.subtotal);
     expect(order.deliveryCharge).toBe(shared.deliveryCharge);
     expect(order.total).toBe(shared.total);
-    // Known difference: the mock stores product savings in `discount`; the server stores the coupon discount only.
-    expect(order.discount).toBe(shared.productSavings);
+    // Both store the coupon discount only (0 without a coupon); product savings stay derivable from item prices.
+    expect(order.discount).toBe(shared.discount);
+    expect(order.discount).toBe(0);
   });
 });
 
