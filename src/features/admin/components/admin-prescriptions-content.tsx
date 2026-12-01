@@ -8,12 +8,14 @@ import { AdminPageHeader } from './admin-page-header';
 import { Tabs, Tab } from '@/components/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { PrescriptionStatusBadge } from '@/components/prescription/prescription-status-badge';
+import { PrescriptionImageDialog } from '@/components/prescription/prescription-image-dialog';
+import { getPrescriptionPages } from '@/components/prescription/prescription-pages';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/loading-skeleton';
-import { FileText, Check, X, HelpCircle } from 'lucide-react';
+import { FileText, Check, X, HelpCircle, ZoomIn } from 'lucide-react';
 
 const tabs: Tab[] = [
   { id: 'all', label: 'All' },
@@ -30,6 +32,7 @@ export function AdminPrescriptionsContent() {
   const [reviewTarget, setReviewTarget] = useState<Prescription | null>(null);
   const [note, setNote] = useState('');
   const [isActioning, setIsActioning] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   const load = async () => {
     const data = await adminPrescriptionService.getAllPrescriptions();
@@ -108,6 +111,29 @@ export function AdminPrescriptionsContent() {
               <div><span className="text-muted-foreground">File:</span> <span className="font-medium">{reviewTarget.fileName}</span></div>
               {reviewTarget.orderId && <div className="col-span-2"><span className="text-muted-foreground">Linked Order:</span> <span className="font-mono font-medium">{reviewTarget.orderId}</span></div>}
             </div>
+            {getPrescriptionPages(reviewTarget).length > 0 && (
+              <ul className="flex flex-wrap gap-2">
+                {getPrescriptionPages(reviewTarget).map((page, i, all) => (
+                  <li key={`${page.fileName}-${i}`}>
+                    <button
+                      type="button"
+                      onClick={() => setViewerIndex(i)}
+                      aria-label={`View page ${i + 1} of ${all.length} full size`}
+                      className="relative flex h-24 w-24 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-border bg-muted hover:border-primary"
+                    >
+                      {page.mimeType === 'application/pdf' ? (
+                        <FileText className="h-8 w-8 text-secondary" aria-hidden="true" />
+                      ) : (
+                        // Stored data URL (demo storage); CSP allows data: images.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={page.dataUrl} alt="" className="h-full w-full object-cover" />
+                      )}
+                      <ZoomIn className="absolute bottom-1 right-1 h-4 w-4 rounded bg-card/80 p-0.5 text-foreground" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {reviewTarget.notes && (
               <div className="text-sm"><span className="text-muted-foreground">Patient Notes:</span> <p className="mt-1">{reviewTarget.notes}</p></div>
             )}
@@ -126,6 +152,13 @@ export function AdminPrescriptionsContent() {
           </div>
         )}
       </Modal>
+
+      <PrescriptionImageDialog
+        pages={reviewTarget ? getPrescriptionPages(reviewTarget) : []}
+        index={reviewTarget ? viewerIndex : null}
+        onIndexChange={setViewerIndex}
+        onClose={() => setViewerIndex(null)}
+      />
     </div>
   );
 }
