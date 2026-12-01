@@ -15,7 +15,13 @@ export interface Prescription {
   id: string;
   userId: string;
   orderId?: string;
-  imageUrl: string; // first page: data URL (demo) or a hosted URL after Phase 2
+  /**
+   * Legacy single-file field. New demo records keep their files only in `pages` and store ''
+   * here (the first page is not stored twice). Older records have a data URL or a dead mock
+   * path; the API/DB column holds a hosted URL after Phase 2. Never read it directly for
+   * display: use getPrescriptionPages(), which handles every shape.
+   */
+  imageUrl: string;
   /** All uploaded pages in order (up to 4). Older records only have imageUrl. */
   pages?: PrescriptionPage[];
   fileName: string;
@@ -38,3 +44,11 @@ export interface PrescriptionUploadPayload {
   issueDate: string;
   notes?: string;
 }
+
+/**
+ * What callers hand to the prescription repository/service to create a record.
+ * `imageUrl` is only for a legacy single-file record; when `pages` is present it is ignored and stored as ''.
+ */
+export type PrescriptionCreateInput = Omit<Prescription, 'id' | 'createdAt' | 'updatedAt' | 'imageUrl'> & {
+  imageUrl?: string;
+};

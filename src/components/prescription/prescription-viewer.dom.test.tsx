@@ -209,7 +209,6 @@ describe('PrescriptionCard thumbnails', () => {
 describe('local prescription repository storage guard', () => {
   const input = {
     userId: 'u1',
-    imageUrl: pages[0].dataUrl,
     pages,
     fileName: 'front.jpg',
     patientName: 'Rahim',

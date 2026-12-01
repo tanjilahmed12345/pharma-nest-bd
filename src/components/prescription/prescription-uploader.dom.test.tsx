@@ -310,7 +310,8 @@ describe('PrescriptionUploader form', () => {
     expect(data.notes).toBe('');
     expect(data.issueDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(data.fileName).toBe('p1.jpg');
-    expect(data.imageUrl).toBe('data:image/jpeg;base64,AAAA');
+    // The first page is carried only in `pages`, not duplicated into a second field.
+    expect(data).not.toHaveProperty('imageUrl');
     expect(data.pages).toEqual([
       { fileName: 'p1.jpg', mimeType: 'image/jpeg', size: 3, dataUrl: 'data:image/jpeg;base64,AAAA' },
       { fileName: 'p2.pdf', mimeType: 'application/pdf', size: 3, dataUrl: 'data:application/pdf;base64,AAAA' },

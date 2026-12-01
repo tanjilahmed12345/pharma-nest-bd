@@ -21,8 +21,6 @@ export interface PrescriptionUploadData {
   notes: string;
   /** Name of the first page (kept for list views). */
   fileName: string;
-  /** Data URL of the first page (kept for older consumers). */
-  imageUrl: string;
   pages: PrescriptionPage[];
 }
 
@@ -89,7 +87,6 @@ export function PrescriptionUploader({ onSubmit, isLoading, errors, processFile 
       issueDate: issueDate || todayISO(),
       notes: notes.trim(),
       fileName: pages[0].fileName,
-      imageUrl: pages[0].dataUrl,
       pages,
     });
   };

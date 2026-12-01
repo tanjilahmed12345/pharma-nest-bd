@@ -25,6 +25,8 @@ export const localPrescriptionRepository: IPrescriptionRepository = {
     const prescriptions = storage.get<Prescription[]>(STORAGE_KEYS.PRESCRIPTIONS) || [];
     const prescription: Prescription = {
       ...data,
+      // The files live in `pages`; keeping the first page's data URL in imageUrl too would store it twice.
+      imageUrl: data.pages && data.pages.length > 0 ? '' : (data.imageUrl ?? ''),
       id: `presc-${generateId()}`,
       createdAt: nowISO(),
       updatedAt: nowISO(),

@@ -1,5 +1,5 @@
 import { prescriptionRepository } from '@/repositories';
-import { Prescription, PrescriptionStatus } from '@/types';
+import { Prescription, PrescriptionCreateInput, PrescriptionStatus } from '@/types';
 import { AppError } from '@/lib/utils/app-error';
 
 export const prescriptionService = {
@@ -13,9 +13,7 @@ export const prescriptionService = {
     return prescription;
   },
 
-  uploadPrescription(
-    data: Omit<Prescription, 'id' | 'createdAt' | 'updatedAt'>
-  ): Promise<Prescription> {
+  uploadPrescription(data: PrescriptionCreateInput): Promise<Prescription> {
     return prescriptionRepository.create(data);
   },
 
@@ -37,7 +35,9 @@ export const prescriptionService = {
 
   /**
    * Request a refill from a previously approved prescription.
-   * Creates a new pending prescription with the same details.
+   * Creates a new pending prescription with the same details. The pages are carried over as they
+   * are and imageUrl is not copied (the repository stores '' whenever pages exist); an older record
+   * with only a legacy imageUrl keeps passing that single copy.
    */
   async requestRefill(prescriptionId: string): Promise<Prescription> {
     const original = await prescriptionRepository.getById(prescriptionId);
@@ -48,8 +48,8 @@ export const prescriptionService = {
 
     return prescriptionRepository.create({
       userId: original.userId,
-      imageUrl: original.imageUrl,
       pages: original.pages,
+      imageUrl: original.pages && original.pages.length > 0 ? undefined : original.imageUrl,
       fileName: `Refill - ${original.fileName}`,
       patientName: original.patientName,
       doctorName: original.doctorName,

@@ -36,7 +36,6 @@ export function UploadPrescriptionContent() {
     try {
       await prescriptionService.uploadPrescription({
         userId,
-        imageUrl: data.imageUrl,
         pages: data.pages,
         fileName: data.fileName,
         patientName: data.patientName,

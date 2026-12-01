@@ -38,7 +38,6 @@ export function CheckoutPrescriptionStep({
     try {
       const prescription = await prescriptionService.uploadPrescription({
         userId,
-        imageUrl: data.imageUrl,
         pages: data.pages,
         fileName: data.fileName,
         patientName: data.patientName,
