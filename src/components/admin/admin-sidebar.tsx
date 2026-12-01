@@ -34,7 +34,7 @@ export function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void })
 
   return (
     <>
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav aria-label="Admin" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {links.map((link) => {
           const isActive = pathname.startsWith(link.href);
           return (
@@ -42,14 +42,15 @@ export function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void })
               key={link.href}
               href={link.href}
               onClick={onNavigate}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                'flex items-center gap-3 px-3 py-2.5 min-h-11 rounded-lg text-sm font-medium transition-colors',
                 isActive
                   ? 'bg-primary text-primary-foreground'
                   : 'text-footer-text hover:text-white hover:bg-white/10'
               )}
             >
-              <link.icon className="h-4 w-4" />
+              <link.icon className="h-4 w-4" aria-hidden="true" />
               {link.label}
             </Link>
           );
@@ -60,14 +61,14 @@ export function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void })
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-footer-text hover:text-white hover:bg-white/10 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg text-sm text-footer-text hover:text-white hover:bg-white/10 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Store
         </Link>
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-white/10 transition-colors"
+          className="w-full flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg text-sm text-red-400 hover:text-red-300 hover:bg-white/10 transition-colors"
         >
           <LogOut className="h-4 w-4" />
           Logout

@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import { useCurrentUser } from '@/hooks';
-import { AdminSidebar, AdminSidebarContent } from '@/components/admin/admin-sidebar';
+import { AdminSidebar } from '@/components/admin/admin-sidebar';
+import { AdminMobileNav } from '@/components/admin/admin-mobile-nav';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/loading-skeleton';
-import { Drawer } from '@/components/ui/drawer';
+import { Skeleton, SkeletonGroup } from '@/components/ui/loading-skeleton';
 import { Lock, ShieldAlert, Menu } from 'lucide-react';
 import Link from 'next/link';
 
@@ -15,7 +15,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [mobileNav, setMobileNav] = useState(false);
 
   if (isLoading) {
-    return <div className="flex min-h-screen"><Skeleton className="w-60 hidden lg:block" /><div className="flex-1 p-6"><Skeleton className="h-16 mb-4 rounded-xl" /><Skeleton className="h-96 rounded-xl" /></div></div>;
+    return (
+      <SkeletonGroup label="Loading admin panel" className="flex min-h-screen">
+        <Skeleton className="w-60 hidden lg:block rounded-none" />
+        <div className="flex-1 min-w-0 p-4 lg:p-6"><Skeleton className="h-16 mb-4 rounded-xl" /><Skeleton className="h-96 rounded-xl" /></div>
+      </SkeletonGroup>
+    );
   }
 
   if (!isAuthenticated) {
@@ -48,23 +53,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-background">
       <AdminSidebar />
 
-      {/* Mobile nav drawer */}
-      <Drawer isOpen={mobileNav} onClose={() => setMobileNav(false)} side="left" title="Admin Menu">
-        <div className="bg-footer-bg text-white min-h-full -m-4 p-2 flex flex-col">
-          <AdminSidebarContent onNavigate={() => setMobileNav(false)} />
-        </div>
-      </Drawer>
+      <AdminMobileNav isOpen={mobileNav} onClose={() => setMobileNav(false)} />
 
-      <div className="lg:pl-60">
+      <div className="min-w-0 lg:pl-60">
         {/* Mobile topbar */}
         <div className="lg:hidden sticky top-0 z-30 h-14 bg-header-bg border-b border-border flex items-center px-4">
-          <button onClick={() => setMobileNav(true)} className="p-2 -ml-2 hover:bg-muted rounded-lg">
-            <Menu className="h-5 w-5" />
+          <button
+            type="button"
+            onClick={() => setMobileNav(true)}
+            aria-label="Open admin menu"
+            aria-haspopup="dialog"
+            aria-expanded={mobileNav}
+            aria-controls="admin-mobile-nav"
+            className="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
           <span className="ml-3 font-semibold text-sm">Admin Panel</span>
         </div>
 
-        <div className="p-4 lg:p-6">{children}</div>
+        <main id="admin-main" tabIndex={-1} className="min-w-0 p-4 focus:outline-none lg:p-6">
+          {children}
+        </main>
       </div>
     </div>
   );
