@@ -12,12 +12,35 @@ import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { ShieldCheck, LogIn } from 'lucide-react';
+import { safeNextPath } from '@/lib/safe-redirect';
 
-const demoAccounts = [
-  { label: 'Admin', email: 'admin@pharmanestbd.com', password: 'Admin@2026' },
-  { label: 'Customer (Rahim)', email: 'rahim@gmail.com', password: 'Rahim@2026' },
-  { label: 'Customer (Fatema)', email: 'fatema@gmail.com', password: 'Fatema@2026' },
-];
+interface DemoLoginAccount {
+  label: string;
+  email: string;
+  password: string;
+}
+
+// Demo quick-login is opt-in: it exists only when NEXT_PUBLIC_DEMO_ACCOUNTS (a JSON
+// array of {label,email,password}) was set at build time. Nothing is hard-coded
+// here, so a default build contains no demo credentials. The accounts must have
+// been created with the env-gated demo seed (SEED_DEMO=true, see
+// src/features/auth/demo-accounts.ts and .env.example). Never list an admin here.
+function readDemoAccounts(): DemoLoginAccount[] {
+  const raw = process.env.NEXT_PUBLIC_DEMO_ACCOUNTS;
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (a): a is DemoLoginAccount =>
+        !!a && typeof a.label === 'string' && typeof a.email === 'string' && typeof a.password === 'string',
+    );
+  } catch {
+    return [];
+  }
+}
+
+const demoAccounts = readDemoAccounts();
 
 export function LoginForm() {
   const router = useRouter();
@@ -33,13 +56,11 @@ export function LoginForm() {
     setError('');
     try {
       const session = await authService.login(data);
-      if (session.role === 'admin') {
-        router.push('/admin/dashboard');
-      } else {
-        router.push('/account');
-      }
-    } catch (err: any) {
-      setError(err.message || 'Login failed');
+      const fallback = session.role === 'admin' ? '/admin/dashboard' : '/account';
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(safeNextPath(next, fallback));
+    } catch (err: unknown) {
+      setError(err instanceof Error && err.message ? err.message : 'Login failed');
     } finally {
       setIsSubmitting(false);
     }
@@ -95,8 +116,8 @@ export function LoginForm() {
         </div>
       </Card>
 
-      {/* Demo accounts — only shown in development */}
-      {process.env.NODE_ENV !== 'production' && (
+      {/* Demo accounts: only when the demo flag was set at build time */}
+      {demoAccounts.length > 0 && (
         <Card padding="md" className="mt-4">
           <div className="flex items-center gap-2 mb-3">
             <ShieldCheck className="h-4 w-4 text-primary" />

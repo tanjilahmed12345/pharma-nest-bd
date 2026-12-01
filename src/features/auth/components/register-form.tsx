@@ -55,7 +55,7 @@ export function RegisterForm() {
           <Input label="Full Name" placeholder="Enter your full name" error={errors.name?.message} {...register('name')} />
           <Input label="Email" type="email" placeholder="you@example.com" error={errors.email?.message} {...register('email')} />
           <Input label="Phone" placeholder="01XXXXXXXXX" error={errors.phone?.message} {...register('phone')} />
-          <Input label="Password" type="password" placeholder="Min 6 characters" error={errors.password?.message} {...register('password')} />
+          <Input label="Password" type="password" placeholder="Min 8 characters" error={errors.password?.message} {...register('password')} />
           <Input label="Confirm Password" type="password" placeholder="Re-enter password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
 
           <label className="inline-flex items-center gap-2 cursor-pointer select-none">

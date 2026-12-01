@@ -31,7 +31,6 @@ export const localAuthRepository: IAuthRepository = {
       email: user.email,
       name: user.name,
       role: user.role,
-      token: `mock-token-${generateId()}`,
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
@@ -65,7 +64,6 @@ export const localAuthRepository: IAuthRepository = {
       email: newUser.email,
       name: newUser.name,
       role: newUser.role,
-      token: `mock-token-${generateId()}`,
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     };
 

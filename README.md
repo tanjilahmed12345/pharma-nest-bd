@@ -243,6 +243,15 @@ npm run typecheck && npm run lint
 
 Tests live next to the code. Current coverage is the checkout service, validators, utils and constants, and EN/BN translation parity, plus a DOM smoke test. API-route and end-to-end tests are not set up yet.
 
+## Authentication and security notes
+
+- **Session**: an httpOnly, SameSite=Lax cookie (`token`, HS256 JWT, 7 days) is the only session carrier. The token is never returned in a response body or stored in localStorage. `JWT_SECRET` is required; with no fallback, auth fails closed (HTTP 500 plus a server log) when it is unset.
+- **Rate limits** (login, register, forgot-password) are an in-memory sliding window keyed by IP+email, plus a wider per-IP window. State is **per server instance**: on Vercel each warm serverless instance has its own counters and they reset on cold start, so treat it as a best-effort brake, not a global limit. A shared store (Redis/Upstash) would make it exact.
+- **Access gate**: `src/proxy.ts` redirects visitors without a valid session cookie away from `/admin`, `/account` and `/checkout`. Roles are still enforced server-side by every API handler.
+- **Headers**: CSP (self-only), HSTS, nosniff, Referrer-Policy, X-Frame-Options and Permissions-Policy are set in `next.config.ts`.
+- **Seeding**: `npm run db:seed` creates the admin only from `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`, refuses `NODE_ENV=production` unless `ALLOW_PRODUCTION_SEED=true`, and never prints passwords. See `.env.example`.
+- **Demo accounts**: there is no admin demo login. Two public demo *customers* exist only if you run `SEED_DEMO=true npm run db:seed` on a non-production database, and the login-page quick-fill buttons appear only if `NEXT_PUBLIC_DEMO_ACCOUNTS` is set at build time (see `.env.example`). On the live site, create your own account with Create Account.
+
 ---
 
 ## Deployment

@@ -18,7 +18,6 @@ export interface AuthSession {
   email: string;
   name: string;
   role: UserRole;
-  token: string; // mock token
   expiresAt: string;
 }
 

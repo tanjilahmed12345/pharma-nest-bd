@@ -1,41 +1,61 @@
-import jwt from 'jsonwebtoken';
 import bcryptjs from 'bcryptjs';
 import { cookies } from 'next/headers';
 import { prisma } from './db';
-import type { UserRole } from '@prisma/client';
+import { AUTH_COOKIE, TOKEN_EXPIRY_SECONDS, signToken, verifyToken } from './jwt';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret-change-me';
-const TOKEN_EXPIRY = '7d';
+export { signToken, verifyToken };
+export type { JwtPayload } from './jwt';
 
-export interface JwtPayload {
-  userId: string;
-  email: string;
-  role: UserRole;
-}
+const BCRYPT_ROUNDS = 12;
+
+/**
+ * A valid bcrypt hash (cost 12) of a random throwaway value. Compared against
+ * when the login email is unknown so that unknown-user and wrong-password
+ * requests cost the same CPU time. It does not protect anything.
+ */
+export const DUMMY_PASSWORD_HASH = '$2b$12$KqKvlxCOxdXFaHV.C1KcEejJ2YZE53tRAxglXNnP8TKSTm4UAMVq6';
 
 export async function hashPassword(password: string): Promise<string> {
-  return bcryptjs.hash(password, 12);
+  return bcryptjs.hash(password, BCRYPT_ROUNDS);
 }
 
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
   return bcryptjs.compare(password, hash);
 }
 
-export function signToken(payload: JwtPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+/**
+ * Case-insensitive user lookup by an already-normalised (trimmed, lowercased)
+ * email. Uses Prisma's parameterised `mode: 'insensitive'`, so legacy rows that
+ * were stored with mixed case are still found. The oldest row wins if legacy
+ * mixed-case duplicates exist.
+ */
+export async function findUserByEmail(normalizedEmail: string) {
+  return prisma.user.findFirst({
+    where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
+    orderBy: { createdAt: 'asc' },
+  });
 }
 
-export function verifyToken(token: string): JwtPayload | null {
-  try {
-    return jwt.verify(token, JWT_SECRET) as JwtPayload;
-  } catch {
-    return null;
-  }
+/** Sets the httpOnly session cookie, the only carrier of the session token. */
+export async function setAuthCookie(token: string): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(AUTH_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: TOKEN_EXPIRY_SECONDS,
+    path: '/',
+  });
+}
+
+export async function clearAuthCookie(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(AUTH_COOKIE);
 }
 
 export async function getCurrentUser() {
   const cookieStore = await cookies();
-  const token = cookieStore.get('token')?.value;
+  const token = cookieStore.get(AUTH_COOKIE)?.value;
   if (!token) return null;
 
   const payload = verifyToken(token);

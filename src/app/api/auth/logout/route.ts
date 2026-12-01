@@ -1,8 +1,7 @@
 import { successResponse } from '@/lib/api-utils';
-import { cookies } from 'next/headers';
+import { clearAuthCookie } from '@/lib/auth';
 
 export async function POST() {
-  const cookieStore = await cookies();
-  cookieStore.delete('token');
+  await clearAuthCookie();
   return successResponse({ message: 'Logged out' });
 }

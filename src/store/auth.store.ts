@@ -13,6 +13,11 @@ interface AuthState {
   logout: () => void;
 }
 
+/**
+ * The session lives in the httpOnly cookie and is confirmed by GET /api/auth/me.
+ * Nothing about it (and certainly no token) is written to localStorage; the
+ * store only mirrors what the server last said, for rendering.
+ */
 export const useAuthStore = create<AuthState>((set) => ({
   session: null,
   isAuthenticated: false,
@@ -20,11 +25,6 @@ export const useAuthStore = create<AuthState>((set) => ({
   isLoading: true,
 
   setSession: (session) => {
-    if (session) {
-      storage.set(STORAGE_KEYS.CURRENT_SESSION, session);
-    } else {
-      storage.remove(STORAGE_KEYS.CURRENT_SESSION);
-    }
     set({
       session,
       isAuthenticated: !!session,
@@ -34,19 +34,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   loadSession: () => {
-    // First, hydrate from localStorage for instant UI
-    const cached = storage.get<AuthSession>(STORAGE_KEYS.CURRENT_SESSION);
-    if (cached) {
-      set({
-        session: cached,
-        isAuthenticated: true,
-        isAdmin: cached.role === UserRole.ADMIN,
-        isLoading: false,
-      });
-    }
+    // Earlier versions cached the whole session, including the JWT, in
+    // localStorage. Purge that leftover so no stale credential stays readable.
+    storage.remove(STORAGE_KEYS.CURRENT_SESSION);
 
-    // Then verify with the server via /api/auth/me
-    fetch('/api/auth/me')
+    fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (json?.success && json.data) {
@@ -56,10 +48,8 @@ export const useAuthStore = create<AuthState>((set) => ({
             email: user.email,
             name: user.name,
             role: user.role,
-            token: '',
             expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
           };
-          storage.set(STORAGE_KEYS.CURRENT_SESSION, session);
           set({
             session,
             isAuthenticated: true,
@@ -67,8 +57,6 @@ export const useAuthStore = create<AuthState>((set) => ({
             isLoading: false,
           });
         } else {
-          // Server says not authenticated - clear local state
-          storage.remove(STORAGE_KEYS.CURRENT_SESSION);
           set({
             session: null,
             isAuthenticated: false,
@@ -78,17 +66,15 @@ export const useAuthStore = create<AuthState>((set) => ({
         }
       })
       .catch(() => {
-        // Network error - keep cached session if available
-        if (!cached) {
-          set({ isLoading: false });
-        }
+        // Network error: treat as signed out for rendering; the cookie is untouched.
+        set({ session: null, isAuthenticated: false, isAdmin: false, isLoading: false });
       });
   },
 
   logout: () => {
     storage.remove(STORAGE_KEYS.CURRENT_SESSION);
-    // Also call the server to clear the cookie
-    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    // Ask the server to clear the httpOnly cookie.
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     set({
       session: null,
       isAuthenticated: false,
