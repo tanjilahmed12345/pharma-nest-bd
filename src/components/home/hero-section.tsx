@@ -45,7 +45,7 @@ export function HeroSection({ showcase = [] }: HeroSectionProps) {
   const cluster = pickShowcase(showcase);
 
   return (
-    <section className="bg-gradient-to-br from-primary-dark via-primary to-accent text-white dark:from-background dark:via-card dark:to-accent">
+    <section className="bg-gradient-to-br from-primary-dark via-primary-dark to-accent text-white">
       <div className="container-custom py-8 md:py-12 lg:py-16">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
           <div>

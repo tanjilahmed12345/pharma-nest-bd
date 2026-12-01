@@ -30,7 +30,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 bg-header-bg border-b border-border shadow-sm">
       <div className="container-custom">
         {/* Main header row */}
-        <div className="flex items-center justify-between h-14 md:h-16 gap-2 md:gap-4">
+        <div className="flex items-center justify-between h-14 md:h-16 gap-1 md:gap-4">
           {/* Mobile menu */}
           <button
             className={`md:hidden -ml-2 ${ICON_BUTTON}`}
@@ -63,7 +63,7 @@ export function SiteHeader() {
 
             {/* Notifications (on small screens these live in the menu drawer) */}
             <button
-              className={`relative hidden sm:inline-flex ${ICON_BUTTON}`}
+              className={`relative max-sm:hidden ${ICON_BUTTON}`}
               onClick={() => setNotificationDrawer(true)}
               aria-label={
                 unreadCount > 0
@@ -82,7 +82,7 @@ export function SiteHeader() {
               )}
             </button>
 
-            <div className="hidden sm:block">
+            <div className="max-sm:hidden">
               <ThemeToggle />
             </div>
 
@@ -105,7 +105,7 @@ export function SiteHeader() {
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 h-8 px-2 sm:px-3 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 rounded-full transition-colors"
+                className="flex items-center gap-1.5 h-8 max-sm:w-8 max-sm:justify-center px-0 sm:px-3 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 rounded-full transition-colors"
                 aria-label={t('nav.login')}
               >
                 <User className="h-4 w-4" />
