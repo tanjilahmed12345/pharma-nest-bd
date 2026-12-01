@@ -32,7 +32,8 @@ export function AdminProductImagePreview({ control }: { control: Control<Product
         Pack artwork is generated from the dosage form, generic name, strength and manufacturer. Colour follows
         the generic name, so products with the same generic match.
       </p>
-      <div aria-describedby="product-image-hint">
+      {/* aria-describedby needs an element with a role to be announced; a named group carries the hint. */}
+      <div role="group" aria-label="Generated pack image preview" aria-describedby="product-image-hint">
         <MedicineImage {...common} size="lg" />
         <ul className="mt-3 flex gap-2" aria-label="Other generated views">
           {PACK_VIEWS.filter((v) => v !== 'front').map((view) => (
