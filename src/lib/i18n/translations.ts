@@ -585,7 +585,7 @@ const translations = {
   'trxId.hint': { en: '8 to 12 letters or digits. Capital letters are added for you.', bn: '৮ থেকে ১২টি অক্ষর বা সংখ্যা। বড় হাতের অক্ষর নিজে থেকেই হবে।' },
   'trxId.errRequired': { en: 'Enter the Transaction ID from your payment message.', bn: 'পেমেন্টের মেসেজ থেকে ট্রানজেকশন আইডি লিখুন।' },
   'trxId.errChars': { en: 'Use only letters and digits, with no spaces or symbols.', bn: 'শুধু অক্ষর ও সংখ্যা ব্যবহার করুন, কোনো ফাঁকা বা চিহ্ন নয়।' },
-  'trxId.errLength': { en: 'A TrxID has 8 to 12 characters.', bn: 'TrxID ৮ থেকে ১২ অক্ষরের হয়।' },
+  'trxId.errLength': { en: 'A TrxID has 8 to 20 characters.', bn: 'TrxID ৮ থেকে ২০ অক্ষরের হয়।' },
   'trxId.guideTitle': { en: 'How to find your TrxID', bn: 'কীভাবে TrxID পাবেন' },
   'trxId.step1': { en: 'Send the exact order total to the merchant number above using {method}.', bn: '{method} দিয়ে উপরের মার্চেন্ট নম্বরে অর্ডারের ঠিক মোট টাকা পাঠান।' },
   'trxId.step2': { en: 'Open the confirmation SMS or your {method} transaction history and copy the TrxID.', bn: 'কনফার্মেশন এসএমএস বা আপনার {method} লেনদেনের ইতিহাস খুলে TrxID কপি করুন।' },

@@ -48,7 +48,7 @@ export function createRefillReminder(
   items: OrderItem[],
   days: number,
   now: Date = new Date(),
-  id: string = `refill-${order.id}`,
+  id: string = `refill-${order.id}-${now.getTime()}`,
 ): RefillReminder {
   return {
     id,

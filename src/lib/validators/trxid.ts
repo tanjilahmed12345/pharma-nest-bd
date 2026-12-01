@@ -1,10 +1,10 @@
 /**
  * Mobile-wallet transaction ID (TrxID) rules for bKash, Nagad and Rocket checkout:
- * letters and digits only, 8 to 12 characters, shown in capitals. The server accepts a
+ * letters and digits only, 8 to 20 characters, shown in capitals (bKash 10, Nagad 8, Rocket 10+). The server accepts a
  * wider range (4 to 40, with - and _) and upper-cases it, so anything valid here passes there.
  */
 export const TRXID_MIN_LENGTH = 8;
-export const TRXID_MAX_LENGTH = 12;
+export const TRXID_MAX_LENGTH = 20;
 
 export type TrxIdError = 'required' | 'characters' | 'length';
 

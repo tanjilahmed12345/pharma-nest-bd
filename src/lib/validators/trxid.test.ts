@@ -9,10 +9,11 @@ describe('normalizeTrxId', () => {
 });
 
 describe('validateTrxId', () => {
-  it('accepts 8 to 12 uppercase letters and digits', () => {
+  it('accepts 8 to 20 uppercase letters and digits', () => {
     expect(validateTrxId('8N7A6D5EE3')).toBeNull();
     expect(validateTrxId('ABCD1234')).toBeNull(); // 8, lower bound
-    expect(validateTrxId('ABCD12345678')).toBeNull(); // 12, upper bound
+    expect(validateTrxId('ABCD12345678')).toBeNull(); // 12
+    expect(validateTrxId('ABCD1234567890123456')).toBeNull(); // 20, upper bound
   });
 
   it('accepts lower case input because it is normalised to capitals', () => {
@@ -24,9 +25,9 @@ describe('validateTrxId', () => {
     expect(validateTrxId('   ')).toBe('required');
   });
 
-  it('rejects anything shorter than 8 or longer than 12', () => {
+  it('rejects anything shorter than 8 or longer than 20', () => {
     expect(validateTrxId('ABC1234')).toBe('length');
-    expect(validateTrxId('ABCD123456789')).toBe('length');
+    expect(validateTrxId('ABCD12345678901234567')).toBe('length');
   });
 
   it('rejects punctuation and non-ASCII characters', () => {

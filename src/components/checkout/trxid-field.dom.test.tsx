@@ -29,7 +29,7 @@ describe('TrxIdField', () => {
   it('flags a too-short ID and clears the message once it is valid', () => {
     render(<Harness />);
     fireEvent.change(input(), { target: { value: 'ab12' } });
-    expect(screen.getByRole('alert').textContent).toMatch(/8 to 12/);
+    expect(screen.getByRole('alert').textContent).toMatch(/8 to 20/);
     expect(input().getAttribute('aria-invalid')).toBe('true');
     fireEvent.change(input(), { target: { value: 'ab123456' } });
     expect(screen.queryByRole('alert')).toBeNull();

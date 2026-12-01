@@ -121,3 +121,13 @@ describe('order view helpers', () => {
     expect(input[0].timestamp).toBe('2025-03-02T00:00:00Z');
   });
 });
+
+describe('refill reminder ids', () => {
+  it('gives a re-scheduled reminder for the same order a new id', () => {
+    const order = { id: 'o1', orderNumber: 'PN-O1' };
+    const a = createRefillReminder(order, [], 7, new Date('2026-12-01T00:00:00Z'));
+    const b = createRefillReminder(order, [], 7, new Date('2026-12-09T00:00:00Z'));
+    expect(a.id).not.toBe(b.id);
+    expect(a.orderId).toBe(b.orderId);
+  });
+});
