@@ -1,20 +1,22 @@
 import { Product } from '@/types';
 import { SectionHeader } from '@/components/ui/section-header';
-import { ProductGrid } from '@/components/product/product-grid';
+import { ProductRail } from './product-rail';
 
 export interface FeaturedProductsSectionProps {
   products: Product[];
-  title?: string;
+  title: string;
   subtitle?: string;
   viewAllHref?: string;
+  viewAllLabel?: string;
   onAddToCart?: (productId: string) => void;
 }
 
 export function FeaturedProductsSection({
   products,
-  title = 'Featured Products',
-  subtitle = 'Popular medicines and health essentials',
+  title,
+  subtitle,
   viewAllHref = '/shop',
+  viewAllLabel,
   onAddToCart,
 }: FeaturedProductsSectionProps) {
   if (products.length === 0) return null;
@@ -22,8 +24,8 @@ export function FeaturedProductsSection({
   return (
     <section className="py-6 md:py-8">
       <div className="container-custom">
-        <SectionHeader title={title} subtitle={subtitle} viewAllHref={viewAllHref} />
-        <ProductGrid products={products} onAddToCart={onAddToCart} columns={4} />
+        <SectionHeader title={title} subtitle={subtitle} viewAllHref={viewAllHref} viewAllLabel={viewAllLabel} />
+        <ProductRail products={products} onAddToCart={onAddToCart} />
       </div>
     </section>
   );

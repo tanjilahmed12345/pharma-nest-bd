@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { SectionHeader } from '@/components/ui/section-header';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n/use-translation';
@@ -13,11 +13,13 @@ const faqKeys: { q: TranslationKey; a: TranslationKey }[] = [
   { q: 'faq.q3', a: 'faq.a3' },
   { q: 'faq.q4', a: 'faq.a4' },
   { q: 'faq.q5', a: 'faq.a5' },
+  { q: 'faq.q6', a: 'faq.a6' },
 ];
 
 export function FaqPreview() {
   const [open, setOpen] = useState<number | null>(null);
   const { t } = useTranslation();
+  const baseId = useId();
 
   return (
     <section className="py-8 md:py-10">
@@ -48,8 +50,12 @@ export function FaqPreview() {
                   )}
                 >
                   <button
+                    type="button"
+                    id={`${baseId}-q${idx}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`${baseId}-a${idx}`}
                     onClick={() => setOpen(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between gap-3 px-5 py-4 text-sm font-medium text-foreground text-left hover:bg-primary/5 transition-colors"
+                    className="w-full flex items-center justify-between gap-3 px-5 py-4 min-h-12 text-sm font-medium text-foreground text-left hover:bg-primary/5 transition-colors"
                   >
                     <span className="flex items-center gap-3">
                       <span className={cn(
@@ -66,7 +72,12 @@ export function FaqPreview() {
                     )} />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 pl-14 text-sm text-muted-foreground leading-relaxed">
+                    <div
+                      id={`${baseId}-a${idx}`}
+                      role="region"
+                      aria-labelledby={`${baseId}-q${idx}`}
+                      className="px-5 pb-4 pl-14 text-sm text-muted-foreground leading-relaxed"
+                    >
                       {t(faq.a)}
                     </div>
                   )}
