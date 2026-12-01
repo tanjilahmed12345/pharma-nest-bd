@@ -132,11 +132,11 @@ export function AdminProductsContent() {
       header: 'Price',
       cell: (p) => (
         <span className="text-sm">
-          <Money amount={p.discountPrice || p.price} className="font-medium" />
+          <Money locale="en" amount={p.discountPrice || p.price} className="font-medium" />
           {p.discountPrice ? (
             <del className="ml-1 text-xs text-muted-foreground">
               <span className="sr-only">Original price </span>
-              <Money amount={p.price} />
+              <Money locale="en" amount={p.price} />
             </del>
           ) : null}
         </span>

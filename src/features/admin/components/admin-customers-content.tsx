@@ -80,7 +80,7 @@ export function AdminCustomersContent() {
     },
     { id: 'phone', header: 'Phone', cell: (c) => <span className="text-sm">{c.user.phone || '-'}</span> },
     { id: 'orders', header: 'Orders', cell: (c) => <span className="text-sm font-medium tabular-nums">{c.orderCount}</span> },
-    { id: 'spent', header: 'Spent', cell: (c) => <Money amount={c.totalSpent} className="text-sm" /> },
+    { id: 'spent', header: 'Spent', cell: (c) => <Money locale="en" amount={c.totalSpent} className="text-sm" /> },
     { id: 'joined', header: 'Joined', hideBelowLg: true, cell: (c) => <span className="text-sm text-muted-foreground">{formatDate(c.user.createdAt)}</span> },
     {
       id: 'status',

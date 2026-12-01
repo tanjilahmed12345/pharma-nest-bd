@@ -6,7 +6,7 @@ import { generateId, nowISO } from '@/lib/utils';
 import { partitionDueReminders, summarizeNames, type RefillReminder } from '@/lib/orders/refill';
 import { interpolate } from '@/lib/i18n/format';
 import { t } from '@/lib/i18n/translations';
-import { useLanguageStore } from '@/store/language.store';
+import { getActiveLocale } from '@/store/language.store';
 
 interface NotificationState {
   notifications: Notification[];
@@ -28,7 +28,7 @@ interface NotificationState {
 }
 
 function refillNotificationText(reminder: RefillReminder) {
-  const locale = useLanguageStore.getState().locale;
+  const locale = getActiveLocale();
   const { shown, more } = summarizeNames(reminder.productNames);
   const names = shown.join(', ');
   const list = more > 0 ? `${names} ${interpolate(t('refill.andMore', locale), { n: more })}` : names;

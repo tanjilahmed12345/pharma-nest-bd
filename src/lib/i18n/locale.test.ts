@@ -103,7 +103,7 @@ describe('label map coverage', () => {
   it('resolves labels per locale and passes unknown values through', () => {
     expect(statusLabel.order('out_for_delivery', 'en')).toBe('Out for Delivery');
     expect(statusLabel.order('out_for_delivery', 'bn')).toBe('ডেলিভারির পথে');
-    expect(statusLabel.payment('cod_pending', 'bn')).toBe('ক্যাশ অন ডেলিভারি (বাকি)');
+    expect(statusLabel.payment('cod_pending', 'bn')).toBe('ডেলিভারির সময় পরিশোধ');
     expect(statusLabel.prescription('needs_clarification', 'bn')).toBe('আরও তথ্য প্রয়োজন');
     expect(statusLabel.dosageForm('syrup', 'bn')).toBe('সিরাপ');
     expect(statusLabel.order('brand_new_status', 'bn')).toBe('brand_new_status');
@@ -118,7 +118,7 @@ describe('translateError', () => {
   });
 
   it('handles parameterised messages', () => {
-    expect(translateError('Minimum order amount is ৳500', 'error.generic', 'bn')).toBe('ন্যূনতম অর্ডার ৳500');
+    expect(translateError('Minimum order amount is ৳500', 'error.generic', 'bn')).toBe('ন্যূনতম অর্ডারের পরিমাণ ৳৫০০');
     expect(translateError(new Error('Napa is out of stock'), 'error.generic', 'bn')).toBe('Napa স্টকে নেই');
   });
 

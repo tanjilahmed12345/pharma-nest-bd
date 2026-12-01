@@ -125,28 +125,28 @@ export function AdminOrderDetailsContent({ orderId }: { orderId: string }) {
 
       <Card>
         <h2 className="mb-2 text-sm font-semibold">Items ({order.items.reduce((s, i) => s + i.quantity, 0)})</h2>
-        <OrderItemList items={order.items} />
+        <OrderItemList items={order.items} locale="en" />
       </Card>
 
       <Card>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Subtotal</span>
-            <Money amount={order.subtotal} />
+            <Money locale="en" amount={order.subtotal} />
           </div>
           {order.discount > 0 && (
             <div className="flex justify-between text-success">
               <span>Discount</span>
-              <Money amount={order.discount} negative />
+              <Money locale="en" amount={order.discount} negative />
             </div>
           )}
           <div className="flex justify-between">
             <span className="text-muted-foreground">Delivery</span>
-            {order.deliveryCharge === 0 ? <span>Free</span> : <Money amount={order.deliveryCharge} />}
+            {order.deliveryCharge === 0 ? <span>Free</span> : <Money locale="en" amount={order.deliveryCharge} />}
           </div>
           <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
             <span>Total</span>
-            <Money amount={order.total} className="text-primary" />
+            <Money locale="en" amount={order.total} className="text-primary" />
           </div>
         </div>
       </Card>

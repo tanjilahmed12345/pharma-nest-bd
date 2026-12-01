@@ -43,10 +43,10 @@ export function AdminDashboardContent() {
         />
         <DashboardStatCard
           title="Revenue"
-          value={<Money amount={stats.totalRevenue} />}
+          value={<Money locale="en" amount={stats.totalRevenue} />}
           hint={
             <>
-              <Money amount={stats.salesThisMonth} /> this month · delivered orders
+              <Money locale="en" amount={stats.salesThisMonth} /> this month · delivered orders
             </>
           }
           icon={<DollarSign className="h-5 w-5" />}

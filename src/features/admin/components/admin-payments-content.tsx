@@ -106,7 +106,7 @@ export function AdminPaymentsContent() {
     },
     { id: 'sender', header: 'Sender', cell: (p) => <span className="font-mono text-sm">{p.senderNumber || '-'}</span> },
     { id: 'txn', header: 'TxnID', hideBelowLg: true, cell: (p) => <span className="font-mono text-sm break-all">{p.transactionId || '-'}</span> },
-    { id: 'amount', header: 'Amount', cell: (p) => <Money amount={p.amount} className="text-sm font-medium" /> },
+    { id: 'amount', header: 'Amount', cell: (p) => <Money locale="en" amount={p.amount} className="text-sm font-medium" /> },
     { id: 'status', header: 'Status', cell: (p) => <StatusPill status={p.status} label={PAYMENT_STATUS_LABELS[p.status] || p.status} /> },
     {
       id: 'action',
@@ -173,7 +173,7 @@ export function AdminPaymentsContent() {
               <div>
                 <dt className="text-muted-foreground">Amount</dt>
                 <dd className="font-medium">
-                  <Money amount={reviewTarget.amount} />
+                  <Money locale="en" amount={reviewTarget.amount} />
                 </dd>
               </div>
               <div className="min-w-0">
@@ -204,7 +204,7 @@ export function AdminPaymentsContent() {
         description={
           reviewTarget ? (
             <>
-              The {methodLabels[reviewTarget.method] || reviewTarget.method} payment of <Money amount={reviewTarget.amount} /> will be marked rejected and the
+              The {methodLabels[reviewTarget.method] || reviewTarget.method} payment of <Money locale="en" amount={reviewTarget.amount} /> will be marked rejected and the
               order&apos;s payment status will follow. The customer will need to resubmit.
             </>
           ) : null

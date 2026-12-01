@@ -2,6 +2,7 @@
 
 import { t, type Locale, type TranslationKey } from './translations';
 import { useLocale } from './locale-context';
+import { localizeDigits } from './format';
 
 /**
  * Services and the API throw AppErrors with English messages (also used by tests, logs
@@ -54,9 +55,9 @@ export function translateError(err: unknown, fallbackKey: TranslationKey, locale
   const stock = OUT_OF_STOCK.exec(message);
   if (stock) return fill(t('error.outOfStock', locale), { name: stock[1] });
   const min = MIN_ORDER.exec(message);
-  if (min) return fill(t('error.couponMinOrder', locale), { amount: min[1] });
+  if (min) return fill(t('error.couponMinOrder', locale), { amount: localizeDigits(min[1], locale) });
   const applied = COUPON_APPLIED.exec(message);
-  if (applied) return fill(t('error.couponApplied', locale), { amount: applied[1] });
+  if (applied) return fill(t('error.couponApplied', locale), { amount: localizeDigits(applied[1], locale) });
 
   // Unknown message: English visitors keep the original text, others get the generic sentence.
   return locale === 'en' ? message : t(fallbackKey, locale);

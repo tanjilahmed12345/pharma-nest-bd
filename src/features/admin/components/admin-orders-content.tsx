@@ -74,7 +74,7 @@ export function AdminOrdersContent() {
       },
     },
     { id: 'date', header: 'Date', cell: (o) => <span className="text-sm text-muted-foreground">{formatDate(o.createdAt)}</span> },
-    { id: 'total', header: 'Total', cell: (o) => <Money amount={o.total} className="text-sm font-medium" /> },
+    { id: 'total', header: 'Total', cell: (o) => <Money locale="en" amount={o.total} className="text-sm font-medium" /> },
     { id: 'status', header: 'Status', cell: (o) => <OrderStatusBadge status={o.orderStatus} /> },
     {
       id: 'payment',
