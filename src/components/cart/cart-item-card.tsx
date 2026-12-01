@@ -28,6 +28,8 @@ export function CartItemCard({ product, quantity, onUpdateQuantity, onRemove }: 
           dosageForm={product.dosageForm}
           strength={product.strength}
           manufacturer={product.manufacturer}
+          genericName={product.genericName}
+          image={product.image}
           size="xs"
         />
       </Link>

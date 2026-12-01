@@ -9,6 +9,7 @@ import { Category, DosageForm } from '@/types';
 import { adminProductService } from '@/services/admin';
 import { slugify, getErrorMessage } from '@/lib/utils';
 import { AdminPageHeader } from './admin-page-header';
+import { AdminProductImagePreview } from './admin-product-image-preview';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -36,10 +37,12 @@ export function AdminProductForm({ productId }: AdminProductFormProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  // Existing media is kept on edit; the illustration is used until real photos exist.
+  const [media, setMedia] = useState<{ image: string; gallery: string[] }>({ image: '', gallery: [] });
 
   // z.coerce.number() makes the schema's input type differ from its output type,
   // so useForm is typed with <input, context, output>.
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<ProductFormInput, unknown, ProductFormData>({
+  const { register, handleSubmit, reset, control, formState: { errors } } = useForm<ProductFormInput, unknown, ProductFormData>({
     resolver: zodResolver(productSchema),
     defaultValues: {
       isPrescriptionRequired: false,
@@ -58,6 +61,7 @@ export function AdminProductForm({ productId }: AdminProductFormProps) {
       if (productId) {
         const product = await adminProductService.getProductById(productId);
         if (product) {
+          setMedia({ image: product.image, gallery: product.gallery });
           reset({
             name: product.name,
             genericName: product.genericName,
@@ -107,8 +111,8 @@ export function AdminProductForm({ productId }: AdminProductFormProps) {
         packSize: data.packSize,
         price: data.price,
         discountPrice: data.discountPrice || undefined,
-        image: '/images/products/placeholder.jpg',
-        gallery: [] as string[],
+        image: media.image || '/images/products/placeholder.jpg',
+        gallery: media.gallery,
         shortDescription: data.shortDescription,
         description: data.description || '',
         indications: data.indications || '',
@@ -188,6 +192,8 @@ export function AdminProductForm({ productId }: AdminProductFormProps) {
 
           {/* Sidebar */}
           <div className="space-y-4">
+            <AdminProductImagePreview control={control} />
+
             <Card padding="lg">
               <h3 className="text-sm font-semibold mb-4">Pricing & Stock</h3>
               <div className="space-y-4">

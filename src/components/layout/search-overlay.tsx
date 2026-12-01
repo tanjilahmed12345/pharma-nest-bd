@@ -107,6 +107,8 @@ export function SearchOverlay() {
                     dosageForm={product.dosageForm}
                     strength={product.strength}
                     manufacturer={product.manufacturer}
+                    genericName={product.genericName}
+                    image={product.image}
                     size="xs"
                     className="shrink-0 rounded-lg"
                   />

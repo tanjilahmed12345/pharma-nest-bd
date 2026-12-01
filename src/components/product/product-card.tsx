@@ -32,6 +32,8 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
           dosageForm={product.dosageForm}
           strength={product.strength}
           manufacturer={product.manufacturer}
+          genericName={product.genericName}
+          image={product.image}
           isPrescriptionRequired={product.isPrescriptionRequired}
           size="sm"
         />
