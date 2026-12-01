@@ -16,6 +16,12 @@ describe('buildCartWhatsAppMessage', () => {
     expect(msg).toContain('Deliver to: Sylhet');
   });
 
+  it('does not repeat the strength when the product name already contains it', () => {
+    const msg = buildCartWhatsAppMessage({ lines: [{ name: 'Napa 500mg', strength: '500mg', quantity: 1, unitPrice: 15 }], total: 15 });
+    expect(msg).toContain('1. Napa 500mg x 1 = ৳15.00');
+    expect(msg).not.toContain('500mg 500mg');
+  });
+
   it('omits the district when none is chosen and shows Free delivery', () => {
     const msg = buildCartWhatsAppMessage({ lines, total: 10, district: null, deliveryCharge: 0 });
     expect(msg).not.toContain('Deliver to');

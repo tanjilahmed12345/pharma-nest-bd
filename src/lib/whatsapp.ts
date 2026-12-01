@@ -35,7 +35,10 @@ export function buildCartWhatsAppMessage(input: WhatsAppCartInput): string {
   const out: string[] = ['Hello PharmaNest BD, I would like to order:', ''];
   const shown = input.lines.slice(0, MAX_WHATSAPP_LINES);
   shown.forEach((line, i) => {
-    const label = line.strength && line.strength !== 'N/A' ? `${line.name} ${line.strength}` : line.name;
+    // Seed names already carry the strength ("Napa 500mg"); do not repeat it.
+    const showStrength =
+      !!line.strength && line.strength !== 'N/A' && !line.name.toLowerCase().includes(line.strength.toLowerCase());
+    const label = showStrength ? `${line.name} ${line.strength}` : line.name;
     out.push(`${i + 1}. ${label} x ${line.quantity} = ${taka(line.unitPrice * line.quantity)}`);
   });
   const hidden = input.lines.length - shown.length;
