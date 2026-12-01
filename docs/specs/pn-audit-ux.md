@@ -1,0 +1,44 @@
+# PharmaNest BD UX/UI audit (read-only; code review + curl of live HTML; no browser/screenshots)
+
+Context: all data is localStorage-seeded client-side (40 products, 10 categories, full BD geo). The live HTML is only the shell (topbar, header), so content renders after hydration. Product images: `Product.image` points to /images/products/*.jpg but /public/images does not exist. The field is never rendered. `MedicineImage` (components/product/medicine-image.tsx) draws a lucide icon + text on a gradient instead.
+
+## HIGH
+1. Product imagery (medicine-image.tsx, product-card.tsx, product-gallery.tsx). Cards look like coloured tiles with icon and text, not products. Palette is hashed from manufacturer, so same-company items look the same. xs/md sizes use text-[9px]. Suggest the SVG pack generator below. Effort M.
+2. Bangla font (app/layout.tsx, globals.css). Only Geist (latin subset) is loaded. Bangla falls back to a system font. Android/Windows often render conjuncts poorly, and `font-family` has no Bangla stack. Add `Noto_Sans_Bengali` (or Hind Siliguri) via next/font with subsets ['bengali'], and apply it under `html[lang=bn]`. Effort S.
+3. Bangla coverage. Only 31 files use `useTranslation`. These are English-only: checkout (all steps and address form), cart page, product-info, product-specs/reviews/filters/sort, search-overlay (hardcoded placeholder even though translations exist), order success/track, login/register, upload-prescription, all account pages, home section titles (home-page-content.tsx passes literal English titles). Seed has `nameBn` for geo but forms show English. Effort L (mechanical; extend translations.ts). Also `html lang` is "en" at SSR and flips after hydration.
+4. Search is name-only, overlay-only. site-header.tsx renders a fake search button, not an input, so the header is not a real search-first one. Search matches name/generic/brand/tags substring, with no "same generic, other brands" panel or typo tolerance, and the overlay does not support Enter-to-results or keyboard result navigation. Suggest a real `<input role=combobox>` in the header with generic and brand badges, plus an "Alternatives (same generic)" block on the PDP. Effort M.
+5. Missing pack-size/strip pricing (product-info.tsx, types/product.ts). `packSize` is a string only. Add a selector (strip of 10 / box of 100) with per-unit price; "per strip" is the BD norm. Effort M.
+6. Delivery ETA and area-aware info is absent (only admin deliveryCharge). Add a "Deliver to: district" chip in the header/PDP with ETA and fee, reusing bangladesh-geo.ts. Effort M.
+7. Upload prescription is fake and not keyboard-reachable (prescription-uploader.tsx). The file input is `hidden` (display:none), the label is not focusable, and there is no drag-drop, no preview, and no size/type validation. Upload stores `/prescriptions/mock-*.jpg`, not the file. For a demo, store a base64 thumbnail and add tabindex/`sr-only` input with focus ring. Effort M.
+8. Accessibility contrast (globals.css). `--muted-foreground` #5f7a7b on #f5f7f7 is 4.29:1, on muted #eef1f1 4.06:1 (fails 4.5:1 for 10-12px text, which is used widely). `--secondary` #e76f51 white text 3.09:1 (hero CTA, badges). Dark primary #1a8a7e with white 4.2:1. Footer text on dark 4.8-6.4 OK. Darken muted-foreground to about #4a6465, secondary to about #c2502f. Effort S.
+9. Focus visibility. Buttons use `focus:ring-2` at /20-/30 opacity (almost invisible). Inputs rely on ring-primary/20. Header icon buttons, product-card add-to-cart, language/theme toggles have no focus style. Add a global `:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px }`. Effort S.
+10. Button variant bug (button.tsx). `secondary` and `success` hover to `bg-green-700` although secondary is orange, so hover turns green. `danger` hover is red-600. Use tokens. Effort S.
+
+## MEDIUM
+11. Header icon buttons carry hardcoded English aria-labels ("Open menu", "Cart", "Search"). Cart badge has no accessible count. Modal/drawer have role=dialog and Esc, but no focus trap or return-focus (check ui/modal.tsx, drawer.tsx). The search overlay has no role=dialog and no Esc handler. Effort S-M.
+12. Product-card density and touch targets. Add-to-cart is h-8 (32px) and the quantity stepper is h-7/h-8 (below the 44px touch guidance). Cards use text-[9-11px] micro text. Use h-10 on mobile. Effort S.
+13. Rx badge exists (prescription-badge.tsx) but the PDP warning is generic and the card badge is small. Add an Rx banner with an "Upload prescription" CTA directly on the PDP and cart. Effort S.
+14. Offers and category nav. Desktop nav has 5 links and no category mega-menu or horizontal category rail. There is no offers banner or flash-sale strip on the home page. A category grid exists. Add a promo carousel/strip and a "Shop by condition" row. Effort M.
+15. Hero is a plain gradient with text only (hero-section.tsx), with no imagery, no search field and no delivery promise. Put a search input and "Upload Rx / Call / WhatsApp order" in the hero. Effort S-M.
+16. Order-on-WhatsApp/call. A floating WhatsApp button exists (whatsapp-button.tsx), but it overlaps mobile bottom UI and the sticky add-to-cart area, and the pre-filled message has no product or cart context. Add "Order on WhatsApp" with the cart contents. Effort S.
+17. Missing loading/error states. No `loading.tsx` or per-route error boundaries (only app/error.tsx). Skeletons are used only on home/product grids. Admin tables, account and checkout show blank until `isDataReady`. Effort M.
+18. Cart and checkout friction. Check guest checkout (login redirect?), and inline address validation uses zod but labels in English only. Address form resets district/upazila on every division change, which also fires on mount. Add phone-format hint (01XXXXXXXXX), a saved-address default, and COD/bKash instructions with TrxID validation. Effort M.
+19. Reorder and reminders are absent. Add a "Reorder" button on account order cards (reuse cart.store.addItem) and a refill reminder (local notification store already exists). Effort S (reorder), M (reminder).
+20. Dark mode. Tokens are complete and the toggle works, but the theme defaults to 'light' and is applied after hydration (flash). Add an inline script in layout.tsx. MedicineImage uses Tailwind palette classes outside the tokens, and hero hardcodes hex colours. Effort S.
+
+## LOW
+21. Trust: the topbar has a fake phone number and a "Licensed Pharmacy" line but no DGDA licence number, pharmacist name or return policy link. Add a licence block to the footer and PDP. Effort S.
+22. Typography is Geist only. Use a clear heading scale, tabular-nums for prices, and 16px base on mobile inputs (text-sm inputs trigger iOS zoom). Effort S.
+23. Admin: table density and the tab/filter toolbar are fine. Add empty states, confirm dialogs on destructive actions, and mobile card layout for tables. Admin gate is client-side (use-require-admin.ts), so it is not secure. Flag to the developer, not a UI fix. Effort M.
+24. Product admin form saves a `placeholder.jpg` path. Replace with a form-type + colour picker that feeds the SVG generator. Effort S.
+25. Favicon is the only brand asset. Logo is just a lucide Pill. Create a proper wordmark/SVG mark. Effort S.
+26. Metadata: no Open Graph, no per-page titles. Effort S.
+
+## Recommended image approach
+Procedural SVG pack illustrations, generated from product fields, with no raster assets and no trademarks.
+- Create `components/product/pack-illustration.tsx` that returns inline SVG chosen by `dosageForm`: blister strip (tablet/capsule, with foil), carton box (tablet/capsule outer pack), amber bottle with cap and label (syrup/suspension/drops/solution), ampoule/vial plus syringe (injection), tube (cream/ointment/gel), inhaler, sachet (powder), spray bottle, device.
+- Colour comes from a controlled medical palette (teal, blue, green, slate, violet and so on) keyed by hash of `genericName`, not manufacturer. The label shows a generic wordmark (`genericName` + strength) in a neutral typeface and a small "Rx" tag. Do not draw the real brand logo or the manufacturer's trade dress.
+- Render at all sizes through the existing `MedicineImage` API, so cards, cart, search and gallery all upgrade at once. Gallery: 2-3 variants (front pack, blister, side) to give the PDP a carousel.
+- Add soft ground shadow, a light gradient, and a `<title>`/`role="img"` with an alt of "{name} {strength} {dosageForm} pack (illustration)". Respect dark mode via CSS variables.
+- Why: zero licensing risk, tiny payload, themeable, resolution-independent, and consistent with the seeded 40 products. Optionally allow `Product.image` override when real photos are uploaded later through next/image.
+- Rejected: stock photos (licence/trust issues and a large package); hand-made PNGs (no scalability).
