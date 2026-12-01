@@ -12,5 +12,6 @@ export interface DashboardStats {
   recentOrders: Order[];
   salesThisMonth: number;
   ordersThisMonth: number;
+  ordersToday: number;
   totalCustomers: number;
 }

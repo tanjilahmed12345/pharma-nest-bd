@@ -1,87 +1,147 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StoreSettings } from '@/types';
 import { settingsService } from '@/services/settings';
 import { AdminPageHeader } from './admin-page-header';
+import { AdminDetailSkeleton, AdminLoadError } from '@/components/admin/admin-states';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Alert } from '@/components/ui/alert';
-import { Skeleton } from '@/components/ui/loading-skeleton';
+import { useAdminData } from '../hooks/use-admin-data';
+import { useAdminAction } from '../hooks/use-admin-action';
 import { Save, Store, Wallet, Truck } from 'lucide-react';
 
-export function AdminSettingsContent() {
-  const [settings, setSettings] = useState<StoreSettings | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-  const [success, setSuccess] = useState(false);
+const loadSettings = () => settingsService.getSettings();
 
-  useEffect(() => {
-    settingsService.getSettings().then(setSettings).finally(() => setIsLoading(false));
-  }, []);
+type TextKey = 'storeName' | 'storeEmail' | 'storePhone' | 'storeAddress' | 'bkashMerchant' | 'nagadMerchant' | 'rocketMerchant' | 'currencySymbol';
+type NumberKey = 'deliveryCharge' | 'freeDeliveryThreshold';
 
-  const update = (key: keyof StoreSettings, value: string | number) => {
-    if (!settings) return;
-    setSettings({ ...settings, [key]: value });
+/** Number fields stay strings while editing so clearing the box does not snap to 0. */
+type Draft = Pick<StoreSettings, TextKey> & Record<NumberKey, string>;
+type Errors = Partial<Record<TextKey | NumberKey, string>>;
+
+function toDraft(s: StoreSettings): Draft {
+  return {
+    storeName: s.storeName,
+    storeEmail: s.storeEmail,
+    storePhone: s.storePhone,
+    storeAddress: s.storeAddress,
+    bkashMerchant: s.bkashMerchant,
+    nagadMerchant: s.nagadMerchant,
+    rocketMerchant: s.rocketMerchant,
+    currencySymbol: s.currencySymbol,
+    deliveryCharge: String(s.deliveryCharge),
+    freeDeliveryThreshold: String(s.freeDeliveryThreshold),
   };
+}
+
+function validate(d: Draft): Errors {
+  const errors: Errors = {};
+  if (!d.storeName.trim()) errors.storeName = 'Enter the store name';
+  if (d.storeEmail.trim() && !/^\S+@\S+\.\S+$/.test(d.storeEmail.trim())) errors.storeEmail = 'Enter a valid email address';
+  for (const key of ['deliveryCharge', 'freeDeliveryThreshold'] as const) {
+    const n = Number(d[key]);
+    if (d[key].trim() === '' || !Number.isFinite(n) || n < 0) errors[key] = 'Enter a number, 0 or more';
+  }
+  return errors;
+}
+
+function SettingsForm({ initial }: { initial: StoreSettings }) {
+  const { run, pendingKey } = useAdminAction();
+  const [draft, setDraft] = useState<Draft>(() => toDraft(initial));
+  const [errors, setErrors] = useState<Errors>({});
+
+  const set = (key: TextKey | NumberKey, value: string) => {
+    setDraft((d) => ({ ...d, [key]: value }));
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const text = (key: TextKey, label: string, extra?: { type?: string; inputMode?: 'tel' | 'email' }) => (
+    <Input label={label} value={draft[key]} error={errors[key]} onChange={(e) => set(key, e.target.value)} {...extra} />
+  );
+  const number = (key: NumberKey, label: string) => (
+    <Input label={label} type="number" inputMode="decimal" min={0} value={draft[key]} error={errors[key]} onChange={(e) => set(key, e.target.value)} />
+  );
 
   const handleSave = async () => {
-    if (!settings) return;
-    setIsSaving(true);
-    setSuccess(false);
-    try {
-      await settingsService.updateSettings(settings);
-      setSuccess(true);
-    } finally {
-      setIsSaving(false);
-    }
+    const found = validate(draft);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    await run(
+      'save',
+      () =>
+        settingsService.updateSettings({
+          ...draft,
+          deliveryCharge: Number(draft.deliveryCharge),
+          freeDeliveryThreshold: Number(draft.freeDeliveryThreshold),
+        }),
+      { success: 'Settings saved', failure: 'Could not save the settings. Please try again.' },
+    );
   };
 
-  if (isLoading || !settings) return <div className="space-y-4"><Skeleton className="h-8 w-40" /><Skeleton className="h-96 rounded-xl" /></div>;
-
   return (
-    <div className="space-y-6">
-      <AdminPageHeader title="Settings" description="Manage store configuration" />
-
-      {success && <Alert variant="success">Settings saved successfully!</Alert>}
-
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Store info */}
+    <form
+      noValidate
+      className="space-y-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void handleSave();
+      }}
+    >
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card padding="lg">
-          <h3 className="text-sm font-semibold mb-4 flex items-center gap-2"><Store className="h-4 w-4 text-primary" /> Store Information</h3>
+          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
+            <Store className="h-4 w-4 text-primary" aria-hidden="true" /> Store Information
+          </h2>
           <div className="space-y-4">
-            <Input label="Store Name" value={settings.storeName} onChange={(e) => update('storeName', e.target.value)} />
-            <Input label="Email" value={settings.storeEmail} onChange={(e) => update('storeEmail', e.target.value)} />
-            <Input label="Phone" value={settings.storePhone} onChange={(e) => update('storePhone', e.target.value)} />
-            <Input label="Address" value={settings.storeAddress} onChange={(e) => update('storeAddress', e.target.value)} />
+            {text('storeName', 'Store Name')}
+            {text('storeEmail', 'Email', { type: 'email', inputMode: 'email' })}
+            {text('storePhone', 'Phone', { type: 'tel', inputMode: 'tel' })}
+            {text('storeAddress', 'Address')}
           </div>
         </Card>
 
-        {/* Payment */}
         <Card padding="lg">
-          <h3 className="text-sm font-semibold mb-4 flex items-center gap-2"><Wallet className="h-4 w-4 text-primary" /> Payment Settings</h3>
+          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
+            <Wallet className="h-4 w-4 text-primary" aria-hidden="true" /> Payment Settings
+          </h2>
           <div className="space-y-4">
-            <Input label="bKash Merchant Number" value={settings.bkashMerchant} onChange={(e) => update('bkashMerchant', e.target.value)} />
-            <Input label="Nagad Merchant Number" value={settings.nagadMerchant} onChange={(e) => update('nagadMerchant', e.target.value)} />
-            <Input label="Rocket Merchant Number" value={settings.rocketMerchant} onChange={(e) => update('rocketMerchant', e.target.value)} />
+            {text('bkashMerchant', 'bKash Merchant Number', { inputMode: 'tel' })}
+            {text('nagadMerchant', 'Nagad Merchant Number', { inputMode: 'tel' })}
+            {text('rocketMerchant', 'Rocket Merchant Number', { inputMode: 'tel' })}
           </div>
         </Card>
 
-        {/* Delivery */}
         <Card padding="lg">
-          <h3 className="text-sm font-semibold mb-4 flex items-center gap-2"><Truck className="h-4 w-4 text-primary" /> Delivery Settings</h3>
+          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
+            <Truck className="h-4 w-4 text-primary" aria-hidden="true" /> Delivery Settings
+          </h2>
           <div className="space-y-4">
-            <Input label="Delivery Charge (BDT)" type="number" value={settings.deliveryCharge} onChange={(e) => update('deliveryCharge', Number(e.target.value))} />
-            <Input label="Free Delivery Threshold (BDT)" type="number" value={settings.freeDeliveryThreshold} onChange={(e) => update('freeDeliveryThreshold', Number(e.target.value))} />
-            <Input label="Currency Symbol" value={settings.currencySymbol} onChange={(e) => update('currencySymbol', e.target.value)} />
+            {number('deliveryCharge', 'Delivery Charge (BDT)')}
+            {number('freeDeliveryThreshold', 'Free Delivery Threshold (BDT)')}
+            {text('currencySymbol', 'Currency Symbol')}
           </div>
         </Card>
       </div>
 
-      <Button onClick={handleSave} isLoading={isSaving} size="lg">
-        <Save className="h-4 w-4" /> Save Settings
+      <Button type="submit" isLoading={pendingKey === 'save'} size="lg" className="w-full sm:w-auto">
+        <Save className="h-4 w-4" aria-hidden="true" /> Save Settings
       </Button>
+    </form>
+  );
+}
+
+export function AdminSettingsContent() {
+  const { data, status, retry } = useAdminData(loadSettings);
+
+  if (status === 'loading') return <AdminDetailSkeleton label="Loading settings" />;
+  if (status === 'error' || !data) return <AdminLoadError what="settings" onRetry={retry} />;
+
+  return (
+    <div className="space-y-6">
+      <AdminPageHeader title="Settings" description="Manage store configuration" className="mb-0" />
+      <SettingsForm initial={data} />
     </div>
   );
 }

@@ -1,23 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useMemo, useState } from 'react';
 import { Order } from '@/types';
 import { adminOrderService } from '@/services/admin';
-import { formatPrice, formatDate } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
 import { AdminPageHeader } from './admin-page-header';
 import { AdminTableToolbar } from '@/components/admin/admin-table-toolbar';
+import { AdminDataTable, type AdminColumn } from '@/components/admin/admin-data-table';
+import { AdminLinkButton } from '@/components/admin/admin-link-button';
+import { AdminListSkeleton, AdminLoadError } from '@/components/admin/admin-states';
 import { Tabs, Tab } from '@/components/ui/tabs';
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { StatusPill } from '@/components/common/status-pill';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Skeleton } from '@/components/ui/loading-skeleton';
-import { Eye, ShoppingCart } from 'lucide-react';
+import { Money } from '@/components/ui/price';
+import { useAdminData } from '../hooks/use-admin-data';
+import { Eye, ShoppingCart, SearchX } from 'lucide-react';
 
-const tabs: Tab[] = [
+const TAB_DEFS = [
   { id: 'all', label: 'All' },
   { id: 'pending', label: 'Pending' },
   { id: 'prescription_review_pending', label: 'Rx Review' },
@@ -26,64 +28,114 @@ const tabs: Tab[] = [
   { id: 'delivered', label: 'Delivered' },
 ];
 
+const loadOrders = () => adminOrderService.getAllOrders();
+
 export function AdminOrdersContent() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, status, retry } = useAdminData(loadOrders);
   const [activeTab, setActiveTab] = useState('all');
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    adminOrderService.getAllOrders().then(setOrders).finally(() => setIsLoading(false));
-  }, []);
+  const orders = useMemo(() => data ?? [], [data]);
 
-  let filtered = activeTab === 'all' ? orders : orders.filter((o) => o.orderStatus === activeTab);
-  if (search) {
-    const q = search.toLowerCase();
-    filtered = filtered.filter((o) => o.orderNumber.toLowerCase().includes(q));
-  }
+  const tabs: Tab[] = useMemo(
+    () =>
+      TAB_DEFS.map((t) => ({
+        ...t,
+        count: t.id === 'all' ? orders.length : orders.filter((o) => o.orderStatus === t.id).length,
+      })),
+    [orders],
+  );
 
-  if (isLoading) return <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 rounded" />)}</div>;
+  const filtered = useMemo(() => {
+    let list = activeTab === 'all' ? orders : orders.filter((o) => o.orderStatus === activeTab);
+    const q = search.trim().toLowerCase();
+    if (q) list = list.filter((o) => o.orderNumber.toLowerCase().includes(q));
+    return list;
+  }, [orders, activeTab, search]);
+
+  if (status === 'loading') return <AdminListSkeleton rows={6} label="Loading orders" />;
+  if (status === 'error') return <AdminLoadError what="orders" onRetry={retry} />;
+
+  const columns: AdminColumn<Order>[] = [
+    {
+      id: 'order',
+      header: 'Order',
+      card: 'title',
+      cell: (o) => {
+        const count = o.items.reduce((s, i) => s + i.quantity, 0);
+        return (
+          <div className="min-w-0">
+            <p className="font-mono text-sm font-medium break-all">{o.orderNumber}</p>
+            <p className="text-xs text-muted-foreground">
+              {count} item{count === 1 ? '' : 's'}
+            </p>
+          </div>
+        );
+      },
+    },
+    { id: 'date', header: 'Date', cell: (o) => <span className="text-sm text-muted-foreground">{formatDate(o.createdAt)}</span> },
+    { id: 'total', header: 'Total', cell: (o) => <Money amount={o.total} className="text-sm font-medium" /> },
+    { id: 'status', header: 'Status', cell: (o) => <OrderStatusBadge status={o.orderStatus} /> },
+    {
+      id: 'payment',
+      header: 'Payment',
+      hideBelowLg: true,
+      cell: (o) => <StatusPill status={o.paymentStatus} label={PAYMENT_STATUS_LABELS[o.paymentStatus] || o.paymentStatus} />,
+    },
+    {
+      id: 'action',
+      header: 'Action',
+      card: 'actions',
+      cell: (o) => (
+        <AdminLinkButton href={`/admin/orders/${o.id}`} variant="outline" size="sm" aria-label={`View order ${o.orderNumber}`}>
+          <Eye className="mr-1.5 h-4 w-4" aria-hidden="true" /> View
+        </AdminLinkButton>
+      ),
+    },
+  ];
 
   return (
     <div>
-      <AdminPageHeader title="Orders" description={`${orders.length} total orders`} />
-      <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} className="mb-4" />
-      <AdminTableToolbar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Search by order number..." />
+      <AdminPageHeader title="Orders" description={`${orders.length} total order${orders.length === 1 ? '' : 's'}`} />
 
-      {filtered.length === 0 ? (
-        <EmptyState icon={<ShoppingCart className="h-12 w-12" />} title="No orders found" />
+      {orders.length === 0 ? (
+        <EmptyState
+          icon={<ShoppingCart className="h-10 w-10" />}
+          title="No orders yet"
+          description="New orders will show up here as customers check out."
+          action={<AdminLinkButton href="/admin/dashboard" variant="outline">Back to dashboard</AdminLinkButton>}
+        />
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Order</TableHead>
-              <TableHead className="hidden sm:table-cell">Date</TableHead>
-              <TableHead>Total</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="hidden md:table-cell">Payment</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filtered.map((o) => (
-              <TableRow key={o.id}>
-                <TableCell>
-                  <p className="font-mono font-medium text-sm">{o.orderNumber}</p>
-                  <p className="text-xs text-muted-foreground">{o.items.length} item{o.items.length !== 1 ? 's' : ''}</p>
-                </TableCell>
-                <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">{formatDate(o.createdAt)}</TableCell>
-                <TableCell className="font-medium text-sm">{formatPrice(o.total)}</TableCell>
-                <TableCell><OrderStatusBadge status={o.orderStatus} /></TableCell>
-                <TableCell className="hidden md:table-cell"><StatusPill status={o.paymentStatus} label={PAYMENT_STATUS_LABELS[o.paymentStatus] || o.paymentStatus} /></TableCell>
-                <TableCell>
-                  <Link href={`/admin/orders/${o.id}`}>
-                    <Button variant="ghost" size="icon"><Eye className="h-4 w-4" /></Button>
-                  </Link>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <>
+          <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} className="mb-4" />
+          <AdminTableToolbar
+            searchValue={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search by order number..."
+            searchLabel="Search orders by number"
+          />
+
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={<SearchX className="h-10 w-10" />}
+              title="No orders found"
+              description="No order matches this tab and search."
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setActiveTab('all');
+                    setSearch('');
+                  }}
+                >
+                  Show all orders
+                </Button>
+              }
+            />
+          ) : (
+            <AdminDataTable label="Orders" columns={columns} rows={filtered} rowKey={(o) => o.id} />
+          )}
+        </>
       )}
     </div>
   );

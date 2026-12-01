@@ -1,3 +1,4 @@
+import { LOW_STOCK_THRESHOLD } from '@/lib/constants/admin';
 import { orderRepository, productRepository, prescriptionRepository, paymentRepository, userRepository } from '@/repositories';
 import {
   DashboardStats,
@@ -6,8 +7,6 @@ import {
   PaymentStatus,
   UserRole,
 } from '@/types';
-
-const LOW_STOCK_THRESHOLD = 20;
 
 export const adminDashboardService = {
   async getDashboardStats(): Promise<DashboardStats> {
@@ -50,11 +49,17 @@ export const adminDashboardService = {
         p.status === PaymentStatus.PENDING || p.status === PaymentStatus.SUBMITTED
     ).length;
 
-    const lowStockProducts = allProducts.filter(
-      (p) => p.isActive && p.stockQty <= LOW_STOCK_THRESHOLD && p.stockQty > 0
-    );
+    // Includes sold-out active products (stockQty 0): they need restocking most.
+    const lowStockProducts = allProducts
+      .filter((p) => p.isActive && p.stockQty <= LOW_STOCK_THRESHOLD)
+      .sort((a, b) => a.stockQty - b.stockQty || a.name.localeCompare(b.name));
 
-    const recentOrders = orders.slice(0, 10);
+    const recentOrders = [...orders]
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+      .slice(0, 10);
+
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+    const ordersToday = orders.filter((o) => o.createdAt >= startOfToday).length;
 
     const ordersThisMonth = orders.filter(
       (o) => o.createdAt >= startOfMonth
@@ -83,6 +88,7 @@ export const adminDashboardService = {
       recentOrders,
       salesThisMonth,
       ordersThisMonth,
+      ordersToday,
       totalCustomers,
     };
   },
