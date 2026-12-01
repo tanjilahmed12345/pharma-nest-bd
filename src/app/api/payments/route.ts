@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
       // No unique index on transactionId yet, so serialise same-id submissions
       // with a transaction-scoped advisory lock and check in code.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${data.transactionId}))`;
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${data.transactionId}))`;
 
       const reused = await tx.paymentSubmission.findFirst({
         where: { transactionId: { equals: data.transactionId, mode: 'insensitive' } },

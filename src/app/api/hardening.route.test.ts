@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({
   $transaction: vi.fn(),
-  $queryRaw: vi.fn(),
+  $executeRaw: vi.fn(),
   address: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn(), delete: vi.fn() },
   cartItem: { findUnique: vi.fn(), upsert: vi.fn(), update: vi.fn(), delete: vi.fn() },
   wishlistItem: { findUnique: vi.fn(), create: vi.fn(), delete: vi.fn() },
@@ -72,7 +72,7 @@ beforeEach(() => {
   auth.requireAuth.mockResolvedValue(USER);
   auth.requireAdmin.mockResolvedValue(ADMIN);
   db.$transaction.mockImplementation((fn: (tx: typeof db) => unknown) => fn(db));
-  db.$queryRaw.mockResolvedValue([]);
+  db.$executeRaw.mockResolvedValue(1);
 });
 
 describe('mass assignment: addresses', () => {
@@ -183,7 +183,7 @@ describe('payments (customer)', () => {
       status: 'submitted',
       userId: USER.id,
     });
-    expect(db.$queryRaw).toHaveBeenCalled(); // advisory lock
+    expect(db.$executeRaw).toHaveBeenCalled(); // advisory lock
   });
 
   it('rejects an amount different from the order total', async () => {
