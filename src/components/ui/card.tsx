@@ -18,9 +18,9 @@ export function Card({ children, className, padding = 'md', hover }: CardProps) 
   return (
     <div
       className={cn(
-        'bg-card rounded-xl border border-border shadow-sm',
+        'bg-card text-card-foreground rounded-xl border border-border shadow-card',
         paddings[padding],
-        hover && 'transition-shadow hover:shadow-md',
+        hover && 'transition-shadow hover:shadow-raised',
         className
       )}
     >

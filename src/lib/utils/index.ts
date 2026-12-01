@@ -17,6 +17,21 @@ export function generateOrderNumber(): string {
   return `${prefix}-${timestamp}-${random}`;
 }
 
+/** "napa-extend-665mg" -> "Napa Extend 665mg" (page titles before the catalog is server-side). */
+export function titleFromSlug(slug: string): string {
+  let decoded = slug;
+  try {
+    decoded = decodeURIComponent(slug);
+  } catch {
+    // Malformed escape sequence: fall back to the raw slug.
+  }
+  return decoded
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
 export function formatPrice(amount: number): string {
   return `${CURRENCY}${amount.toFixed(2)}`;
 }

@@ -12,9 +12,9 @@ const icons = {
 };
 
 const styles = {
-  success: 'bg-green-50 border-green-300 text-green-800',
-  error: 'bg-red-50 border-red-300 text-red-800',
-  info: 'bg-blue-50 border-blue-300 text-blue-800',
+  success: 'border-success/40 text-success',
+  error: 'border-danger/40 text-danger',
+  info: 'border-accent/40 text-accent',
 };
 
 function ToastItem({ toast }: { toast: Toast }) {
@@ -30,18 +30,20 @@ function ToastItem({ toast }: { toast: Toast }) {
   return (
     <div
       className={cn(
-        'flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg transition-all duration-300 min-w-[280px] max-w-sm',
+        'flex items-center gap-3 px-4 py-3 rounded-lg border bg-card shadow-raised transition-all duration-300 motion-reduce:transition-none min-w-[280px] max-w-[calc(100vw-2rem)] sm:max-w-sm',
         styles[toast.type],
         visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0'
       )}
     >
-      <Icon className="h-5 w-5 shrink-0" />
-      <p className="text-sm font-medium flex-1">{toast.message}</p>
+      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+      <p className="text-sm font-medium flex-1 text-foreground">{toast.message}</p>
       <button
+        type="button"
         onClick={() => removeToast(toast.id)}
-        className="shrink-0 p-0.5 rounded hover:bg-black/5 transition-colors"
+        aria-label="Dismiss notification"
+        className="shrink-0 inline-flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:bg-muted transition-colors cursor-pointer"
       >
-        <X className="h-4 w-4" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );
@@ -50,10 +52,9 @@ function ToastItem({ toast }: { toast: Toast }) {
 export function ToastContainer() {
   const toasts = useToastStore((s) => s.toasts);
 
-  if (toasts.length === 0) return null;
-
+  // Always mounted so the live region exists before the first message arrives.
   return (
-    <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
+    <div role="status" aria-live="polite" className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />
       ))}

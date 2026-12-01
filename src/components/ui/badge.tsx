@@ -11,10 +11,10 @@ const variantStyles: Record<string, string> = {
   default: 'bg-muted text-muted-foreground',
   primary: 'bg-primary/10 text-primary',
   secondary: 'bg-secondary/10 text-secondary',
-  success: 'bg-green-50 text-green-700',
-  warning: 'bg-amber-50 text-amber-700',
-  danger: 'bg-red-50 text-red-700',
-  outline: 'border border-border text-muted-foreground bg-card',
+  success: 'bg-success/10 text-success',
+  warning: 'bg-warning/10 text-warning',
+  danger: 'bg-danger/10 text-danger',
+  outline: 'border border-border-strong text-muted-foreground bg-card',
 };
 
 export function Badge({ variant = 'default', size = 'sm', children, className }: BadgeProps) {
@@ -22,7 +22,7 @@ export function Badge({ variant = 'default', size = 'sm', children, className }:
     <span
       className={cn(
         'inline-flex items-center font-medium rounded-full whitespace-nowrap',
-        size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs',
+        size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-sm',
         variantStyles[variant],
         className
       )}

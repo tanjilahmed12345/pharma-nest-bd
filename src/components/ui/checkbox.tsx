@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, InputHTMLAttributes } from 'react';
+import { forwardRef, useId, InputHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
@@ -9,15 +9,17 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ className, label, id, ...props }, ref) => {
-    const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
+    const autoId = useId();
+    const inputId = id || autoId;
     return (
-      <label htmlFor={inputId} className="inline-flex items-center gap-2 cursor-pointer select-none">
+      // min-h-11: the whole label row is the 44px touch target.
+      <label htmlFor={inputId} className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer select-none">
         <input
           ref={ref}
           type="checkbox"
           id={inputId}
           className={cn(
-            'h-4 w-4 rounded border-border text-primary focus:ring-primary/20 cursor-pointer',
+            'h-5 w-5 shrink-0 rounded border-border-strong bg-input-bg text-primary accent-primary cursor-pointer',
             className
           )}
           {...props}
