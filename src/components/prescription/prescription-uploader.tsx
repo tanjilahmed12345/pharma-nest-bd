@@ -1,113 +1,181 @@
 'use client';
 
-import { useState } from 'react';
-import { Upload, FileText, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Upload } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Alert } from '@/components/ui/alert';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import type { PrescriptionPage } from '@/types';
+import { PrescriptionFilePicker } from './prescription-file-picker';
+import { usePrescriptionFiles } from './use-prescription-files';
+import type { ProcessFile } from './prescription-image';
 
-export interface PrescriptionUploaderProps {
-  onSubmit: (data: {
-    patientName: string;
-    doctorName: string;
-    issueDate: string;
-    notes: string;
-    fileName: string;
-  }) => void;
-  isLoading?: boolean;
-  errors?: Record<string, string>;
+export interface PrescriptionUploadData {
+  patientName: string;
+  doctorName: string;
+  /** YYYY-MM-DD; defaults to today when the user leaves it empty. */
+  issueDate: string;
+  notes: string;
+  /** Name of the first page (kept for list views). */
+  fileName: string;
+  /** Data URL of the first page (kept for older consumers). */
+  imageUrl: string;
+  pages: PrescriptionPage[];
 }
 
-export function PrescriptionUploader({ onSubmit, isLoading, errors }: PrescriptionUploaderProps) {
-  const [fileName, setFileName] = useState('');
+export interface PrescriptionUploaderProps {
+  /** Called only with valid data (a ready file, patient name and consent). Throwing or rejecting is the caller's to handle. */
+  onSubmit: (data: PrescriptionUploadData) => void | Promise<void>;
+  isLoading?: boolean;
+  /** Server/caller errors by field; `form` is shown above the submit button. */
+  errors?: Record<string, string>;
+  /** Test seam: replaces the canvas/FileReader pipeline. */
+  processFile?: ProcessFile;
+}
+
+interface FieldErrors {
+  files?: string;
+  patientName?: string;
+  consent?: string;
+  form?: string;
+}
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+export function PrescriptionUploader({ onSubmit, isLoading, errors, processFile }: PrescriptionUploaderProps) {
+  const { t } = useTranslation();
+  const files = usePrescriptionFiles(processFile);
   const [patientName, setPatientName] = useState('');
   const [doctorName, setDoctorName] = useState('');
   const [issueDate, setIssueDate] = useState('');
   const [notes, setNotes] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) setFileName(file.name);
-  };
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const patientRef = useRef<HTMLInputElement>(null);
+  const consentRef = useRef<HTMLInputElement>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const clear = (key: keyof FieldErrors) =>
+    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ patientName, doctorName, issueDate, notes, fileName });
+    const ready = files.items.filter((i) => i.status === 'ready' && i.page);
+    const next: FieldErrors = {};
+
+    if (files.isProcessing) next.files = t('rx.err.wait');
+    else if (ready.length === 0) next.files = t('rx.err.noFile');
+    if (!patientName.trim()) next.patientName = t('rx.err.patient');
+    if (!consent) next.consent = t('rx.err.consent');
+
+    setFieldErrors(next);
+    if (next.files) return fileInputRef.current?.focus();
+    if (next.patientName) return patientRef.current?.focus();
+    if (next.consent) return consentRef.current?.focus();
+
+    const pages: PrescriptionPage[] = ready.map((item) => ({
+      fileName: item.name,
+      mimeType: item.page!.mimeType,
+      size: item.page!.size,
+      dataUrl: item.page!.dataUrl,
+    }));
+    await onSubmit({
+      patientName: patientName.trim(),
+      doctorName: doctorName.trim(),
+      issueDate: issueDate || todayISO(),
+      notes: notes.trim(),
+      fileName: pages[0].fileName,
+      imageUrl: pages[0].dataUrl,
+      pages,
+    });
   };
+
+  const patientError = fieldErrors.patientName ?? errors?.patientName;
+  const consentError = fieldErrors.consent ?? errors?.consent;
+  const formError = errors?.form ?? fieldErrors.form;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Upload area */}
-      <div>
-        <label className="block text-sm font-medium mb-1.5">Prescription Image/PDF</label>
-        <label
-          className={cn(
-            'flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed rounded-xl cursor-pointer transition-colors',
-            fileName ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/30 hover:bg-muted/50'
-          )}
-        >
-          <input type="file" accept="image/*,.pdf" onChange={handleFileChange} className="hidden" />
-          {fileName ? (
-            <div className="flex items-center gap-2 text-primary">
-              <FileText className="h-6 w-6" />
-              <span className="text-sm font-medium">{fileName}</span>
-              <button
-                type="button"
-                onClick={(e) => { e.preventDefault(); setFileName(''); }}
-                className="p-0.5 hover:bg-primary/10 rounded"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          ) : (
-            <>
-              <Upload className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">
-                <span className="font-medium text-primary">Click to upload</span> or drag and drop
-              </p>
-              <p className="text-xs text-muted-foreground">JPG, PNG or PDF (max 5MB)</p>
-            </>
-          )}
-        </label>
-        {errors?.fileName && <p className="mt-1 text-xs text-danger">{errors.fileName}</p>}
-      </div>
-
-      <Input
-        label="Patient Name"
-        value={patientName}
-        onChange={(e) => setPatientName(e.target.value)}
-        placeholder="Enter patient name"
-        error={errors?.patientName}
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <PrescriptionFilePicker
+        ref={fileInputRef}
+        items={files.items}
+        problems={files.problems}
+        onAddFiles={(list) => {
+          clear('files');
+          void files.addFiles(list);
+        }}
+        onRemove={files.removeFile}
+        error={fieldErrors.files ?? errors?.fileName}
+        disabled={isLoading}
       />
 
       <Input
-        label="Doctor Name"
+        ref={patientRef}
+        label={t('rx.form.patient')}
+        required
+        value={patientName}
+        onChange={(e) => {
+          setPatientName(e.target.value);
+          clear('patientName');
+        }}
+        placeholder={t('rx.form.patientPh')}
+        autoComplete="name"
+        error={patientError}
+      />
+
+      <Input
+        label={t('rx.form.doctor')}
         value={doctorName}
         onChange={(e) => setDoctorName(e.target.value)}
-        placeholder="Enter doctor name"
+        placeholder={t('rx.form.doctorPh')}
         error={errors?.doctorName}
       />
 
       <Input
-        label="Issue Date"
+        label={t('rx.form.issueDate')}
         type="date"
+        max={todayISO()}
         value={issueDate}
         onChange={(e) => setIssueDate(e.target.value)}
         error={errors?.issueDate}
       />
 
       <Textarea
-        label="Notes (optional)"
+        label={t('rx.form.notes')}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        placeholder="Any additional information..."
+        placeholder={t('rx.form.notesPh')}
         rows={3}
       />
 
-      <Button type="submit" fullWidth isLoading={isLoading}>
-        <Upload className="h-4 w-4" />
-        Upload Prescription
+      <div>
+        <Checkbox
+          ref={consentRef}
+          checked={consent}
+          onChange={(e) => {
+            setConsent(e.target.checked);
+            clear('consent');
+          }}
+          label={t('rx.form.consent')}
+          aria-invalid={consentError ? true : undefined}
+          aria-describedby={consentError ? 'rx-consent-error' : undefined}
+        />
+        {consentError && (
+          <p id="rx-consent-error" role="alert" className="mt-1 text-sm text-danger">
+            {consentError}
+          </p>
+        )}
+      </div>
+
+      {formError && <Alert variant="danger">{formError}</Alert>}
+
+      <Button type="submit" fullWidth isLoading={isLoading} disabled={files.isProcessing}>
+        {!isLoading && <Upload className="h-4 w-4" aria-hidden="true" />}
+        {isLoading ? t('rx.form.submitting') : t('prescription.upload')}
       </Button>
     </form>
   );

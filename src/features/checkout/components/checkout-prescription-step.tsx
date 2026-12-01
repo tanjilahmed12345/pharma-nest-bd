@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { PrescriptionStatus } from '@/types';
 import { prescriptionService } from '@/services/prescription';
-import { PrescriptionUploader } from '@/components/prescription/prescription-uploader';
+import { PrescriptionUploader, type PrescriptionUploadData } from '@/components/prescription/prescription-uploader';
+import { AppError } from '@/lib/utils/app-error';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2 } from 'lucide-react';
@@ -25,33 +27,19 @@ export function CheckoutPrescriptionStep({
   onBack,
   canProceed,
 }: CheckoutPrescriptionStepProps) {
+  const { t } = useTranslation();
   const [isUploading, setIsUploading] = useState(false);
   const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
 
-  const handleUpload = async (data: {
-    patientName: string;
-    doctorName: string;
-    issueDate: string;
-    notes: string;
-    fileName: string;
-  }) => {
-    // Validate
-    const errs: Record<string, string> = {};
-    if (!data.patientName) errs.patientName = 'Patient name is required';
-    if (!data.doctorName) errs.doctorName = 'Doctor name is required';
-    if (!data.issueDate) errs.issueDate = 'Issue date is required';
-    if (!data.fileName) errs.fileName = 'Please upload a prescription file';
-    if (Object.keys(errs).length > 0) {
-      setUploadErrors(errs);
-      return;
-    }
-
+  const handleUpload = async (data: PrescriptionUploadData) => {
+    // The uploader validates the form (file, patient name, consent) before calling this.
     setIsUploading(true);
     setUploadErrors({});
     try {
       const prescription = await prescriptionService.uploadPrescription({
         userId,
-        imageUrl: `/prescriptions/mock-${Date.now()}.jpg`,
+        imageUrl: data.imageUrl,
+        pages: data.pages,
         fileName: data.fileName,
         patientName: data.patientName,
         doctorName: data.doctorName,
@@ -60,6 +48,13 @@ export function CheckoutPrescriptionStep({
         status: PrescriptionStatus.PENDING,
       });
       onSetPrescription(prescription.id);
+    } catch (e) {
+      setUploadErrors({
+        form:
+          e instanceof AppError && e.code === 'STORAGE_FULL'
+            ? t('rx.err.storageFull')
+            : t('rx.err.saveFailed'),
+      });
     } finally {
       setIsUploading(false);
     }
