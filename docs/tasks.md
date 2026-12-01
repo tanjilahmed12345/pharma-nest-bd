@@ -35,7 +35,12 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
 - P14 DONE (Phase 2: server delivery by district, stripsPerBox field) Product and cart features: strip/box pack selector with per-unit price; "same generic alternatives" block; Rx banner with an upload CTA on PDP and cart; "Deliver to" district chip with ETA and fee (bangladesh-geo); one shared computeTotals with a district fee table and real coupon application; Order on WhatsApp with cart context.
 - P15 DONE (open: first page stored twice via imageUrl+pages; real file storage in P23) Prescription upload: an accessible file input (sr-only + focus ring), drag-drop, preview, type/size validation, and the demo stores a data URL thumbnail in localStorage until Phase 2.
 - P16 IN_PROGRESS Account and orders: Reorder button, order timeline polish, refill reminders (notification store), loading/empty/error states everywhere, checkout address-reset bug, TrxID guidance.
-- P17 IN_PROGRESS Admin polish: empty states, confirm dialogs, mobile card tables, loading states.
+- P17 DONE Admin polish: empty states, confirm dialogs, mobile card tables, loading states.
+
+- P18 PLANNED Review follow-ups:
+  - adminOrderService transition test; useAdminAction pending set; quiet refresh errors become a toast; close the admin drawer at lg.
+  - Shared Modal/Drawer focus trap and return; ConfirmDialog on admin prescriptions.
+  - Store the prescription first page once; seed-guard hostaddr.
 
 ## Phase 2: Real database (HELD for the owner's DB step)
 - P20 PLANNED Migration: indexes, unique transactionId, order snapshot address fields, a sequence for order numbers; catalog seed in prisma/seed.ts (env-guarded).
