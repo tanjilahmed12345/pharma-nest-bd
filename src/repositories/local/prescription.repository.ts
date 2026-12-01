@@ -49,7 +49,9 @@ export const localPrescriptionRepository: IPrescriptionRepository = {
       reviewedAt: nowISO(),
       updatedAt: nowISO(),
     };
-    storage.set(STORAGE_KEYS.PRESCRIPTIONS, prescriptions);
+    if (!storage.trySet(STORAGE_KEYS.PRESCRIPTIONS, prescriptions)) {
+      throw AppError.storageFull('Not enough browser storage to save this change');
+    }
     return prescriptions[idx];
   },
 };

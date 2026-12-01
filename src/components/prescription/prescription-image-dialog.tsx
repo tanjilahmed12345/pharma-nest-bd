@@ -124,7 +124,7 @@ export function PrescriptionImageDialog({ pages, index, onIndexChange, onClose }
               <p className="text-sm text-muted-foreground">{t('rx.dialog.pdfNote')}</p>
               <a
                 href={page.dataUrl}
-                download={page.fileName}
+                download={/\.pdf$/i.test(page.fileName) ? page.fileName : `${page.fileName.replace(/\.[^.]+$/, '')}.pdf`}
                 className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary-dark"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />

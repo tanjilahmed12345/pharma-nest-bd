@@ -1,7 +1,7 @@
 import type { Prescription, PrescriptionPage } from '@/types';
 import { dataUrlByteSize } from './prescription-files';
 
-const SAFE_DATA_URL = /^data:(image\/(jpeg|png|webp|gif)|application\/pdf)[;,]/;
+const SAFE_DATA_URL = /^data:(image\/(jpeg|png|webp)|application\/pdf)[;,]/;
 
 /** Only render stored data URLs of the types we create; never an arbitrary string from storage. */
 export function isRenderableDataUrl(url: string | undefined): url is string {
