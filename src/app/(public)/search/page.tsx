@@ -1,9 +1,8 @@
 import { SearchPageContent } from '@/features/catalog/components/search-page-content';
 
-export const metadata = {
-  title: 'Search Medicines',
-  robots: { index: false, follow: true },
-};
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('meta.search', undefined, { robots: { index: false, follow: true } });
 
 export default function SearchPage() {
   return <SearchPageContent />;

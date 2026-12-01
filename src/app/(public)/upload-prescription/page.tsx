@@ -1,6 +1,8 @@
 import { UploadPrescriptionContent } from '@/features/prescription/components/upload-prescription-content';
 
-export const metadata = { title: 'Upload Prescription' };
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('nav.uploadRx');
 
 export default function UploadPrescriptionPage() {
   return <UploadPrescriptionContent />;

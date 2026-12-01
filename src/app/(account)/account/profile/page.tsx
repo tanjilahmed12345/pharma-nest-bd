@@ -1,6 +1,8 @@
 import { AccountProfileContent } from '@/features/account/components/account-profile-content';
 
-export const metadata = { title: 'Profile' };
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('meta.profile');
 
 export default function ProfilePage() {
   return <AccountProfileContent />;

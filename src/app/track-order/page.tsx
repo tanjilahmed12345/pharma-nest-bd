@@ -1,6 +1,8 @@
 import { TrackOrderPageContent } from '@/features/orders/components/track-order-page-content';
 
-export const metadata = { title: 'Track Order' };
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('nav.trackOrder');
 
 export default function TrackOrderPage() {
   return <TrackOrderPageContent />;

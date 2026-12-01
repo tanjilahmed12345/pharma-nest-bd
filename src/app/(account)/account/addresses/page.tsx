@@ -1,6 +1,8 @@
 import { AccountAddressesContent } from '@/features/account/components/account-addresses-content';
 
-export const metadata = { title: 'My Addresses' };
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('acctAddr.title');
 
 export default function AddressesPage() {
   return <AccountAddressesContent />;

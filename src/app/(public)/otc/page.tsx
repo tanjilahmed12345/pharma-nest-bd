@@ -1,9 +1,8 @@
 import { FilteredCatalogContent } from '@/features/catalog/components/filtered-catalog-content';
 
-export const metadata = {
-  title: 'OTC Medicines',
-  description: 'Over-the-counter medicines available without a prescription.',
-};
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('nav.otc', 'meta.otcDesc');
 
 export default function OtcPage() {
   return (

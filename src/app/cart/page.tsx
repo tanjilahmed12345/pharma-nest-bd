@@ -1,8 +1,8 @@
 import { CartPageContent } from '@/features/cart/components/cart-page-content';
 
-export const metadata = {
-  title: 'Cart',
-};
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('header.cart');
 
 export default function CartPage() {
   return <CartPageContent />;

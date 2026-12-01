@@ -9,7 +9,9 @@ import { ToastContainer } from '@/components/ui/toast';
 import { LOCALE_COOKIE, parseLocale } from '@/lib/i18n/locale';
 import { LocaleProvider } from '@/lib/i18n/locale-context';
 import { themeInitScript } from '@/lib/theme';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { t } from '@/lib/i18n/translations';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -30,28 +32,36 @@ const hindSiliguri = Hind_Siliguri({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: `${SITE_NAME} - ${SITE_TAGLINE}`,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description: SITE_DESCRIPTION,
-  applicationName: SITE_NAME,
-  keywords: ['pharmacy', 'medicine', 'Bangladesh', 'online pharmacy', 'health', 'bKash', 'cash on delivery'],
-  openGraph: {
-    type: 'website',
-    siteName: SITE_NAME,
-    locale: 'en_BD',
-    title: `${SITE_NAME} - ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${SITE_NAME} - ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
-  },
-};
+/** Site title/description in the visitor's language (pn_locale cookie). The brand stays Latin. */
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const tagline = t('meta.tagline', locale);
+  const description = t('meta.siteDescription', locale);
+  const defaultTitle = `${SITE_NAME} - ${tagline}`;
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: defaultTitle,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description,
+    applicationName: SITE_NAME,
+    keywords: t('meta.keywords', locale).split(', '),
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      locale: locale === 'bn' ? 'bn_BD' : 'en_BD',
+      title: defaultTitle,
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: defaultTitle,
+      description,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',

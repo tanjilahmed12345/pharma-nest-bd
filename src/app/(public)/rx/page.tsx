@@ -1,9 +1,8 @@
 import { FilteredCatalogContent } from '@/features/catalog/components/filtered-catalog-content';
 
-export const metadata = {
-  title: 'Prescription Medicines',
-  description: 'Prescription medicines, dispensed after pharmacist verification of your prescription.',
-};
+import { pageMetadata } from '@/lib/i18n/server';
+
+export const generateMetadata = () => pageMetadata('nav.prescriptionMedicines', 'meta.rxDesc');
 
 export default function RxPage() {
   return (
