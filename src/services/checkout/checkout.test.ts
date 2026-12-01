@@ -23,6 +23,7 @@ vi.mock('@/services/cart', () => ({
 import { checkoutService } from '@/services/checkout';
 import { AppError } from '@/lib/utils/app-error';
 import { DELIVERY_CHARGE, FREE_DELIVERY_THRESHOLD } from '@/lib/constants';
+import { COUPONS, computeTotals, evaluateCoupon } from '@/lib/pricing';
 
 function item(overrides: Partial<OrderItem> = {}): OrderItem {
   return {
@@ -100,6 +101,18 @@ describe('checkoutService.validateCoupon', () => {
 
   it('does not treat inherited object keys such as "constructor" as coupons', () => {
     expect(checkoutService.validateCoupon('constructor', 1000)).toMatchObject({ valid: false, message: 'Invalid coupon code' });
+  });
+
+  it('tolerates surrounding whitespace, like the server route does', () => {
+    expect(checkoutService.validateCoupon('  pharma10 ', 200)).toMatchObject({ valid: true, discountAmount: 10 });
+  });
+
+  it('delegates to the shared pricing module (the same rules POST /api/orders enforces)', () => {
+    for (const code of [...Object.keys(COUPONS), 'nope', '']) {
+      for (const subtotal of [0, 199, 200, 299, 300, 499, 500, 10_000]) {
+        expect(checkoutService.validateCoupon(code, subtotal)).toEqual(evaluateCoupon(code, subtotal));
+      }
+    }
   });
 });
 
@@ -196,18 +209,37 @@ describe('checkoutService.placeOrder totals (current behaviour)', () => {
     expect(order).toMatchObject({ subtotal: 180, discount: 20, deliveryCharge: DELIVERY_CHARGE, total: 180 + DELIVERY_CHARGE });
   });
 
-  it('stores the coupon code but does not reduce the total (pinned: coupons are not applied yet)', async () => {
+  it('stores the coupon code but does not apply it (pinned: the client mock lags the server, which does apply coupons; P14 moves placeOrder onto computeTotals)', async () => {
     const order = await checkoutService.placeOrder(
       payload({ items: [item({ price: 600 })], couponCode: 'WELCOME50' })
     );
     expect(order.couponCode).toBe('WELCOME50');
     expect(order.total).toBe(600);
     expect(order.discount).toBe(0);
+    // The server rule for the same cart, for contrast:
+    const server = computeTotals({ lines: [{ price: 600, quantity: 1 }], couponCode: 'WELCOME50' });
+    expect(server).toMatchObject({ discount: 50, total: 550 });
   });
 
-  it('trusts the client-supplied item prices (pinned: no server-side repricing in the mock)', async () => {
+  it('trusts the client-supplied item prices (pinned: the localStorage mock cannot reprice; POST /api/orders recomputes from the DB)', async () => {
     const order = await checkoutService.placeOrder(payload({ items: [item({ price: 1 })] }));
     expect(order.subtotal).toBe(1);
+  });
+
+  it.each([
+    ['one full-price line', [item({ price: 100, quantity: 2 })]],
+    ['sale price', [item({ price: 150, discountPrice: 120, quantity: 3 })]],
+    ['mixed lines', [item({ productId: 'a', price: 100, discountPrice: 80 }), item({ productId: 'b', price: 50, quantity: 2 })]],
+    ['exactly at the free-delivery threshold', [item({ price: FREE_DELIVERY_THRESHOLD })]],
+    ['just below the threshold', [item({ price: FREE_DELIVERY_THRESHOLD - 1 })]],
+  ])('agrees with the shared computeTotals without a coupon: %s', async (_name, items) => {
+    const order = await checkoutService.placeOrder(payload({ items }));
+    const shared = computeTotals({ lines: items.map((i) => ({ price: i.price, discountPrice: i.discountPrice, quantity: i.quantity })) });
+    expect(order.subtotal).toBe(shared.subtotal);
+    expect(order.deliveryCharge).toBe(shared.deliveryCharge);
+    expect(order.total).toBe(shared.total);
+    // Known difference: the mock stores product savings in `discount`; the server stores the coupon discount only.
+    expect(order.discount).toBe(shared.productSavings);
   });
 });
 
