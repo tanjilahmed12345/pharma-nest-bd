@@ -1,101 +1,116 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/hooks';
+import { useLoad } from '@/hooks/use-load';
+import { useReorder } from '@/hooks/use-reorder';
 import { orderService } from '@/services/orders';
 import { prescriptionService } from '@/services/prescription';
 import { addressService } from '@/services/address';
 import { wishlistService } from '@/services/wishlist';
-import { Order, Prescription } from '@/types';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { interpolate } from '@/lib/i18n/format';
 import { AccountStatCard } from '@/components/account/account-stat-card';
 import { OrderCard } from '@/components/order/order-card';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/loading-skeleton';
+import { ErrorState } from '@/components/ui/error-state';
+import { Skeleton, SkeletonGroup } from '@/components/ui/loading-skeleton';
 import { Package, FileText, MapPin, Heart, ArrowRight } from 'lucide-react';
 
-export function AccountDashboardContent() {
-  const { userName, userId } = useCurrentUser();
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
-  const [addressCount, setAddressCount] = useState(0);
-  const [wishlistCount, setWishlistCount] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+const PENDING_STATUSES = ['pending', 'prescription_review_pending', 'processing'];
 
-  useEffect(() => {
-    if (!userId) return;
-    async function load() {
-      try {
-        const [o, p, a, w] = await Promise.all([
-          orderService.getOrders(userId!),
-          prescriptionService.getPrescriptions(userId!),
-          addressService.getAddresses(userId!),
-          wishlistService.getWishlistIds(userId!),
-        ]);
-        setOrders(o);
-        setPrescriptions(p);
-        setAddressCount(a.length);
-        setWishlistCount(w.length);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    load();
+export function AccountDashboardContent() {
+  const { t } = useTranslation();
+  const { userName, userId } = useCurrentUser();
+  const { reorder, pendingOrderId } = useReorder();
+
+  const loader = useCallback(async () => {
+    const [orders, prescriptions, addresses, wishlist] = await Promise.all([
+      orderService.getOrders(userId!),
+      prescriptionService.getPrescriptions(userId!),
+      addressService.getAddresses(userId!),
+      wishlistService.getWishlistIds(userId!),
+    ]);
+    return { orders, prescriptions: prescriptions.length, addresses: addresses.length, wishlist: wishlist.length };
   }, [userId]);
+  const { data, isLoading, error, reload } = useLoad(loader, !!userId);
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <SkeletonGroup label={t('common.loading')} className="space-y-4">
         <Skeleton className="h-8 w-48" />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 rounded-xl" />
+          ))}
         </div>
         <Skeleton className="h-40 rounded-xl" />
-      </div>
+      </SkeletonGroup>
     );
   }
 
-  const pendingOrders = orders.filter((o) =>
-    ['pending', 'prescription_review_pending', 'processing'].includes(o.orderStatus)
-  ).length;
+  if (error || !data) {
+    return (
+      <ErrorState
+        title={t('acctDash.loadError')}
+        description={t('orderList.loadErrorDesc')}
+        retryLabel={t('common.retry')}
+        onRetry={reload}
+      />
+    );
+  }
+
+  const { orders } = data;
+  const pendingOrders = orders.filter((o) => PENDING_STATUSES.includes(o.orderStatus)).length;
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Welcome, {userName}!</h1>
-        <p className="text-sm text-muted-foreground">Manage your orders, prescriptions, and account settings</p>
+        <h1 className="text-2xl font-bold">{interpolate(t('acctDash.welcome'), { name: userName ?? '' })}</h1>
+        <p className="text-sm text-muted-foreground">{t('account.manageDesc')}</p>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <AccountStatCard label="Total Orders" value={orders.length} icon={<Package className="h-5 w-5" />} />
-        <AccountStatCard label="Prescriptions" value={prescriptions.length} icon={<FileText className="h-5 w-5" />} />
-        <AccountStatCard label="Addresses" value={addressCount} icon={<MapPin className="h-5 w-5" />} />
-        <AccountStatCard label="Wishlist" value={wishlistCount} icon={<Heart className="h-5 w-5" />} />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <AccountStatCard label={t('account.totalOrders')} value={orders.length} icon={<Package className="h-5 w-5" />} />
+        <AccountStatCard label={t('account.prescriptions')} value={data.prescriptions} icon={<FileText className="h-5 w-5" />} />
+        <AccountStatCard label={t('account.addresses')} value={data.addresses} icon={<MapPin className="h-5 w-5" />} />
+        <AccountStatCard label={t('account.wishlist')} value={data.wishlist} icon={<Heart className="h-5 w-5" />} />
       </div>
 
-      {/* Pending alert */}
       {pendingOrders > 0 && (
-        <Card className="bg-warning/10 border-warning/20">
-          <p className="text-sm font-medium">You have {pendingOrders} pending order{pendingOrders > 1 ? 's' : ''}</p>
-          <Link href="/account/orders" className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1">
-            View Orders <ArrowRight className="h-3 w-3" />
+        <Card className="border-warning/20 bg-warning/10">
+          <p className="text-sm font-medium">
+            {interpolate(t(pendingOrders === 1 ? 'acctDash.pendingOne' : 'acctDash.pendingMany'), { n: pendingOrders })}
+          </p>
+          <Link href="/account/orders" className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline">
+            {t('account.viewOrders')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </Card>
       )}
 
-      {/* Recent orders */}
       <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold">Recent Orders</h2>
-          <Link href="/account/orders" className="text-sm text-primary hover:underline">View All</Link>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t('account.recentOrders')}</h2>
+          <Link href="/account/orders" className="text-sm text-primary hover:underline">
+            {t('common.viewAll')}
+          </Link>
         </div>
         {orders.length === 0 ? (
-          <Card><p className="text-sm text-muted-foreground">No orders yet</p></Card>
+          <Card>
+            <p className="text-sm font-medium">{t('account.noOrders')}</p>
+            <p className="text-sm text-muted-foreground">{t('acctDash.noOrdersDesc')}</p>
+          </Card>
         ) : (
           <div className="space-y-3">
             {orders.slice(0, 3).map((order) => (
-              <OrderCard key={order.id} order={order} href={`/account/orders/${order.id}`} />
+              <OrderCard
+                key={order.id}
+                order={order}
+                href={`/account/orders/${order.id}`}
+                onReorder={reorder}
+                isReordering={pendingOrderId === order.id}
+              />
             ))}
           </div>
         )}

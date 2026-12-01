@@ -1,5 +1,7 @@
+'use client';
+
 import { OrderStatus } from '@/types';
-import { ORDER_STATUS_LABELS } from '@/lib/constants';
+import { useOrderLabels } from '@/hooks/use-order-labels';
 import { StatusPill } from '@/components/common/status-pill';
 
 export interface OrderStatusBadgeProps {
@@ -8,5 +10,6 @@ export interface OrderStatusBadgeProps {
 }
 
 export function OrderStatusBadge({ status, className }: OrderStatusBadgeProps) {
-  return <StatusPill status={status} label={ORDER_STATUS_LABELS[status] || status} className={className} />;
+  const { orderStatus } = useOrderLabels();
+  return <StatusPill status={status} label={orderStatus(status)} className={className} />;
 }

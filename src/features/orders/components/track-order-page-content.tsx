@@ -1,78 +1,66 @@
 'use client';
 
 import { useOrderTracking } from '@/hooks';
+import { useOrderLabels } from '@/hooks/use-order-labels';
+import { interpolate } from '@/lib/i18n/format';
 import { TrackingSearchForm } from '@/components/order/tracking-search-form';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTimeline } from '@/components/order/order-timeline';
-import { OrderItemList } from '@/components/order/order-item-list';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { formatDate } from '@/lib/utils';
-import { Money } from '@/components/ui/price';
-import { PAYMENT_STATUS_LABELS } from '@/lib/constants';
-import { StatusPill } from '@/components/common/status-pill';
 import { Search } from 'lucide-react';
 
 export function TrackOrderPageContent() {
   const { order, isLoading, error, trackOrder } = useOrderTracking();
+  const { t, date } = useOrderLabels();
 
-  const methodLabels: Record<string, string> = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', cod: 'Cash on Delivery' };
+  const errorMessage = error === 'notFound' ? t('trackOrder.notFound') : error ? t('trackOrder.failed') : null;
 
   return (
     <div className="container-custom py-6">
-      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Track Order' }]} className="mb-4" />
+      <Breadcrumb items={[{ label: t('nav.home'), href: '/' }, { label: t('nav.trackOrder') }]} className="mb-4" />
 
-      <div className="max-w-xl mx-auto">
-        <div className="text-center mb-6">
-          <div className="h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+      <div className="mx-auto max-w-xl">
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10" aria-hidden="true">
             <Search className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold">Track Your Order</h1>
-          <p className="text-sm text-muted-foreground mt-1">Enter your order number and phone to see the status</p>
+          <h1 className="text-2xl font-bold">{t('trackOrder.title')}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t('trackOrder.subtitle')}</p>
         </div>
 
         <Card padding="lg" className="mb-6">
-          <TrackingSearchForm onSearch={trackOrder} isLoading={isLoading} error={error} />
+          <TrackingSearchForm onSearch={trackOrder} isLoading={isLoading} error={errorMessage} />
         </Card>
 
         {order && (
-          <div className="space-y-4">
+          <div className="space-y-4" aria-live="polite">
             <Card>
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <p className="text-sm text-muted-foreground">Order</p>
-                  <p className="text-lg font-bold font-mono">{order.orderNumber}</p>
-                  <p className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm text-muted-foreground">{t('trackOrder.order')}</p>
+                  <p className="break-all font-mono text-lg font-bold">{order.orderNumber}</p>
+                  <p className="text-xs text-muted-foreground">{interpolate(t('trackOrder.placed'), { date: date(order.placedAt) })}</p>
                 </div>
-                <div className="text-right">
-                  <OrderStatusBadge status={order.orderStatus} />
-                  <div className="mt-1">
-                    <StatusPill status={order.paymentStatus} label={PAYMENT_STATUS_LABELS[order.paymentStatus] || order.paymentStatus} />
-                  </div>
-                </div>
+                <OrderStatusBadge status={order.status} />
               </div>
             </Card>
 
             <Card>
-              <h3 className="text-sm font-semibold mb-2">Items</h3>
-              <OrderItemList items={order.items} />
-              <div className="flex justify-between pt-3 border-t border-border mt-3 text-sm font-bold">
-                <span>Total</span>
-                <span className="text-primary"><Money amount={order.total} /></span>
-              </div>
+              <h2 className="mb-2 text-sm font-semibold">{t('trackOrder.items')}</h2>
+              <ul className="divide-y divide-border text-sm">
+                {order.items.map((item, i) => (
+                  <li key={`${item.productName}-${i}`} className="flex justify-between gap-3 py-2">
+                    <span className="min-w-0 break-words">{item.productName}</span>
+                    <span className="shrink-0 text-muted-foreground">× {item.quantity}</span>
+                  </li>
+                ))}
+              </ul>
             </Card>
 
             <Card>
-              <h3 className="text-sm font-semibold mb-3">Timeline</h3>
-              <OrderTimeline timeline={order.statusTimeline} />
-            </Card>
-
-            <Card>
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">Payment:</span>
-                <Badge variant="primary">{methodLabels[order.paymentMethod] || order.paymentMethod}</Badge>
-              </div>
+              <h2 className="mb-3 text-sm font-semibold">{t('trackOrder.timeline')}</h2>
+              <OrderTimeline timeline={order.timeline} />
             </Card>
           </div>
         )}

@@ -2,27 +2,30 @@
 
 import { useState, useCallback } from 'react';
 import { orderService } from '@/services/orders';
-import { Order } from '@/types';
-import { getErrorMessage } from '@/lib/utils';
+import { AppError } from '@/lib/utils/app-error';
+import type { TrackedOrder } from '@/lib/orders/track';
+
+/** `notFound` covers both an unknown order and a wrong phone, on purpose. */
+export type TrackingError = 'notFound' | 'failed';
 
 /**
- * Hook for public order tracking by order number + phone.
+ * Public order tracking by order number + phone. Returns the minimal public view of the
+ * order (the same shape GET /api/orders/track returns), never the full order.
  */
 export function useOrderTracking() {
-  const [order, setOrder] = useState<Order | null>(null);
+  const [order, setOrder] = useState<TrackedOrder | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<TrackingError | null>(null);
 
-  const trackOrder = useCallback(async (orderNumber: string) => {
+  const trackOrder = useCallback(async (orderNumber: string, phone: string) => {
     setIsLoading(true);
     setError(null);
     setOrder(null);
 
     try {
-      const result = await orderService.trackOrder(orderNumber);
-      setOrder(result);
+      setOrder(await orderService.trackOrder(orderNumber, phone));
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Order not found'));
+      setError(err instanceof AppError && err.code === 'NOT_FOUND' ? 'notFound' : 'failed');
     } finally {
       setIsLoading(false);
     }

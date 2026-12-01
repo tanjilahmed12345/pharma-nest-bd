@@ -1,6 +1,11 @@
+'use client';
+
 import { OrderItem } from '@/types';
 import { Money } from '@/components/ui/price';
 import { PrescriptionBadge } from '@/components/product/prescription-badge';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { interpolate } from '@/lib/i18n/format';
+import { effectiveUnitPrice } from '@/lib/pricing';
 import { Pill } from 'lucide-react';
 
 export interface OrderItemListProps {
@@ -8,25 +13,27 @@ export interface OrderItemListProps {
 }
 
 export function OrderItemList({ items }: OrderItemListProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="divide-y divide-border">
+    <ul className="divide-y divide-border">
       {items.map((item, idx) => (
-        <div key={idx} className="flex gap-3 py-3">
-          <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center shrink-0">
-            <Pill className="h-5 w-5 text-muted-foreground/40" />
+        <li key={`${item.productId}-${idx}`} className="flex gap-3 py-3">
+          <div className="h-12 w-12 bg-muted rounded-lg flex items-center justify-center shrink-0" aria-hidden="true">
+            <Pill className="h-5 w-5 text-muted-foreground/60" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium line-clamp-1">{item.productName}</p>
+            <p className="text-sm font-medium line-clamp-2 break-words">{item.productName}</p>
             <p className="text-xs text-muted-foreground">
-              {item.strength} &middot; {item.packSize} &middot; Qty: {item.quantity}
+              {[item.strength, item.packSize, interpolate(t('orderDetail.qty'), { n: item.quantity })].filter(Boolean).join(' · ')}
             </p>
             {item.isPrescriptionRequired && <PrescriptionBadge className="mt-1" />}
           </div>
           <span className="text-sm font-semibold shrink-0">
-            <Money amount={(item.discountPrice || item.price) * item.quantity} />
+            <Money amount={effectiveUnitPrice(item.price, item.discountPrice) * item.quantity} />
           </span>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
