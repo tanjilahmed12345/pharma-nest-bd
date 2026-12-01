@@ -38,7 +38,7 @@ export function ProductCard({ product, onAddToCart, className }: ProductCardProp
           size="sm"
         />
         {/* Badges overlay */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1">
+        <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
           {product.isPrescriptionRequired && <PrescriptionBadge />}
           {product.discountPrice && (
             <span className="inline-flex px-1.5 py-0.5 bg-danger text-danger-foreground text-xs font-bold rounded">
