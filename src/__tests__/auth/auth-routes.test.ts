@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // Resolves the user the email lookup finds (or null); drives the $queryRaw + findUnique pair in findUserByEmail.
 const lookupUser = vi.fn();
 let found: { id: string } | null = null;
-const queryRaw = vi.fn(async (..._args: unknown[]) => {
-  found = await lookupUser();
+const queryRaw = vi.fn(async (...args: [TemplateStringsArray, ...unknown[]]) => {
+  found = await lookupUser(args[1]);
   return found ? [{ id: found.id }] : [];
 });
 const findUnique = vi.fn(async () => found);
