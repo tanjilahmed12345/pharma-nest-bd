@@ -262,11 +262,98 @@ const translations = {
   'common.noOffersAvailable': { en: 'No offers available', bn: 'কোনো অফার নেই' },
   'common.checkBackSoon': { en: 'Check back soon for discounts and promotions on medicines and health products.', bn: 'ওষুধ ও স্বাস্থ্য পণ্যে ছাড় ও প্রমোশনের জন্য শীঘ্রই আবার দেখুন।' },
   'common.onOffer': { en: 'on offer', bn: 'অফারে' },
+  'common.retry': { en: 'Try again', bn: 'আবার চেষ্টা করুন' },
   'common.filters': { en: 'Filters', bn: 'ফিল্টার' },
   'common.backToStore': { en: 'Back to Store', bn: 'দোকানে ফিরে যান' },
 
   // Toast
   'toast.addedToCart': { en: 'Added to cart!', bn: 'কার্টে যোগ হয়েছে!' },
+
+  // Header
+  'header.openMenu': { en: 'Open menu', bn: 'মেনু খুলুন' },
+  'header.search': { en: 'Search', bn: 'খুঁজুন' },
+  'header.cart': { en: 'Cart', bn: 'কার্ট' },
+  'header.cartCount': { en: 'Cart, {count} items', bn: 'কার্ট, {count}টি পণ্য' },
+  'header.notifications': { en: 'Notifications', bn: 'নোটিফিকেশন' },
+  'header.unreadCount': { en: 'Notifications, {count} unread', bn: 'নোটিফিকেশন, {count}টি অপঠিত' },
+  'header.account': { en: 'Account', bn: 'অ্যাকাউন্ট' },
+  'header.mainNav': { en: 'Main navigation', bn: 'প্রধান মেনু' },
+
+  // Search combobox
+  'search.submit': { en: 'Search', bn: 'খুঁজুন' },
+  'search.clear': { en: 'Clear search', bn: 'সার্চ মুছুন' },
+  'search.close':{ en: 'Close search', bn: 'সার্চ বন্ধ করুন' },
+  'search.recent': { en: 'Recent searches', bn: 'সাম্প্রতিক সার্চ' },
+  'search.popular': { en: 'Popular searches', bn: 'জনপ্রিয় সার্চ' },
+  'search.clearRecent': { en: 'Clear recent searches', bn: 'সাম্প্রতিক সার্চ মুছুন' },
+  'search.suggestions': { en: 'Search suggestions', bn: 'সার্চ পরামর্শ' },
+  'search.forQuery': { en: 'Search for "{query}"', bn: '"{query}" খুঁজুন' },
+  'search.browseCategory': { en: 'Browse category', bn: 'ক্যাটাগরি দেখুন' },
+  'search.brandBadge': { en: 'Brand', bn: 'ব্র্যান্ড' },
+  'search.genericBadge': { en: 'Generic', bn: 'জেনেরিক' },
+  'search.rxTag': { en: 'Rx', bn: 'Rx' },
+  'search.count': { en: '{count} suggestions available', bn: '{count}টি পরামর্শ পাওয়া গেছে' },
+  'search.noMatches': { en: 'No medicines found for "{query}"', bn: '"{query}" এর জন্য কোনো ওষুধ পাওয়া যায়নি' },
+  'search.noMatchesHint': { en: 'Try the generic name or check the spelling.', bn: 'জেনেরিক নাম দিয়ে চেষ্টা করুন বা বানান দেখে নিন।' },
+  'search.popularLabel': { en: 'Popular:', bn: 'জনপ্রিয়:' },
+  'search.hintKeys': { en: 'Use the up and down keys, Enter to choose, Esc to close', bn: 'উপর-নিচ কী, বেছে নিতে Enter, বন্ধ করতে Esc' },
+
+  // Home: hero
+  'home.heroBadge': { en: 'Licensed pharmacy, genuine medicines', bn: 'লাইসেন্সধারী ফার্মেসি, আসল ওষুধ' },
+  'home.promiseTitle': { en: 'Our delivery promise', bn: 'আমাদের ডেলিভারি প্রতিশ্রুতি' },
+  'home.cta.call': { en: 'Call pharmacist', bn: 'ফার্মাসিস্টকে কল করুন' },
+  'home.cta.whatsapp': { en: 'Order on WhatsApp', bn: 'হোয়াটসঅ্যাপে অর্ডার' },
+  'home.whatsappMessage': { en: 'Hi PharmaNest BD, I would like to order medicines.', bn: 'হ্যালো ফার্মানেস্ট বিডি, আমি ওষুধ অর্ডার করতে চাই।' },
+  'home.heroPerk1': { en: 'Pharmacist-checked prescriptions', bn: 'ফার্মাসিস্ট-যাচাইকৃত প্রেসক্রিপশন' },
+  'home.heroPerk2': { en: 'bKash, Nagad, Rocket or cash on delivery', bn: 'বিকাশ, নগদ, রকেট বা ক্যাশ অন ডেলিভারি' },
+
+  // Home: offers
+  'home.offers.title': { en: 'Offers and coupons', bn: 'অফার ও কুপন' },
+  'home.offers.subtitle': { en: 'Enter the code at checkout', bn: 'চেকআউটে কোডটি দিন' },
+  'home.offers.off': { en: '{amount} off', bn: '{amount} ছাড়' },
+  'home.offers.minOrder': { en: 'On orders above {amount}', bn: '{amount} এর বেশি অর্ডারে' },
+  'home.offers.copy': { en: 'Copy code', bn: 'কোড কপি করুন' },
+  'home.offers.copyAria': { en: 'Copy coupon code {code}', bn: 'কুপন কোড {code} কপি করুন' },
+  'home.offers.copied': { en: 'Coupon code copied', bn: 'কুপন কোড কপি হয়েছে' },
+  'home.offers.copyFailed': { en: 'Could not copy. Type the code at checkout.', bn: 'কপি করা যায়নি। চেকআউটে কোডটি লিখুন।' },
+  'home.offers.freeDelivery': { en: 'Free delivery', bn: 'ফ্রি ডেলিভারি' },
+  'home.offers.saleTitle': { en: 'Sale items', bn: 'ছাড়ের পণ্য' },
+  'home.offers.saleDesc': { en: 'Discounted medicines and health products', bn: 'ছাড়ে ওষুধ ও স্বাস্থ্য পণ্য' },
+
+  // Home: concerns
+  'home.concern.title': { en: 'Shop by health concern', bn: 'স্বাস্থ্য সমস্যা অনুযায়ী কিনুন' },
+  'home.concern.subtitle': { en: 'Find medicines for common conditions', bn: 'সাধারণ রোগের ওষুধ খুঁজুন' },
+  'concern.fever': { en: 'Fever', bn: 'জ্বর' },
+  'concern.diabetes': { en: 'Diabetes', bn: 'ডায়াবেটিস' },
+  'concern.heart': { en: 'Heart and BP', bn: 'হার্ট ও প্রেসার' },
+  'concern.gastric': { en: 'Gastric', bn: 'গ্যাস্ট্রিক' },
+  'concern.cold': { en: 'Cold and allergy', bn: 'সর্দি ও অ্যালার্জি' },
+  'concern.vitamins': { en: 'Vitamins', bn: 'ভিটামিন' },
+  'concern.baby': { en: 'Baby care', bn: 'শিশুর যত্ন' },
+  'concern.skin': { en: 'Skin care', bn: 'ত্বকের যত্ন' },
+
+  // Home: product rows
+  'home.bestSellers': { en: 'Best Sellers', bn: 'সর্বাধিক বিক্রিত' },
+  'home.bestSellersDesc': { en: 'What our customers order most', bn: 'আমাদের গ্রাহকরা সবচেয়ে বেশি যা অর্ডার করেন' },
+
+  // Home: how it works
+  'home.how.title': { en: 'How it works', bn: 'কীভাবে কাজ করে' },
+  'home.how.subtitle': { en: 'Three steps from search to your door', bn: 'খোঁজা থেকে দরজায় পৌঁছানো, তিন ধাপে' },
+  'home.how.step1.title': { en: 'Search or upload Rx', bn: 'খুঁজুন বা Rx আপলোড করুন' },
+  'home.how.step1.desc': { en: 'Find your medicine by brand, generic name or condition, or upload your prescription.', bn: 'ব্র্যান্ড, জেনেরিক নাম বা রোগ দিয়ে ওষুধ খুঁজুন, অথবা প্রেসক্রিপশন আপলোড করুন।' },
+  'home.how.step2.title': { en: 'Pharmacist verifies', bn: 'ফার্মাসিস্ট যাচাই করেন' },
+  'home.how.step2.desc': { en: 'A licensed pharmacist checks prescription medicines before your order is packed.', bn: 'অর্ডার প্যাক করার আগে লাইসেন্সধারী ফার্মাসিস্ট প্রেসক্রিপশনের ওষুধ যাচাই করেন।' },
+  'home.how.step3.title': { en: 'Delivered to you', bn: 'আপনার কাছে পৌঁছে যায়' },
+  'home.how.step3.desc': { en: 'Pay by bKash, Nagad, Rocket or cash on delivery and track your order.', bn: 'বিকাশ, নগদ, রকেট বা ক্যাশ অন ডেলিভারিতে পে করুন এবং অর্ডার ট্র্যাক করুন।' },
+
+  // Home: trust
+  'trust.returns': { en: 'Easy returns', bn: 'সহজ রিটার্ন' },
+  'trust.returnsDesc': { en: 'Wrong or damaged item? Contact us', bn: 'ভুল বা ক্ষতিগ্রস্ত পণ্য? আমাদের জানান' },
+  'trust.dgda': { en: 'DGDA licence no. {number}', bn: 'ডিজিডিএ লাইসেন্স নং {number}' },
+
+  // FAQ additions
+  'faq.q6': { en: 'What if I receive a wrong or damaged item?', bn: 'ভুল বা ক্ষতিগ্রস্ত পণ্য পেলে কী করব?' },
+  'faq.a6': { en: 'Call or message us on WhatsApp as soon as you notice. We will check the item and arrange a replacement or refund.', bn: 'বুঝতে পারার সাথে সাথে আমাদের কল করুন বা হোয়াটসঅ্যাপে জানান। আমরা পণ্যটি দেখে রিপ্লেসমেন্ট বা রিফান্ডের ব্যবস্থা করব।' },
 } as const;
 
 export type TranslationKey = keyof typeof translations;
