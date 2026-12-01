@@ -45,7 +45,7 @@ Pipeline per task: coder → qa/review → push. The owner granted full autonomy
 - P19 DONE (legal/FAQ Bangla needs a native-speaker read before launch) Bangla leftovers: payment-instructions-card + MERCHANT_INFO steps, checkout payment step Sender Number, address-card/address-selector, about/contact/faq/privacy/terms pages, page titles/metadata per locale, use-checkout step labels, bn component tests for checkout/cart, fresh bn screenshots.
 
 ## Phase 2: Real database (HELD for the owner's DB step)
-- P20 PLANNED Migration: indexes, unique transactionId, order snapshot address fields, a sequence for order numbers; catalog seed in prisma/seed.ts (env-guarded).
+- P20 IN_PROGRESS Migration: indexes, unique transactionId, order snapshot address fields, a sequence for order numbers; catalog seed in prisma/seed.ts (env-guarded).
 - P21 PLANNED Catalog repository → API (server components for public catalog pages, generateMetadata).
 - P22 PLANNED Addresses, cart, wishlist → API.
 - P23 PLANNED Orders, prescriptions, payments → API (real file storage decision).
