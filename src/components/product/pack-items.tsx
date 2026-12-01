@@ -183,7 +183,7 @@ export function TubeItem({ c, text, open }: ItemProps) {
         <rect x={-96} y={-31} width={152} height={13} fill={ref(c, 'band')} />
         <rect x={-96} y={20} width={152} height={11} fill={ref(c, 'band')} />
         <g transform="translate(-92 -18)">
-          <TubeText c={c} text={text} w={144} h={38} />
+          <FrontLabelStrip c={c} text={text} w={144} h={38} />
         </g>
         <rect x={-116} y={-31} width={206} height={62} fill={ref(c, 'cylV')} opacity={0.9} />
         {/* cap */}
@@ -196,15 +196,6 @@ export function TubeItem({ c, text, open }: ItemProps) {
           <path d="M 128 4 q 18 -26 36 -6 q 10 14 -6 18 q -14 4 -22 -4 q -6 -8 -8 -8 Z" fill="#ffffff" stroke={c.p.light} strokeWidth={2} />
         ) : null}
       </g>
-    </g>
-  );
-}
-
-function TubeText({ c, text, w, h }: { c: PackCtx; text: boolean; w: number; h: number }) {
-  // Wordmark strip printed on the tube body; reuses the label renderer without the band.
-  return (
-    <g>
-      <FrontLabelStrip c={c} text={text} w={w} h={h} />
     </g>
   );
 }
@@ -242,7 +233,7 @@ function FrontLabelStrip({ c, text, w, h }: { c: PackCtx; text: boolean; w: numb
 
 // --- Inhaler -------------------------------------------------------------------------------------
 
-export function InhalerItem({ c, text, open }: ItemProps) {
+export function InhalerItem({ c, text }: ItemProps) {
   return (
     <g data-pack-part="inhaler">
       <GroundShadow c={c} cx={20} cy={2} rx={84} ry={9} />
