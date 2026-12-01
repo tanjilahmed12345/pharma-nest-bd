@@ -1,6 +1,7 @@
 import { orderRepository } from '@/repositories';
 import { Order, OrderStatus } from '@/types';
 import { AppError } from '@/lib/utils/app-error';
+import { findOrderForTracking, toTrackedOrder, type TrackedOrder } from '@/lib/orders/track';
 
 export const orderService = {
   getOrders(userId?: string): Promise<Order[]> {
@@ -20,30 +21,18 @@ export const orderService = {
   },
 
   /**
-   * Track order by order number (mock: the phone number is not verified yet;
-   * server-side tracking will require orderNumber + phone).
+   * Public tracking by order number + the phone on the shipping address (the same contract
+   * as GET /api/orders/track). An unknown number and a wrong phone throw the same
+   * not-found error so order numbers can not be probed. Returns the minimal public view.
    */
-  async trackOrder(orderNumber: string): Promise<Order> {
-    const order = await orderRepository.getByOrderNumber(orderNumber);
-    if (!order) {
-      throw AppError.notFound('Order');
-    }
-    return order;
+  async trackOrder(orderNumber: string, phone: string): Promise<TrackedOrder> {
+    const orders = await orderRepository.getAll();
+    const order = findOrderForTracking(orders, orderNumber, phone);
+    if (!order) throw AppError.notFound('Order');
+    return toTrackedOrder(order);
   },
 
   updateOrderStatus(id: string, status: OrderStatus, note?: string): Promise<Order> {
     return orderRepository.updateStatus(id, status, note);
-  },
-
-  /**
-   * Reorder: returns the item list from a previous order so it can be added to cart.
-   */
-  async getReorderItems(orderId: string) {
-    const order = await orderRepository.getById(orderId);
-    if (!order) throw AppError.notFound('Order');
-    return order.items.map((item) => ({
-      productId: item.productId,
-      quantity: item.quantity,
-    }));
   },
 };

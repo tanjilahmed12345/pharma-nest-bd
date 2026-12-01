@@ -34,6 +34,7 @@ export const STORAGE_KEYS = {
 
   // Notifications
   NOTIFICATIONS: 'pharma_notifications',
+  REFILL_REMINDERS: 'pharma_refill_reminders',
 
   // Seed version
   SEED_VERSION: 'pharma_seed_version',
