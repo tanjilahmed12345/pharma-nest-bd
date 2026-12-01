@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { addressSchema, AddressFormData } from '@/lib/validators';
@@ -14,9 +13,11 @@ interface AddressFormProps {
   onSubmit: (data: AddressFormData) => void;
   onCancel: () => void;
   isLoading?: boolean;
+  /** Start from an existing address (edit mode). Its district and upazila are kept as saved. */
+  defaultValues?: Partial<AddressFormData>;
 }
 
-export function AddressForm({ onSubmit, onCancel, isLoading }: AddressFormProps) {
+export function AddressForm({ onSubmit, onCancel, isLoading, defaultValues }: AddressFormProps) {
   const { divisionOptions, getDistrictsForDivision, getUpazilasForDistrict } = useAddressForm();
 
   const {
@@ -40,6 +41,7 @@ export function AddressForm({ onSubmit, onCancel, isLoading }: AddressFormProps)
       houseFlat: '',
       landmark: '',
       deliveryNote: '',
+      ...defaultValues,
     },
   });
 
@@ -49,15 +51,15 @@ export function AddressForm({ onSubmit, onCancel, isLoading }: AddressFormProps)
   const districtOptions = getDistrictsForDivision(selectedDivision);
   const upazilaOptions = getUpazilasForDistrict(selectedDistrict);
 
-  // Reset dependent fields on parent change
-  useEffect(() => {
-    setValue('district', '');
-    setValue('upazila', '');
-  }, [selectedDivision, setValue]);
-
-  useEffect(() => {
-    setValue('upazila', '');
-  }, [selectedDistrict, setValue]);
+  // Clear the dependent selects only when the user picks a different parent. This runs from the
+  // select's own change event, never on mount, so editing a saved address keeps its district.
+  const divisionField = register('division', {
+    onChange: () => {
+      setValue('district', '');
+      setValue('upazila', '');
+    },
+  });
+  const districtField = register('district', { onChange: () => setValue('upazila', '') });
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -89,7 +91,7 @@ export function AddressForm({ onSubmit, onCancel, isLoading }: AddressFormProps)
           options={divisionOptions}
           placeholder="Select Division"
           error={errors.division?.message}
-          {...register('division')}
+          {...divisionField}
         />
         <Select
           label="District"
@@ -97,7 +99,7 @@ export function AddressForm({ onSubmit, onCancel, isLoading }: AddressFormProps)
           placeholder="Select District"
           error={errors.district?.message}
           disabled={!selectedDivision}
-          {...register('district')}
+          {...districtField}
         />
         <Select
           label="Upazila / Thana"
