@@ -5,12 +5,20 @@
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
 
+function isLocalHostValue(raw: string): boolean {
+  if (!raw || raw.includes(',')) return false; // empty, or a multi-host failover list
+  return LOCAL_HOSTS.has(raw.replace(/^\[|\]$/g, '').toLowerCase());
+}
+
 /**
  * True only when the connection string clearly points at this machine.
  * Fails closed: anything that cannot be parsed, or names more than one host,
- * is treated as remote. A libpq-style `?host=` / `?hostaddr=` query parameter
- * overrides the authority host, so it is checked instead of it. Unix socket
- * paths (`?host=/var/run/postgresql`) are local.
+ * is treated as remote. libpq lets a `?host=` query parameter override the
+ * authority host and `?hostaddr=` override DNS resolution, so every host the
+ * driver could end up using must be local: the authority host and any `host`
+ * parameter must both be local (a unix socket directory such as
+ * `?host=/var/run/postgresql` counts as local), and a `hostaddr` parameter is
+ * never accepted because it can redirect the connection to any address.
  */
 export function isLocalDatabaseUrl(databaseUrl: string | undefined | null): boolean {
   if (!databaseUrl) return false;
@@ -22,14 +30,15 @@ export function isLocalDatabaseUrl(databaseUrl: string | undefined | null): bool
   }
   if (url.protocol !== 'postgresql:' && url.protocol !== 'postgres:') return false;
 
-  const override = url.searchParams.get('hostaddr') ?? url.searchParams.get('host');
-  const raw = override ?? url.hostname;
-  if (!raw) return false;
-  if (override?.startsWith('/')) return true; // unix socket directory
-  if (raw.includes(',')) return false; // multi-host failover lists
+  if (url.searchParams.has('hostaddr')) return false;
 
-  const host = raw.replace(/^\[|\]$/g, '').toLowerCase();
-  return LOCAL_HOSTS.has(host);
+  const hostParams = url.searchParams.getAll('host');
+  const authorityHost = url.hostname;
+  // With no authority host, a host parameter is the only thing that names the server.
+  if (!authorityHost && hostParams.length === 0) return false;
+  if (authorityHost && !isLocalHostValue(authorityHost)) return false;
+
+  return hostParams.every((value) => value.startsWith('/') || isLocalHostValue(value));
 }
 
 export interface SeedGuardInput {

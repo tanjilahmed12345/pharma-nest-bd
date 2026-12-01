@@ -8,6 +8,8 @@ describe('isLocalDatabaseUrl', () => {
     'postgresql://u:p@127.0.0.1:5432/db?schema=public',
     'postgresql://u:p@[::1]:5432/db',
     'postgresql://u@localhost/db?host=/var/run/postgresql',
+    'postgresql://u@localhost/db?host=localhost',
+    'postgresql:///db?host=/var/run/postgresql',
   ])('accepts %s', (url) => {
     expect(isLocalDatabaseUrl(url)).toBe(true);
   });
@@ -23,6 +25,16 @@ describe('isLocalDatabaseUrl', () => {
     'postgresql://u:p@localhost/db?host=db.example.com',
     'postgresql://u:p@localhost/db?hostaddr=203.0.113.9',
     'postgresql://u:p@localhost,db.example.com/db',
+    // the authority host must be local too, even when ?host= is local
+    'postgresql://u:p@prod.example.com/db?host=/var/run/postgresql',
+    'postgresql://u:p@prod.example.com/db?host=localhost',
+    'postgresql://u:p@localhost/db?host=localhost&host=db.example.com',
+    'postgresql://u:p@localhost/db?host=localhost,db.example.com',
+    // hostaddr is always refused, local or not
+    'postgresql://u:p@prod.example.com/db?hostaddr=127.0.0.1',
+    'postgresql://u:p@localhost/db?hostaddr=127.0.0.1',
+    'postgresql://u:p@localhost/db?host=/var/run/postgresql&hostaddr=127.0.0.1',
+    'postgresql:///db',
     'mysql://u:p@localhost/db',
     'not a url',
     '',
