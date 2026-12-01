@@ -60,7 +60,7 @@ export function FaqPreview() {
                     <span className="flex items-center gap-3">
                       <span className={cn(
                         'h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0',
-                        isOpen ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
+                        isOpen ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
                       )}>
                         {idx + 1}
                       </span>

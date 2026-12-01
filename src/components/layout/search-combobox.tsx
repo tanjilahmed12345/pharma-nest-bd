@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { Clock, FolderOpen, Search, TrendingUp, X } from 'lucide-react';
 import { MedicineImage } from '@/components/product/medicine-image';
 import { Badge } from '@/components/ui/badge';
+import { Money } from '@/components/ui/price';
 import { POPULAR_SEARCHES } from '@/lib/constants/storefront';
 import { interpolate } from '@/lib/i18n/format';
 import { useTranslation } from '@/lib/i18n/use-translation';
-import { cn, formatPrice } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { Category } from '@/types';
 import {
   MIN_QUERY_LENGTH,
@@ -297,7 +298,7 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
           'flex min-w-0 flex-1 items-center rounded-xl border bg-card text-foreground transition-shadow',
           'focus-within:ring-2 focus-within:ring-primary focus-within:border-primary',
           compact ? 'h-10 border-border bg-muted' : 'h-12 border-border shadow-sm',
-          variant === 'hero' && 'h-12 border-transparent shadow-lg md:h-14',
+          variant === 'hero' && 'h-12 border-transparent shadow-lg dark:border-border-strong md:h-14',
           isSheet && 'h-12 shrink-0',
         )}
       >
@@ -330,7 +331,7 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
           }}
           onKeyDown={handleKeyDown}
           className={cn(
-            'min-w-0 flex-1 bg-transparent px-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm',
+            'focus-ring-none min-w-0 flex-1 bg-transparent px-2.5 text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm',
             variant === 'hero' && 'md:text-base',
             'h-full',
           )}
@@ -354,7 +355,7 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
           type="submit"
           aria-label={t('search.submit')}
           className={cn(
-            'mr-1 flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-medium text-white hover:bg-primary-dark',
+            'mr-1 flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary-dark',
             compact ? 'h-8 w-8' : 'h-10 px-3 md:px-5',
             variant === 'hero' && 'md:h-11',
           )}
@@ -441,11 +442,14 @@ export function SearchCombobox({ variant = 'header', autoFocus = false, onDone, 
                         </span>
                       </span>
                       <span className="shrink-0 text-right tabular-nums">
-                        <span className="block text-sm font-semibold text-primary">
-                          {formatPrice(hasDiscount ? product.discountPrice! : product.price)}
-                        </span>
+                        <Money
+                          amount={hasDiscount ? product.discountPrice! : product.price}
+                          className="block text-sm font-semibold text-primary"
+                        />
                         {hasDiscount && (
-                          <span className="block text-xs text-muted-foreground line-through">{formatPrice(product.price)}</span>
+                          <del className="block text-xs text-muted-foreground">
+                            <Money amount={product.price} />
+                          </del>
                         )}
                       </span>
                     </OptionRow>

@@ -48,7 +48,7 @@ export function CategoryRail({ categories }: CategoryRailProps) {
           viewAllHref="/shop"
           viewAllLabel={t('section.viewAll')}
         />
-        <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 scrollbar-hide sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-10 lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0">
+        <ul className="relative -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 scrollbar-hide sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-10 lg:gap-3 lg:overflow-visible lg:px-0 lg:pb-0">
           {categories.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.slug] ?? Pill;
             return (
@@ -57,7 +57,7 @@ export function CategoryRail({ categories }: CategoryRailProps) {
                   href={`/shop?category=${encodeURIComponent(cat.id)}`}
                   className="group flex h-full flex-col items-center gap-2 rounded-xl px-1 py-2 text-center transition-colors hover:bg-primary/5"
                 >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
                   <span className="line-clamp-2 text-xs font-medium leading-snug text-foreground">{cat.name}</span>

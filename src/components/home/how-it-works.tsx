@@ -24,7 +24,7 @@ export function HowItWorks() {
             <li key={step.title} className="flex gap-4 rounded-xl border border-border bg-card p-4 md:flex-col md:p-5">
               <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <step.icon className="h-6 w-6" aria-hidden="true" />
-                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                   <span className="sr-only">{t('home.how.title')} </span>
                   {localizeDigits(i + 1, locale)}
                 </span>

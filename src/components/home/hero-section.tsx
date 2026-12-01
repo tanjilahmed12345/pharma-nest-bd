@@ -45,7 +45,7 @@ export function HeroSection({ showcase = [] }: HeroSectionProps) {
   const cluster = pickShowcase(showcase);
 
   return (
-    <section className="bg-gradient-to-br from-primary-dark via-primary-dark to-accent text-white">
+    <section className="bg-gradient-to-br from-primary-dark via-primary-dark to-accent text-white dark:from-footer-bg dark:via-card dark:to-muted">
       <div className="container-custom py-8 md:py-12 lg:py-16">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
           <div>
@@ -74,7 +74,7 @@ export function HeroSection({ showcase = [] }: HeroSectionProps) {
             <div className="mt-6 grid gap-2.5 sm:grid-cols-3">
               <Link
                 href="/upload-prescription"
-                className={cn(CTA_BASE, 'bg-white text-primary-dark hover:bg-white/90')}
+                className={cn(CTA_BASE, 'bg-white text-primary-dark hover:bg-white/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-light')}
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 {t('nav.uploadRx')}

@@ -78,7 +78,7 @@ export function SiteHeader() {
               {unreadCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 right-0 h-4 min-w-4 px-0.5 flex items-center justify-center text-[9px] font-bold bg-secondary text-white rounded-full"
+                  className="absolute top-0 right-0 h-4 min-w-4 px-0.5 flex items-center justify-center text-[9px] font-bold bg-secondary text-secondary-foreground rounded-full"
                 >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
@@ -97,7 +97,7 @@ export function SiteHeader() {
                 aria-label={t('header.account')}
               >
                 <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center">
-                  <span className="text-[11px] font-bold text-white">
+                  <span className="text-[11px] font-bold text-primary-foreground">
                     {(userName || 'U').charAt(0).toUpperCase()}
                   </span>
                 </div>
@@ -128,7 +128,7 @@ export function SiteHeader() {
               {itemCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 right-0 h-4.5 min-w-4.5 px-1 flex items-center justify-center text-[10px] font-bold bg-danger text-white rounded-full"
+                  className="absolute top-0 right-0 h-4.5 min-w-4.5 px-1 flex items-center justify-center text-[10px] font-bold bg-danger text-danger-foreground rounded-full"
                 >
                   {itemCount > 99 ? '99+' : itemCount}
                 </span>

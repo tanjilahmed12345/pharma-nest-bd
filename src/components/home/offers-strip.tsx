@@ -43,7 +43,7 @@ export function OffersStrip() {
           viewAllHref="/offers"
           viewAllLabel={t('home.offers.saleTitle')}
         />
-        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
+        <ul className="relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
           {getOfferCoupons().map((coupon) => (
             <li key={coupon.code} className="w-64 shrink-0 snap-start md:w-auto">
               <div className="flex h-full flex-col rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4">
