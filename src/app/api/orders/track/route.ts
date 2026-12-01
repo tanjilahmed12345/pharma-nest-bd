@@ -53,8 +53,9 @@ export async function GET(request: NextRequest) {
       orderNumber: order.orderNumber,
       status: order.orderStatus,
       placedAt: order.createdAt,
-      timeline: order.statusTimeline,
-      items: order.items,
+      // Mapped field by field so a future select change cannot leak extra columns.
+      timeline: order.statusTimeline.map(({ status, timestamp }) => ({ status, timestamp })),
+      items: order.items.map(({ productName, quantity }) => ({ productName, quantity })),
     });
   } catch (error) {
     return handleRouteError(error, 'Order track error', 'Failed to track order');

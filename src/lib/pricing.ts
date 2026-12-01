@@ -22,7 +22,8 @@ export const COUPONS: Readonly<Record<string, CouponRule>> = {
 };
 
 export function toPaisa(amount: number): number {
-  return Math.round(amount * 100);
+  // toPrecision(15) strips binary noise (1.005 * 100 = 100.49999999999999) before rounding.
+  return Math.round(Number((amount * 100).toPrecision(15)));
 }
 
 export function fromPaisa(paisa: number): number {
