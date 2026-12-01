@@ -118,3 +118,45 @@ describe('computeTotals', () => {
     }
   });
 });
+
+describe('computeTotals with a district', () => {
+  const lines = [{ price: 100, quantity: 2 }]; // subtotal 200, below the free-delivery threshold
+
+  it('is unchanged when no district is given (server default)', () => {
+    expect(computeTotals({ lines })).toMatchObject({ deliveryCharge: 60, total: 260, delivery: null });
+    expect(computeTotals({ lines, district: 'Atlantis' })).toMatchObject({ deliveryCharge: 60, delivery: null });
+  });
+
+  it('uses the zone fee for a recognised district', () => {
+    expect(computeTotals({ lines, district: 'Dhaka' })).toMatchObject({ deliveryCharge: 60, total: 260 });
+    expect(computeTotals({ lines, district: 'Gazipur' })).toMatchObject({ deliveryCharge: 80, total: 280 });
+    const far = computeTotals({ lines, district: 'Sylhet' });
+    expect(far).toMatchObject({ deliveryCharge: 120, total: 320 });
+    expect(far.delivery).toMatchObject({ zone: 'other_divisions', minDays: 2, maxDays: 4 });
+  });
+
+  it('keeps the configured free-delivery threshold in every zone', () => {
+    expect(computeTotals({ lines: [{ price: 500, quantity: 1 }], district: 'Sylhet' })).toMatchObject({ deliveryCharge: 0, total: 500 });
+    expect(computeTotals({ lines: [{ price: 499, quantity: 1 }], district: 'Sylhet' }).deliveryCharge).toBe(120);
+    expect(
+      computeTotals({ lines: [{ price: 300, quantity: 1 }], district: 'Sylhet', freeDeliveryThreshold: 300 }).deliveryCharge,
+    ).toBe(0);
+  });
+
+  it('combines district and coupon: coupon reduces the total, free delivery is judged before it', () => {
+    const t = computeTotals({ lines: [{ price: 600, quantity: 1 }], couponCode: 'WELCOME50', district: 'Sylhet' });
+    expect(t).toMatchObject({ subtotal: 600, discount: 50, deliveryCharge: 0, total: 550 });
+
+    const small = computeTotals({ lines: [{ price: 300, quantity: 1 }], couponCode: 'HEALTH20', district: 'Gazipur' });
+    expect(small).toMatchObject({ discount: 20, deliveryCharge: 80, total: 360 });
+  });
+
+  it('reports product savings separately from the coupon discount', () => {
+    const t = computeTotals({
+      lines: [{ price: 150, discountPrice: 120, quantity: 3 }],
+      couponCode: 'PHARMA10',
+      district: 'Dhaka',
+    });
+    expect(t).toMatchObject({ subtotal: 360, productSavings: 90, discount: 10, total: 410 });
+  });
+});
