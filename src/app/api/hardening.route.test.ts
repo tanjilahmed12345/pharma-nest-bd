@@ -186,6 +186,14 @@ describe('payments (customer)', () => {
     expect(db.$executeRaw).toHaveBeenCalled(); // advisory lock
   });
 
+  it('maps a unique-index violation on the TrxID (lost race) to 409, not 500', async () => {
+    const violation = Object.assign(new Error('Unique constraint failed'), { code: 'P2002', name: 'PrismaClientKnownRequestError' });
+    db.paymentSubmission.create.mockRejectedValue(violation);
+    const res = await paymentPost(json('POST', body));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toBe('This transaction ID has already been submitted');
+  });
+
   it('rejects an amount different from the order total', async () => {
     for (const amount of [1, 259.99, 260.01, 100000]) {
       expect((await paymentPost(json('POST', { ...body, amount }))).status).toBe(400);

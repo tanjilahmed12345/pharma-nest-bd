@@ -2,7 +2,7 @@ import { prisma } from '@/lib/db';
 import { requireAuth } from '@/lib/auth';
 import { successResponse } from '@/lib/api-utils';
 import { toPaisa } from '@/lib/pricing';
-import { handleRouteError, parseJsonBody } from '@/lib/server/http';
+import { handleRouteError, isPrismaError, parseJsonBody } from '@/lib/server/http';
 import { paymentSubmitSchema } from '@/lib/server/schemas';
 import { AppError } from '@/lib/utils/app-error';
 
@@ -79,6 +79,14 @@ export async function POST(request: Request) {
 
     return successResponse(payment, 201);
   } catch (error: unknown) {
+    // Once the Phase 2 migration adds the unique index on upper("transactionId"), a lost race between two
+    // submissions surfaces as P2002. Before the migration this branch is simply never reached.
+    if (isPrismaError(error, 'P2002')) {
+      return handleRouteError(
+        AppError.conflict('This transaction ID has already been submitted'),
+        'Payment submit error',
+      );
+    }
     return handleRouteError(error, 'Payment submit error', 'Failed to submit payment');
   }
 }

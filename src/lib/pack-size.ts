@@ -43,6 +43,15 @@ function toUnit(word: string): PackUnit | null {
   return null;
 }
 
+/** Strips per box ONLY when the text states it ("10 strips/box", "box of 12 strips"); null otherwise (no default). */
+export function parseExplicitStripsPerBox(text: string | null | undefined): number | null {
+  if (typeof text !== 'string') return null;
+  const boxMatch =
+    text.match(/(\d+)\s*strips?\s*(?:\/|per|in(?:\s+a)?)\s*box/i) ?? text.match(/box\s*(?:of|:)?\s*(\d+)\s*strips?/i);
+  const explicit = boxMatch ? Number(boxMatch[1]) : NaN;
+  return Number.isInteger(explicit) && explicit >= 2 ? explicit : null;
+}
+
 /** Parse the free-text pack size. Returns null when no leading count and unit can be read. */
 export function parsePackSize(text: string | null | undefined): PackInfo | null {
   if (typeof text !== 'string') return null;
@@ -58,10 +67,7 @@ export function parsePackSize(text: string | null | undefined): PackInfo | null 
   // A device kit such as "1 unit + 10 strips" is not a medicine strip.
   const isStrip = solid && Number.isInteger(count) && !bottleLike && (mentionsStrip || count <= MAX_STRIP_UNITS);
 
-  const boxMatch =
-    text.match(/(\d+)\s*strips?\s*(?:\/|per|in(?:\s+a)?)\s*box/i) ?? text.match(/box\s*(?:of|:)?\s*(\d+)\s*strips?/i);
-  const explicit = boxMatch ? Number(boxMatch[1]) : NaN;
-  const stripsPerBox = Number.isInteger(explicit) && explicit >= 2 ? explicit : DEFAULT_STRIPS_PER_BOX;
+  const stripsPerBox = parseExplicitStripsPerBox(text) ?? DEFAULT_STRIPS_PER_BOX;
 
   return { unitsPerPack: count, unit, isStrip, stripsPerBox };
 }
